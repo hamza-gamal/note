@@ -212,80 +212,46 @@
 
   <!-- Note Editor Modal -->
   <div class="modal" id="editorModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-header-left">
-          <input type="text" id="noteTitleInput" class="editor-title-input" placeholder="Note Title..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
-        </div>
-        <div class="modal-header-actions">
-          <!-- Star toggle in modal -->
-          <button class="icon-btn" id="modalStarBtn" title="Toggle Star">
+    <div class="modal-card editor-modal-card">
+      
+      <!-- Top Header: Title + Category Dropdown + Star + Pin + Close -->
+      <div class="editor-modal-header">
+        <input type="text" id="noteTitleInput" class="editor-title-input" placeholder="Note Title..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
+        
+        <div class="editor-header-actions">
+          <!-- Star Button -->
+          <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / المفضلة">
             <i class="fa-regular fa-star" id="modalStarIcon"></i>
           </button>
-          <!-- Pin toggle in modal -->
-          <button class="icon-btn" id="modalPinBtn" title="Toggle Pin">
+          
+          <!-- Pin Button -->
+          <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / تثبيت">
             <i class="fa-solid fa-thumbtack" id="modalPinIcon"></i>
           </button>
-          <!-- Close Modal -->
-          <button class="icon-btn" id="modalCloseBtn" title="Close">
+          
+          <!-- Close Button -->
+          <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- Compact Unified Editor Toolbar -->
-      <div class="editor-compact-toolbar">
-        <div class="toolbar-left">
-          <!-- Folder select -->
-          <div class="toolbar-item category-select-wrap">
-            <i class="fa-solid fa-folder"></i>
-            <select id="noteCategorySelect" class="compact-select"></select>
-          </div>
-
-          <!-- Color dots -->
-          <div class="toolbar-item color-palette" id="colorPalette">
-            <button type="button" class="color-dot active" data-color="default" style="background: var(--card-bg);" title="Default"></button>
-            <button type="button" class="color-dot" data-color="rose" style="background: #f43f5e;" title="Rose"></button>
-            <button type="button" class="color-dot" data-color="amber" style="background: #f59e0b;" title="Amber"></button>
-            <button type="button" class="color-dot" data-color="emerald" style="background: #10b981;" title="Emerald"></button>
-            <button type="button" class="color-dot" data-color="cyan" style="background: #06b6d4;" title="Cyan"></button>
-            <button type="button" class="color-dot" data-color="indigo" style="background: #6366f1;" title="Indigo"></button>
-            <button type="button" class="color-dot" data-color="purple" style="background: #a855f7;" title="Purple"></button>
-          </div>
-
-          <!-- Google Keep Theme Backgrounds (Minimal Vector Pills) -->
-          <div class="toolbar-item bg-palette" id="bgPalette">
-            <button type="button" class="bg-pill active" data-bg="none" title="No Background"><i class="fa-solid fa-ban"></i></button>
-            <button type="button" class="bg-pill" data-bg="groceries" title="Groceries / مشتريات"><i class="fa-solid fa-cart-shopping"></i></button>
-            <button type="button" class="bg-pill" data-bg="food" title="Food / طبخ"><i class="fa-solid fa-utensils"></i></button>
-            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى"><i class="fa-solid fa-music"></i></button>
-            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة"><i class="fa-solid fa-book"></i></button>
-            <button type="button" class="bg-pill" data-bg="travel" title="Travel / سفر"><i class="fa-solid fa-plane"></i></button>
-            <button type="button" class="bg-pill" data-bg="celebration" title="Celebration / مناسبة"><i class="fa-solid fa-champagne-glasses"></i></button>
-            <button type="button" class="bg-pill" data-bg="night" title="Night / هدوء"><i class="fa-solid fa-moon"></i></button>
-            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload Custom Photo"><i class="fa-solid fa-image"></i></button>
-            <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
-          </div>
+      <!-- Notion-Style Meta Sub-bar -->
+      <div class="editor-sub-bar">
+        <div class="editor-category-chip" title="Category / التصنيف">
+          <i class="fa-solid fa-folder"></i>
+          <select id="noteCategorySelect" class="editor-category-select"></select>
         </div>
+      </div>
 
-        <div class="toolbar-right">
-          <!-- Media tools -->
-          <button type="button" class="tool-btn" id="addPhotoBtn" title="Add Photo / صورة"><i class="fa-regular fa-image"></i></button>
-          <input type="file" id="mediaPhotoInput" accept="image/*" multiple style="display:none;" />
-
-          <button type="button" class="tool-btn" id="recordVoiceBtn" title="Record Voice / تسجيل صوتي"><i class="fa-solid fa-microphone"></i></button>
-
-          <button type="button" class="tool-btn" id="addFileBtn" title="Attach File / إرفاق ملف"><i class="fa-solid fa-paperclip"></i></button>
-          <input type="file" id="mediaFileInput" style="display:none;" />
-          <input type="file" id="mediaVideoInput" accept="video/*" style="display:none;" />
-
-          <!-- Password Protect -->
-          <div class="password-pop-wrap">
-            <button type="button" class="tool-btn" id="togglePasswordBarBtn" title="Lock Note"><i class="fa-solid fa-lock"></i></button>
-            <input type="password" id="notePasswordInput" class="compact-pwd-input" placeholder="Password..." style="display:none;" />
-            <button type="button" class="tool-btn" id="togglePwdVisibilityBtn" title="Toggle visibility" style="display:none;"><i class="fa-regular fa-eye"></i></button>
-          </div>
-        </div>
+      <!-- Password Lock Banner (Hidden by default, shown when user clicks lock button or note has a password) -->
+      <div class="editor-pwd-banner" id="editorPwdBanner" style="display: none;">
+        <i class="fa-solid fa-lock"></i>
+        <span>Protection:</span>
+        <input type="password" id="notePasswordInput" class="editor-pwd-field" placeholder="Set note password..." />
+        <button type="button" class="icon-btn pwd-toggle-btn" id="togglePwdVisibilityBtn" title="Show password">
+          <i class="fa-regular fa-eye"></i>
+        </button>
       </div>
 
       <!-- WhatsApp-Style Live Audio Recorder Bar -->
@@ -301,40 +267,104 @@
           <button type="button" class="voice-btn cancel" id="cancelVoiceBtn" title="Cancel Recording">
             <i class="fa-solid fa-trash-can"></i>
           </button>
-          <button type="button" class="voice-btn stop" id="stopVoiceBtn" title="Done & Add to Note">
+          <button type="button" class="voice-btn stop" id="stopVoiceBtn" title="Done &amp; Add to Note">
             <i class="fa-solid fa-check"></i>
             <span data-i18n="done">Done</span>
           </button>
         </div>
       </div>
 
-      <!-- Attached Media Strip in Editor -->
-      <div class="editor-attachments-strip" id="editorAttachmentsStrip" style="display:none;">
-        <!-- Dynamically rendered attachment pills/thumbnails -->
-      </div>
+      <!-- Attached Media Strip in Editor (WhatsApp Voice Notes, Images, Files) -->
+      <div class="editor-attachments-strip" id="editorAttachmentsStrip" style="display:none;"></div>
 
-      <!-- Editor Textarea -->
-      <div class="modal-body">
+      <!-- Editor Textarea Canvas -->
+      <div class="editor-modal-body">
         <textarea id="noteContentInput" class="editor-textarea" placeholder="Start typing your note here..." data-i18n-placeholder="noteContentPlaceholder"></textarea>
       </div>
 
-      <!-- Editor Footer Info & Save -->
-      <div class="modal-footer">
-        <div class="editor-stats">
-          <span id="charCount">0 characters</span> • <span id="wordCount">0 words</span>
+      <!-- Floating Popover for Colors & Keep Background Themes -->
+      <div class="palette-popover" id="palettePopover" style="display: none;">
+        <div class="palette-popover-section">
+          <div class="palette-popover-title">Note Color</div>
+          <div class="palette-color-row" id="colorPalette">
+            <button type="button" class="color-dot active" data-color="default" style="background: var(--card-bg);" title="Default"></button>
+            <button type="button" class="color-dot" data-color="rose" style="background: #f43f5e;" title="Rose"></button>
+            <button type="button" class="color-dot" data-color="amber" style="background: #f59e0b;" title="Amber"></button>
+            <button type="button" class="color-dot" data-color="emerald" style="background: #10b981;" title="Emerald"></button>
+            <button type="button" class="color-dot" data-color="cyan" style="background: #06b6d4;" title="Cyan"></button>
+            <button type="button" class="color-dot" data-color="indigo" style="background: #6366f1;" title="Indigo"></button>
+            <button type="button" class="color-dot" data-color="purple" style="background: #a855f7;" title="Purple"></button>
+          </div>
         </div>
-        <div class="modal-footer-btns">
-          <button class="btn btn-secondary" id="modalCancelBtn" data-i18n="cancel">Cancel</button>
-          <button class="btn btn-primary" id="modalSaveBtn">
-            <i class="fa-solid fa-check"></i>
-            <span data-i18n="saveNote">Save Note</span>
-          </button>
+        <div class="palette-popover-section">
+          <div class="palette-popover-title">Keep Background Theme</div>
+          <div class="palette-bg-row" id="bgPalette">
+            <button type="button" class="bg-pill active" data-bg="none" title="No Background"><i class="fa-solid fa-ban"></i></button>
+            <button type="button" class="bg-pill" data-bg="groceries" title="Groceries / مشتريات"><i class="fa-solid fa-cart-shopping"></i></button>
+            <button type="button" class="bg-pill" data-bg="food" title="Food / طبخ"><i class="fa-solid fa-utensils"></i></button>
+            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى"><i class="fa-solid fa-music"></i></button>
+            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة"><i class="fa-solid fa-book"></i></button>
+            <button type="button" class="bg-pill" data-bg="travel" title="Travel / سفر"><i class="fa-solid fa-plane"></i></button>
+            <button type="button" class="bg-pill" data-bg="celebration" title="Celebration / مناسبة"><i class="fa-solid fa-champagne-glasses"></i></button>
+            <button type="button" class="bg-pill" data-bg="night" title="Night / هدوء"><i class="fa-solid fa-moon"></i></button>
+            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload Custom Photo"><i class="fa-solid fa-image"></i></button>
+            <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
+          </div>
         </div>
       </div>
+
+      <!-- Sleek Bottom Toolbar & Sticky Footer (Google Keep Style) -->
+      <div class="editor-modal-footer">
+        <!-- Tools on the Left -->
+        <div class="editor-bottom-tools">
+          <!-- Palette Toggle Button -->
+          <button type="button" class="editor-tool-btn" id="paletteTriggerBtn" title="Color &amp; Background Theme / اللون والخلفية">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+
+          <!-- Add Photo -->
+          <button type="button" class="editor-tool-btn" id="addPhotoBtn" title="Add Photo / إضافة صورة">
+            <i class="fa-regular fa-image"></i>
+          </button>
+          <input type="file" id="mediaPhotoInput" accept="image/*" multiple style="display:none;" />
+
+          <!-- WhatsApp Voice Recording -->
+          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / تسجيل صوتي (واتساب)">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+
+          <!-- Attach File -->
+          <button type="button" class="editor-tool-btn" id="addFileBtn" title="Attach Document / إرفاق ملف">
+            <i class="fa-solid fa-paperclip"></i>
+          </button>
+          <input type="file" id="mediaFileInput" style="display:none;" />
+          <input type="file" id="mediaVideoInput" accept="video/*" style="display:none;" />
+
+          <!-- Password Lock Toggle -->
+          <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / قفل برقم سري">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+
+        <!-- Stats & Actions on the Right -->
+        <div class="editor-footer-right">
+          <div class="editor-stats">
+            <span id="charCount">0 characters</span> • <span id="wordCount">0 words</span>
+          </div>
+          <div class="modal-footer-btns editor-action-btns">
+            <button type="button" class="btn btn-secondary editor-cancel-btn" id="modalCancelBtn" data-i18n="cancel">Cancel</button>
+            <button type="button" class="btn btn-primary editor-save-btn" id="modalSaveBtn">
+              <i class="fa-solid fa-check"></i>
+              <span data-i18n="saveNote">Save Note</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- Note Unlock Modal -->
+    <!-- Note Unlock Modal -->
   <div class="modal" id="unlockModal">
     <div class="modal-card unlock-card">
       <div class="unlock-icon-wrap">

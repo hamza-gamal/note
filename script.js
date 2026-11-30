@@ -510,6 +510,9 @@ class NoteApp {
     this.googleOAuthConfirmBtn = document.getElementById("googleOAuthConfirmBtn");
 
     // Google Keep Background Elements
+    this.paletteTriggerBtn = document.getElementById("paletteTriggerBtn");
+    this.palettePopover = document.getElementById("palettePopover");
+    this.editorPwdBanner = document.getElementById("editorPwdBanner");
     this.bgPalette = document.getElementById("bgPalette");
     this.bgDots = document.querySelectorAll(".bg-pill[data-bg]");
     this.togglePasswordBarBtn = document.getElementById("togglePasswordBarBtn");
