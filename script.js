@@ -19,13 +19,16 @@ const TRANSLATIONS = {
     importBackup: "Restore Notes",
     mainWebsite: "Hamza Portfolio",
     privacyBadge: "Notes are saved on this device",
+    cloudSavedBadge: "Synced with your Google account",
+    cloudSyncFailed: "Cloud sync failed. Your notes are still saved on this device.",
+    cloudMediaLocalOnly: "This attachment is saved on the original device. File sync needs cloud storage.",
     searchPlaceholder: "Search notes by title or content...",
     allNotesTitle: "All Notes",
     allNotesSubtitle: "A calm, simple space for your thoughts.",
     starredNotesTitle: "Starred Notes",
     starredNotesSubtitle: "Your pinned favorite thoughts and tasks.",
     noNotesTitle: "No notes found",
-    noNotesDesc: "Create your first offline note now. Everything stays strictly on your device.",
+    noNotesDesc: "Create your first note now. Sign in to sync it across your devices.",
     createFirstNote: "Create a Note",
     noteTitlePlaceholder: "Note Title...",
     category: "Category",
@@ -54,7 +57,7 @@ const TRANSLATIONS = {
     invalidBackupFile: "Invalid backup file format.",
     chars: "characters",
     words: "words",
-    storedCount: "notes stored locally",
+    storedCount: "notes saved",
     emptyCategory: "No notes in this category",
     addCategoryPrompt: "New Folder",
     editCategoryPrompt: "Edit Folder",
@@ -85,7 +88,7 @@ const TRANSLATIONS = {
     signedInSuccess: "Signed in successfully!",
     authTitle: "Sign in to Codev Note",
     authTitleSignUp: "Create an Account",
-    authSubtitle: "Sign in with Google. Cloud saving will be enabled after storage setup.",
+    authSubtitle: "Sign in with Google to sync your notes across your devices.",
     signInGoogle: "Continue with Google",
     orEmail: "or sign in with email",
     nameLabel: "Full Name",
@@ -96,7 +99,7 @@ const TRANSLATIONS = {
     haveAccount: "Already have an account?",
     createAccount: "Create an account",
     loginPrompt: "Sign In",
-    authSuccessToast: "Welcome, {name}! Notes stay on this device until cloud storage is connected.",
+    authSuccessToast: "Welcome, {name}! Your notes are syncing across devices.",
     authSignedOutToast: "Signed out successfully",
     googleSignInHeading: "Sign in with Google",
     googleSignInSub: "Choose an account to continue to Codev Note",
@@ -146,13 +149,16 @@ const TRANSLATIONS = {
     importBackup: "استعادة الملاحظات",
     mainWebsite: "موقع حمزة الرئيسي",
     privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
+    cloudSavedBadge: "مزامنة مع حساب Google",
+    cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
+    cloudMediaLocalOnly: "هذا الملف محفوظ على الجهاز الأصلي. مزامنة الملفات تحتاج تخزينًا سحابيًا.",
     searchPlaceholder: "ابحث في العنوان أو المحتوى...",
     allNotesTitle: "كل الملاحظات",
     allNotesSubtitle: "اكتب أفكارك ورتّبها في مساحة هادئة وبسيطة.",
     starredNotesTitle: "الملاحظات المميزة بنجمة",
     starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
     noNotesTitle: "لا توجد ملاحظات",
-    noNotesDesc: "أنشئ ملاحظتك الأولى الآن. جميع بياناتك تظل على جهازك فقط وبأمان تام.",
+    noNotesDesc: "أنشئ ملاحظتك الأولى الآن، وسجّل الدخول لمزامنتها بين أجهزتك.",
     createFirstNote: "إضافة ملاحظة جديدة",
     noteTitlePlaceholder: "عنوان الملاحظة...",
     category: "التصنيف",
@@ -181,7 +187,7 @@ const TRANSLATIONS = {
     invalidBackupFile: "ملف النسخ الاحتياطي غير صالح.",
     chars: "حرف",
     words: "كلمة",
-    storedCount: "ملاحظات محفوظة محلياً",
+    storedCount: "ملاحظات محفوظة",
     emptyCategory: "لا توجد ملاحظات في هذا التصنيف",
     addCategoryPrompt: "مجلد جديد",
     editCategoryPrompt: "تعديل المجلد",
@@ -212,7 +218,7 @@ const TRANSLATIONS = {
     signedInSuccess: "تم تسجيل الدخول بنجاح!",
     authTitle: "تسجيل الدخول إلى ملاحظاتي",
     authTitleSignUp: "إنشاء حساب جديد",
-    authSubtitle: "سجّل الدخول عبر Google. سنفعّل الحفظ السحابي بعد إعداد التخزين.",
+    authSubtitle: "سجّل الدخول عبر Google لمزامنة ملاحظاتك بين أجهزتك.",
     signInGoogle: "المتابعة باستخدام Google",
     orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
     nameLabel: "الاسم الكامل",
@@ -223,7 +229,7 @@ const TRANSLATIONS = {
     haveAccount: "لديك حساب بالفعل؟",
     createAccount: "إنشاء حساب",
     loginPrompt: "تسجيل الدخول",
-    authSuccessToast: "أهلاً بك يا {name}! ملاحظاتك على هذا الجهاز حتى نربط التخزين السحابي.",
+    authSuccessToast: "أهلاً بك يا {name}! تتم الآن مزامنة ملاحظاتك بين أجهزتك.",
     authSignedOutToast: "تم تسجيل الخروج بنجاح",
     googleSignInHeading: "تسجيل الدخول باستخدام Google",
     googleSignInSub: "اختيار حساب للمتابعة إلى ملاحظاتي",
@@ -267,6 +273,19 @@ class NoteApp {
   constructor() {
     this.notes = this.loadNotes();
     this.categories = this.loadCategories();
+    this.localNotesOwnerUid = localStorage.getItem("codev_notes_owner_uid") || null;
+    this.deletedNoteTombstones = this.loadDeletedNoteTombstones(this.localNotesOwnerUid);
+    this.categoriesUpdatedAt = Number(localStorage.getItem(
+      this.localNotesOwnerUid ? `codev_categories_updated_at_${this.localNotesOwnerUid}` : "codev_categories_updated_at"
+    ) || 0);
+    this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+    this.categorySnapshot = JSON.stringify(this.categories);
+    this.cloudSyncTimer = null;
+    this.isCloudSyncing = false;
+    this.cloudSyncPending = false;
+    this.firebaseSyncUid = null;
+    this.isCloudConnected = false;
+    this.lastCloudSyncErrorAt = 0;
     this.currentLanguage = localStorage.getItem("note_lang") || "en";
     this.currentTheme = localStorage.getItem("note_theme") || "dark";
     this.currentFilter = "all"; // 'all', 'starred', or category name
@@ -302,8 +321,11 @@ class NoteApp {
     this.initElements();
     this.initMediaDB();
     this.setupAutoFormatting();
-    this.autoSyncAccount();
     this.initEvents();
+    window.addEventListener("codev:firebase-auth", event => {
+      this.handleFirebaseAuthState(event.detail).catch(error => this.handleCloudSyncError(error));
+    });
+    this.autoSyncAccount();
     this.applyTheme(this.currentTheme);
     this.applyLanguage(this.currentLanguage);
     this.initGoogleAuth();
@@ -320,7 +342,7 @@ class NoteApp {
         const u = JSON.parse(data);
         if (u) {
           // The old app silently signed everyone in to this demo account.
-          if (u.id === "hg_owner" || u.provider === "email" || (u.provider === "google" && typeof u.id !== "string") || (u.email?.toLowerCase() === "thehamzagamal@gmail.com" && u.picture === "avatar.png" && u.provider === "google")) {
+          if (u.id === "hg_owner" || u.provider === "email" || (u.provider === "google" && (!u.firebaseUid || typeof u.id !== "string")) || (u.email?.toLowerCase() === "thehamzagamal@gmail.com" && u.picture === "avatar.png" && u.provider === "google")) {
             localStorage.removeItem("offline_notes_user");
             return null;
           }
@@ -380,20 +402,74 @@ class NoteApp {
 
   saveCategories() {
     try {
+      const nextSnapshot = JSON.stringify(this.categories);
+      if (nextSnapshot !== this.categorySnapshot) this.categoriesUpdatedAt = Date.now();
+      this.categorySnapshot = nextSnapshot;
       localStorage.setItem("offline_notes_categories", JSON.stringify(this.categories));
+      localStorage.setItem("codev_categories_updated_at", String(this.categoriesUpdatedAt));
+      if (this.localNotesOwnerUid) {
+        localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
+        localStorage.setItem(`codev_categories_updated_at_${this.localNotesOwnerUid}`, String(this.categoriesUpdatedAt));
+      }
+      this.scheduleCloudSync();
     } catch (e) {
       console.error("Failed to save categories:", e);
     }
   }
 
-  saveNotes() {
+  saveNotes(syncToCloud = true) {
     try {
+      const previousIds = new Set(this.noteSnapshot.keys());
+      const nextSnapshot = new Map();
+      const now = Date.now();
+      this.notes.forEach(note => {
+        const id = String(note.id);
+        const previous = this.noteSnapshot.get(id);
+        const current = this.noteSnapshotValue(note);
+        if (previous === undefined || previous !== current) {
+          note.updatedAt = now;
+          delete this.deletedNoteTombstones[id];
+        }
+        nextSnapshot.set(id, this.noteSnapshotValue(note));
+        previousIds.delete(id);
+      });
+      previousIds.forEach(id => {
+        this.deletedNoteTombstones[id] = now;
+      });
+      this.noteSnapshot = nextSnapshot;
       localStorage.setItem("offline_notes_data", JSON.stringify(this.notes));
       // Permanent redundant vault backup so notes are never lost
       localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
+      if (this.localNotesOwnerUid) {
+        localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
+        localStorage.setItem(`offline_notes_deleted_${this.localNotesOwnerUid}`, JSON.stringify(this.deletedNoteTombstones));
+      }
+      if (syncToCloud) this.scheduleCloudSync();
     } catch (e) {
       console.error("Failed to save to localStorage:", e);
     }
+  }
+
+  noteSnapshotValue(note) {
+    const snapshot = { ...note };
+    delete snapshot._unlocked;
+    return JSON.stringify(snapshot);
+  }
+
+  loadDeletedNoteTombstones(uid) {
+    try {
+      const key = uid ? `offline_notes_deleted_${uid}` : "offline_notes_deleted";
+      return JSON.parse(localStorage.getItem(key) || "{}");
+    } catch (error) {
+      return {};
+    }
+  }
+
+  persistDeletedNoteTombstones() {
+    const key = this.localNotesOwnerUid
+      ? `offline_notes_deleted_${this.localNotesOwnerUid}`
+      : "offline_notes_deleted";
+    localStorage.setItem(key, JSON.stringify(this.deletedNoteTombstones));
   }
 
   // Initialize DOM References
@@ -433,6 +509,10 @@ class NoteApp {
     this.noteTitleInput = document.getElementById("noteTitleInput");
     this.noteContentInput = document.getElementById("noteContentInput");
     this.noteCategorySelect = document.getElementById("noteCategorySelect");
+    this.categoryPicker = document.getElementById("categoryPicker");
+    this.categoryPickerTrigger = document.getElementById("categoryPickerTrigger");
+    this.categoryPickerValue = document.getElementById("categoryPickerValue");
+    this.categoryPickerMenu = document.getElementById("categoryPickerMenu");
     this.modalStarBtn = document.getElementById("modalStarBtn");
     this.modalStarIcon = document.getElementById("modalStarIcon");
     this.modalPinBtn = document.getElementById("modalPinBtn");
@@ -579,6 +659,19 @@ class NoteApp {
     this.newNoteBtn.addEventListener("click", () => this.openEditor());
     this.emptyNewNoteBtn.addEventListener("click", () => this.openEditor());
     this.addCategoryBtn.addEventListener("click", () => this.promptAddCategory());
+    this.categoryPickerTrigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const isOpen = this.categoryPicker.classList.toggle("open");
+      this.categoryPickerMenu.hidden = !isOpen;
+      this.categoryPickerTrigger.setAttribute("aria-expanded", String(isOpen));
+    });
+    this.categoryPickerMenu.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-category-option]");
+      if (!option) return;
+      this.noteCategorySelect.value = option.dataset.categoryOption;
+      this.renderCategoryPicker();
+      this.closeCategoryPicker();
+    });
 
     // Search
     this.searchInput.addEventListener("input", (e) => {
@@ -617,6 +710,7 @@ class NoteApp {
     window.addEventListener("click", () => {
       this.langMenu.classList.remove("show");
       this.closeContextMenu();
+      this.closeCategoryPicker();
     });
 
     // Editor Modal Controls
@@ -830,6 +924,7 @@ class NoteApp {
         this.currentUser.name = name;
         this.saveCurrentUser(this.currentUser);
         this.updateAuthUI();
+        this.scheduleCloudSync();
         this.profileNameEditor.style.display = "none";
         if (this.userProfileDropdown) this.userProfileDropdown.style.display = "block";
         this.showToast(this.t("profileNameSaved"));
@@ -915,6 +1010,7 @@ class NoteApp {
         if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
         this.closeAuthModal();
         this.closeGoogleOAuthModal();
+        this.closeCategoryPicker();
       }
     });
   }
@@ -1031,10 +1127,10 @@ class NoteApp {
         if (this.googleSignInBtn && !this.googleButtonRendered) {
           google.accounts.id.renderButton(this.googleSignInBtn, {
             type: "standard",
-            theme: this.currentTheme === "dark" ? "filled_black" : "outline",
+            theme: this.currentTheme === "dark" ? "outline_dark" : "outline",
             size: "large",
             text: "continue_with",
-            shape: "rectangular",
+            shape: "pill",
             logo_alignment: "left",
             width: Math.min(360, Math.max(260, this.authModal?.clientWidth - 48 || 320)),
             locale: this.currentLanguage === "ar" ? "ar" : "en"
@@ -1071,18 +1167,19 @@ class NoteApp {
     }
   }
 
-  handleGoogleCredentialResponse(response) {
-    if (!response || !response.credential) return;
-    const payload = this.parseJwt(response.credential);
-    if (payload && payload.email) {
-      const user = {
-        id: payload.sub || Date.now(),
-        name: payload.name || payload.given_name || payload.email.split("@")[0],
-        email: payload.email,
-        provider: "google",
-        picture: payload.picture
-      };
-      this.completeGoogleLogin(user);
+  async handleGoogleCredentialResponse(response) {
+    if (!response?.credential) return;
+    if (!window.CodevFirebase) {
+      this.showToast(this.t("cloudSyncFailed"));
+      return;
+    }
+    try {
+      const firebaseUser = await window.CodevFirebase.signInWithGoogleToken(response.credential);
+      await this.handleFirebaseAuthState(firebaseUser);
+      this.closeAuthModal();
+    } catch (error) {
+      console.error("Firebase Google sign-in failed:", error);
+      this.showToast(this.t("cloudSyncFailed"));
     }
   }
 
@@ -1213,6 +1310,7 @@ class NoteApp {
   completeLogin(user) {
     this.currentUser = {
       id: user.id,
+      firebaseUid: user.firebaseUid || null,
       name: user.name,
       email: user.email,
       provider: user.provider || "email",
@@ -1226,11 +1324,12 @@ class NoteApp {
 
   completeGoogleLogin(user) {
     this.completeLogin({
-      id: user.id,
-      name: user.name,
+      id: user.uid || user.firebaseUid || user.id,
+      firebaseUid: user.uid || user.firebaseUid || user.id,
+      name: user.displayName || user.name,
       email: user.email,
       provider: "google",
-      picture: user.picture
+      picture: user.photoURL || user.picture
     });
     this.closeGoogleOAuthModal();
   }
@@ -1268,9 +1367,16 @@ class NoteApp {
     }
   }
 
-  signOut() {
+  async signOut() {
     if (this.currentUser && typeof google !== "undefined" && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
+    }
+    try {
+      if (window.CodevFirebase) await window.CodevFirebase.signOut();
+    } catch (error) {
+      console.error("Firebase sign-out failed:", error);
+      this.showToast(this.t("cloudSyncFailed"));
+      return;
     }
     this.currentUser = null;
     this.saveCurrentUser(null);
@@ -1346,6 +1452,7 @@ class NoteApp {
 
     this.updateAuthUI();
     this.render();
+    this.updateSyncUI();
     this.refreshGoogleButton();
   }
 
@@ -1505,6 +1612,29 @@ class NoteApp {
       opt.textContent = cat;
       this.noteCategorySelect.appendChild(opt);
     });
+    this.renderCategoryPicker();
+  }
+
+  renderCategoryPicker() {
+    if (!this.categoryPickerMenu || !this.noteCategorySelect) return;
+    const selected = this.noteCategorySelect.value || this.categories[0] || "General";
+    this.categoryPickerValue.textContent = selected;
+    this.categoryPickerTrigger.setAttribute("aria-label", `${this.t("category")}: ${selected}`);
+    this.categoryPickerMenu.innerHTML = this.categories.map(category => {
+      const isSelected = category === selected;
+      return `<button type="button" class="category-picker-option${isSelected ? " selected" : ""}" role="option" aria-selected="${isSelected}" data-category-option="${this.escapeHtml(category)}">
+        <span class="category-picker-option-icon"><i class="fa-solid fa-folder" aria-hidden="true"></i></span>
+        <span class="category-picker-option-label">${this.escapeHtml(category)}</span>
+        ${isSelected ? '<i class="fa-solid fa-check category-picker-check" aria-hidden="true"></i>' : ""}
+      </button>`;
+    }).join("");
+  }
+
+  closeCategoryPicker() {
+    if (!this.categoryPicker) return;
+    this.categoryPicker.classList.remove("open");
+    this.categoryPickerMenu.hidden = true;
+    this.categoryPickerTrigger.setAttribute("aria-expanded", "false");
   }
 
   renderCategoriesNav() {
@@ -1885,6 +2015,7 @@ class NoteApp {
       this.selectedBg = "none";
       this.customBgData = null;
     }
+    this.renderCategoryPicker();
     // Update active bg dot
     if (this.bgDots) {
       this.bgDots.forEach(dot => {
@@ -2592,7 +2723,11 @@ class NoteApp {
 
   // Lightbox
   openLightbox(src, type, filename) {
-    if (!this.mediaLightboxModal || !src) return;
+    if (!this.mediaLightboxModal) return;
+    if (!src) {
+      this.showToast(this.t("cloudMediaLocalOnly"));
+      return;
+    }
     this.lightboxBody.innerHTML = "";
 
     if (type === "video") {
@@ -2643,16 +2778,251 @@ class NoteApp {
   // FEATURE 3: DETERMINISTIC MASTER CLOUD SYNC ACROSS ALL DEVICES
   // ══════════════════════════════════════════════════════════════
   async autoSyncAccount() {
-    // Cloud sync will use the authenticated per-user backend once configured.
+    const bridge = window.CodevFirebase;
+    if (!bridge) return;
+    try {
+      const user = await bridge.authReady;
+      if (user) await this.handleFirebaseAuthState(user);
+      else if (this.currentUser?.firebaseUid) {
+        this.currentUser = null;
+        this.saveCurrentUser(null);
+        this.updateAuthUI();
+      }
+    } catch (error) {
+      this.handleCloudSyncError(error);
+    }
+  }
+
+  async handleFirebaseAuthState(user) {
+    if (!user) {
+      if (this.currentUser?.firebaseUid) {
+        this.currentUser = null;
+        this.saveCurrentUser(null);
+        this.updateAuthUI();
+      }
+      return;
+    }
+
+    const uid = user.uid;
+    if (!uid || this.firebaseSyncUid === uid) return;
+    this.firebaseSyncUid = uid;
+
+    try {
+      if (this.localNotesOwnerUid && this.localNotesOwnerUid !== uid) {
+        localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
+        localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
+        this.notes = JSON.parse(localStorage.getItem(`offline_notes_data_${uid}`) || "[]");
+        this.categories = JSON.parse(localStorage.getItem(`offline_notes_categories_${uid}`) || "[\"Personal\",\"Work\",\"Ideas\",\"Important\",\"Study\"]");
+        this.deletedNoteTombstones = this.loadDeletedNoteTombstones(uid);
+        this.categoriesUpdatedAt = Number(localStorage.getItem(`codev_categories_updated_at_${uid}`) || 0);
+      }
+      this.localNotesOwnerUid = uid;
+      localStorage.setItem("codev_notes_owner_uid", uid);
+      this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+      this.categorySnapshot = JSON.stringify(this.categories);
+
+      const currentUser = {
+        uid,
+        id: uid,
+        firebaseUid: uid,
+        name: user.displayName || user.email?.split("@")[0] || "Google user",
+        email: user.email || "",
+        picture: user.photoURL || "avatar.png",
+        provider: "google"
+      };
+      const isNewSession = this.currentUser?.firebaseUid !== uid;
+      const showWelcome = isNewSession && this.authModal?.style.display === "flex";
+      this.currentUser = currentUser;
+      this.isCloudConnected = false;
+      this.saveCurrentUser(currentUser);
+      this.updateAuthUI();
+      if (showWelcome) this.closeAuthModal();
+
+      await this.syncAccountData(uid);
+      if (showWelcome) this.showToast(this.t("authSuccessToast").replace("{name}", currentUser.name));
+    } finally {
+      this.firebaseSyncUid = null;
+    }
+  }
+
+  async syncAccountData(uid) {
+    if (!window.CodevFirebase || this.isCloudSyncing) {
+      if (this.isCloudSyncing) this.cloudSyncPending = true;
+      return;
+    }
+    this.isCloudSyncing = true;
+    try {
+      const remote = await window.CodevFirebase.loadAccount(uid);
+      const candidates = new Map();
+      const timestamp = value => this.timestampMillis(value);
+      const addCandidate = (record, source) => {
+        const id = String(record.id);
+        const current = candidates.get(id);
+        const time = timestamp(record.updatedAt);
+        if (!current || time > current.time || (time === current.time && source === "local")) {
+          candidates.set(id, { record, time, source });
+        }
+      };
+
+      this.notes.forEach(note => addCandidate({
+        id: note.id,
+        deleted: false,
+        updatedAt: timestamp(note.updatedAt || note.createdAt),
+        note
+      }, "local"));
+      Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => addCandidate({ id, deleted: true, updatedAt }, "local"));
+      (remote.records || []).forEach(record => addCandidate(record, "remote"));
+
+      const mergedNotes = [];
+      const mergedTombstones = {};
+      candidates.forEach(({ record, source }, id) => {
+        if (record.deleted) {
+          mergedTombstones[id] = timestamp(record.updatedAt);
+          return;
+        }
+        let note = { ...record.note, id: record.note?.id || id };
+        const localVersion = this.notes.find(item => String(item.id) === id);
+        if (source === "remote" && localVersion) note = this.keepLocalMedia(note, localVersion);
+        delete note._unlocked;
+        mergedNotes.push(note);
+      });
+
+      mergedNotes.sort((a, b) => timestamp(b.updatedAt || b.createdAt) - timestamp(a.updatedAt || a.createdAt));
+      this.notes = mergedNotes;
+      this.deletedNoteTombstones = mergedTombstones;
+
+      const remoteCategories = Array.isArray(remote.settings?.categories) ? remote.settings.categories : null;
+      const remoteCategoryTime = timestamp(remote.settings?.categoriesUpdatedAt);
+      if (remoteCategories && (remoteCategoryTime > this.categoriesUpdatedAt || !this.categories.length)) {
+        this.categories = remoteCategories;
+        this.categoriesUpdatedAt = remoteCategoryTime;
+      }
+      if (remote.settings?.displayName && this.currentUser) {
+        this.currentUser.name = remote.settings.displayName;
+        this.saveCurrentUser(this.currentUser);
+        this.updateAuthUI();
+      }
+      this.categorySnapshot = JSON.stringify(this.categories);
+      this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+      this.persistDeletedNoteTombstones();
+      this.saveCategories(false);
+      this.saveNotes(false);
+
+      const records = this.notes.map(note => this.cloudRecordForNote(note));
+      Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => {
+        records.push({ id, deleted: true, updatedAt });
+      });
+      const changedRecords = records.filter(record => {
+        const previous = (remote.records || []).find(item => String(item.id) === String(record.id));
+        return !previous || JSON.stringify(previous) !== JSON.stringify(record);
+      });
+      const settings = {
+        categories: this.categories,
+        categoriesUpdatedAt: this.categoriesUpdatedAt || Date.now(),
+        displayName: this.currentUser?.name || ""
+      };
+      if (changedRecords.length || JSON.stringify(remote.settings || {}) !== JSON.stringify(settings)) {
+        await window.CodevFirebase.saveAccount(uid, changedRecords, settings);
+      }
+
+      this.render();
+      this.isCloudConnected = true;
+      this.updateSyncUI();
+    } catch (error) {
+      throw error;
+    } finally {
+      this.isCloudSyncing = false;
+      if (this.cloudSyncPending) {
+        this.cloudSyncPending = false;
+        this.scheduleCloudSync(100);
+      }
+    }
+  }
+
+  keepLocalMedia(remoteNote, localNote) {
+    const localAttachments = new Map((localNote.attachments || []).map(item => [String(item.id), item]));
+    remoteNote.attachments = (remoteNote.attachments || []).map(item => {
+      const local = localAttachments.get(String(item.id));
+      return local?.dataUrl && !item.dataUrl ? { ...item, dataUrl: local.dataUrl, localOnly: false } : item;
+    });
+    if (localNote.bgCustom && !remoteNote.bgCustom) {
+      remoteNote.bgCustom = localNote.bgCustom;
+      remoteNote.bgImage = localNote.bgImage;
+    }
+    return remoteNote;
+  }
+
+  cloudRecordForNote(note) {
+    const cloudNote = { ...note };
+    delete cloudNote._unlocked;
+    let omittedMedia = false;
+    const serializedSize = value => new Blob([JSON.stringify(value)]).size;
+
+    if (serializedSize(cloudNote) > 800000) {
+      cloudNote.attachments = (cloudNote.attachments || []).map(attachment => {
+        if (attachment.dataUrl) {
+          omittedMedia = true;
+          return { ...attachment, dataUrl: "", localOnly: true };
+        }
+        return attachment;
+      });
+      if (cloudNote.bgCustom) {
+        cloudNote.bgCustom = null;
+        if (cloudNote.bgImage === "custom") cloudNote.bgImage = "none";
+        omittedMedia = true;
+      }
+    }
+
+    if (serializedSize(cloudNote) > 950000) {
+      throw new Error("This note is too large for a Firestore document.");
+    }
+    if (omittedMedia) cloudNote.cloudMediaOmitted = true;
+    return { id: String(note.id), deleted: false, updatedAt: this.timestampMillis(note.updatedAt || note.createdAt) || Date.now(), note: cloudNote };
+  }
+
+  timestampMillis(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    const parsed = Date.parse(value || "");
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  scheduleCloudSync(delay = 700) {
+    if (!this.currentUser?.firebaseUid || !window.CodevFirebase) return;
+    if (this.isCloudSyncing) {
+      this.cloudSyncPending = true;
+      return;
+    }
+    clearTimeout(this.cloudSyncTimer);
+    this.cloudSyncTimer = setTimeout(() => this.autoSaveToCloud(), delay);
+  }
+
+  handleCloudSyncError(error) {
+    console.error("Cloud sync error:", error);
+    this.isCloudConnected = false;
+    this.updateSyncUI();
+    const now = Date.now();
+    if (now - this.lastCloudSyncErrorAt > 30000) {
+      this.lastCloudSyncErrorAt = now;
+      this.showToast(this.t("cloudSyncFailed"));
+    }
   }
 
   async autoSaveToCloud() {
-    // Do not send notes to the old shared, unauthenticated endpoint.
+    const uid = this.currentUser?.firebaseUid;
+    if (!uid) return;
+    try {
+      await this.syncAccountData(uid);
+    } catch (error) {
+      this.handleCloudSyncError(error);
+    }
   }
 
   // Safe stubs
   initCloudSync() {}
-  updateSyncUI() {}
+  updateSyncUI() {
+    const badge = document.querySelector('[data-i18n="privacyBadge"]');
+    if (badge) badge.textContent = this.isCloudConnected ? this.t("cloudSavedBadge") : this.t("privacyBadge");
+  }
   openSyncModal() {}
   closeSyncModal() {}
   syncWithCloud() { return this.autoSaveToCloud(); }

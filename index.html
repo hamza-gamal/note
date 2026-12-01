@@ -213,7 +213,7 @@
             <i class="fa-regular fa-note-sticky"></i>
           </div>
           <h3 data-i18n="noNotesTitle">No notes found</h3>
-          <p data-i18n="noNotesDesc">Create your first offline note now. Everything stays strictly on your device.</p>
+          <p data-i18n="noNotesDesc">Create your first note now. Sign in to sync it across your devices.</p>
           <button class="btn btn-primary" id="emptyNewNoteBtn">
             <i class="fa-solid fa-plus"></i>
             <span data-i18n="createFirstNote">Create a Note</span>
@@ -251,9 +251,14 @@
 
       <!-- Notion-Style Meta Sub-bar -->
       <div class="editor-sub-bar">
-        <div class="editor-category-chip" title="Category / التصنيف">
-          <i class="fa-solid fa-folder"></i>
-          <select id="noteCategorySelect" class="editor-category-select"></select>
+        <div class="editor-category-chip category-picker" id="categoryPicker">
+          <select id="noteCategorySelect" class="editor-category-select" tabindex="-1" aria-hidden="true"></select>
+          <button type="button" class="category-picker-trigger" id="categoryPickerTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose category">
+            <i class="fa-solid fa-folder" aria-hidden="true"></i>
+            <span id="categoryPickerValue">Personal</span>
+            <i class="fa-solid fa-chevron-down category-picker-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="category-picker-menu" id="categoryPickerMenu" role="listbox" aria-label="Note category" hidden></div>
         </div>
       </div>
 
@@ -312,15 +317,15 @@
         <div class="palette-popover-section">
           <div class="palette-popover-title" data-i18n="backgroundTheme">الخلفية</div>
           <div class="palette-bg-row" id="bgPalette">
-            <button type="button" class="bg-pill active" data-bg="none" title="No Background"><i class="fa-solid fa-ban"></i></button>
-            <button type="button" class="bg-pill" data-bg="groceries" title="Groceries / مشتريات"><i class="fa-solid fa-cart-shopping"></i></button>
-            <button type="button" class="bg-pill" data-bg="food" title="Food / طبخ"><i class="fa-solid fa-utensils"></i></button>
-            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى"><i class="fa-solid fa-music"></i></button>
-            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة"><i class="fa-solid fa-book"></i></button>
-            <button type="button" class="bg-pill" data-bg="travel" title="Travel / سفر"><i class="fa-solid fa-plane"></i></button>
-            <button type="button" class="bg-pill" data-bg="celebration" title="Celebration / مناسبة"><i class="fa-solid fa-champagne-glasses"></i></button>
-            <button type="button" class="bg-pill" data-bg="night" title="Night / هدوء"><i class="fa-solid fa-moon"></i></button>
-            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload Custom Photo"><i class="fa-solid fa-image"></i></button>
+            <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / بدون خلفية" aria-label="No background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="groceries" title="Groceries / مشتريات" aria-label="Groceries background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="food" title="Food / أكل" aria-label="Food background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى" aria-label="Music background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة" aria-label="Study background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="travel" title="Travel / سفر" aria-label="Travel background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="celebration" title="Celebration / مناسبة" aria-label="Celebration background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="night" title="Night / ليل" aria-label="Night background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / ارفع صورة" aria-label="Upload a background photo"><i class="fa-solid fa-image"></i><i class="fa-solid fa-arrow-up-from-bracket bg-upload-mark"></i></button>
             <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
           </div>
         </div>
@@ -488,6 +493,10 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
