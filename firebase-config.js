@@ -23,8 +23,9 @@
     resolveAuthReady = resolve;
   });
 
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
-    console.error("Firebase auth persistence could not be set:", error);
+  const persistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
+    console.warn("Local Firebase auth persistence unavailable; using session persistence:", error);
+    return auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   });
 
   auth.onAuthStateChanged(user => {
@@ -42,9 +43,11 @@
     db,
     authReady,
 
-    async signInWithGoogleToken(idToken) {
-      const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
-      const result = await auth.signInWithCredential(credential);
+    async signInWithGooglePopup() {
+      await persistenceReady;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const result = await auth.signInWithPopup(provider);
       return result.user;
     },
 

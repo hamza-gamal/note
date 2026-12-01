@@ -21,6 +21,10 @@ const TRANSLATIONS = {
     privacyBadge: "Notes are saved on this device",
     cloudSavedBadge: "Synced with your Google account",
     cloudSyncFailed: "Cloud sync failed. Your notes are still saved on this device.",
+    authDomainError: "Google sign-in is blocked for this website. Add hamza-gamal.github.io in Firebase Authentication > Settings > Authorized domains.",
+    authPopupBlocked: "Allow pop-ups for this website, then try Google sign-in again.",
+    authPopupClosed: "Google sign-in was closed before it finished. Try again.",
+    firestoreRulesError: "Google sign-in worked, but Firestore blocked note sync. Publish the per-user rules in Firestore > Rules.",
     cloudMediaLocalOnly: "This attachment is saved on the original device. File sync needs cloud storage.",
     searchPlaceholder: "Search notes by title or content...",
     allNotesTitle: "All Notes",
@@ -151,6 +155,10 @@ const TRANSLATIONS = {
     privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
     cloudSavedBadge: "مزامنة مع حساب Google",
     cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
+    authDomainError: "Firebase لم يسمح بتسجيل الدخول من هذا الموقع. أضف hamza-gamal.github.io إلى Authentication ثم Settings ثم Authorized domains.",
+    authPopupBlocked: "اسمح بالنوافذ المنبثقة لهذا الموقع، ثم جرّب تسجيل الدخول بجوجل مرة أخرى.",
+    authPopupClosed: "أُغلقت نافذة جوجل قبل اكتمال تسجيل الدخول. جرّب مرة أخرى.",
+    firestoreRulesError: "تم تسجيل الدخول بجوجل، لكن Firestore منع مزامنة الملاحظات. انشر قواعد الأمان من Firestore ثم Rules.",
     cloudMediaLocalOnly: "هذا الملف محفوظ على الجهاز الأصلي. مزامنة الملفات تحتاج تخزينًا سحابيًا.",
     searchPlaceholder: "ابحث في العنوان أو المحتوى...",
     allNotesTitle: "كل الملاحظات",
@@ -295,7 +303,6 @@ class NoteApp {
     this.isPinned = false;
     this.isStarred = false;
     this.activeContextMenuNoteId = null;
-    this.googleClientId = "592566520210-4ftbc8sf9ftost7s7h7t6ud8nq1mu55v.apps.googleusercontent.com";
     this.currentUser = this.loadCurrentUser();
     this.authMode = "signin";
 
@@ -315,8 +322,6 @@ class NoteApp {
 
     // Automatic Account Cloud Sync State
     this.isSyncing = false;
-    this.googleInitialized = false;
-    this.googleButtonRendered = false;
 
     this.initElements();
     this.initMediaDB();
@@ -328,7 +333,6 @@ class NoteApp {
     this.autoSyncAccount();
     this.applyTheme(this.currentTheme);
     this.applyLanguage(this.currentLanguage);
-    this.initGoogleAuth();
     this.updateAuthUI();
     
     this.render();
@@ -849,6 +853,9 @@ class NoteApp {
     if (this.authCloseBtn) {
       this.authCloseBtn.addEventListener("click", () => this.closeAuthModal());
     }
+    if (this.googleSignInBtn) {
+      this.googleSignInBtn.addEventListener("click", () => this.handleGoogleSignInClick());
+    }
     if (this.authSwitchModeBtn) {
       this.authSwitchModeBtn.addEventListener("click", () => this.toggleAuthMode());
     }
@@ -1081,7 +1088,6 @@ class NoteApp {
 
   openAuthModal() {
     this.clearAuthError();
-    this.initGoogleIdentity();
     if (this.authModal) this.authModal.style.display = "flex";
   }
 
@@ -1113,74 +1119,33 @@ class NoteApp {
     }
   }
 
-  initGoogleIdentity() {
-    if (location.protocol.startsWith("http") && typeof google !== "undefined" && google.accounts && google.accounts.id) {
-      try {
-        if (!this.googleInitialized) {
-          google.accounts.id.initialize({
-            client_id: this.googleClientId,
-            callback: (response) => this.handleGoogleCredentialResponse(response),
-            auto_select: false
-          });
-          this.googleInitialized = true;
-        }
-        if (this.googleSignInBtn && !this.googleButtonRendered) {
-          google.accounts.id.renderButton(this.googleSignInBtn, {
-            type: "standard",
-            theme: this.currentTheme === "dark" ? "outline_dark" : "outline",
-            size: "large",
-            text: "continue_with",
-            shape: "pill",
-            logo_alignment: "left",
-            width: Math.min(360, Math.max(260, this.authModal?.clientWidth - 48 || 320)),
-            locale: this.currentLanguage === "ar" ? "ar" : "en"
-          });
-          this.googleButtonRendered = true;
-        }
-      } catch (e) {
-        console.warn("Google Identity notice:", e);
-      }
-    }
-  }
-
-  initGoogleAuth() {
-    this.initGoogleIdentity();
-  }
-
-  handleGoogleSignInClick() {
-    this.initGoogleIdentity();
-  }
-
-  parseJwt(token) {
-    try {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
-      );
-      return JSON.parse(jsonPayload);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  async handleGoogleCredentialResponse(response) {
-    if (!response?.credential) return;
+  async handleGoogleSignInClick() {
     if (!window.CodevFirebase) {
       this.showToast(this.t("cloudSyncFailed"));
       return;
     }
+    this.googleSignInBtn.disabled = true;
+    this.googleSignInBtn.classList.add("is-loading");
     try {
-      const firebaseUser = await window.CodevFirebase.signInWithGoogleToken(response.credential);
+      const firebaseUser = await window.CodevFirebase.signInWithGooglePopup();
       await this.handleFirebaseAuthState(firebaseUser);
       this.closeAuthModal();
     } catch (error) {
       console.error("Firebase Google sign-in failed:", error);
-      this.showToast(this.t("cloudSyncFailed"));
+      this.showToast(this.firebaseErrorMessage(error));
+    } finally {
+      this.googleSignInBtn.disabled = false;
+      this.googleSignInBtn.classList.remove("is-loading");
     }
+  }
+
+  firebaseErrorMessage(error) {
+    const code = error?.code || "";
+    if (code === "auth/unauthorized-domain") return this.t("authDomainError");
+    if (code === "auth/popup-blocked") return this.t("authPopupBlocked");
+    if (code === "auth/popup-closed-by-user") return this.t("authPopupClosed");
+    if (code === "permission-denied" || code === "firestore/permission-denied") return this.t("firestoreRulesError");
+    return `${this.t("cloudSyncFailed")} (${code || "unknown"})`;
   }
 
   openGoogleOAuthModal() {
@@ -1368,9 +1333,6 @@ class NoteApp {
   }
 
   async signOut() {
-    if (this.currentUser && typeof google !== "undefined" && google.accounts && google.accounts.id) {
-      google.accounts.id.disableAutoSelect();
-    }
     try {
       if (window.CodevFirebase) await window.CodevFirebase.signOut();
     } catch (error) {
@@ -1408,7 +1370,6 @@ class NoteApp {
       this.themeToggleBtn.title = "Switch to Light Mode";
     }
 
-    this.refreshGoogleButton();
   }
 
   // --- Multi-Language & RTL/LTR ---
@@ -1453,14 +1414,6 @@ class NoteApp {
     this.updateAuthUI();
     this.render();
     this.updateSyncUI();
-    this.refreshGoogleButton();
-  }
-
-  refreshGoogleButton() {
-    if (!this.googleSignInBtn || !this.googleButtonRendered || typeof google === "undefined" || !google.accounts?.id) return;
-    this.googleSignInBtn.replaceChildren();
-    this.googleButtonRendered = false;
-    this.initGoogleIdentity();
   }
 
   // --- Render System ---
@@ -3003,7 +2956,7 @@ class NoteApp {
     const now = Date.now();
     if (now - this.lastCloudSyncErrorAt > 30000) {
       this.lastCloudSyncErrorAt = now;
-      this.showToast(this.t("cloudSyncFailed"));
+      this.showToast(this.firebaseErrorMessage(error));
     }
   }
 
