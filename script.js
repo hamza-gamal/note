@@ -7,7 +7,8 @@
 // --- Translation Dictionary (English default, Arabic, Chinese, Spanish, French, German, Russian, Japanese) ---
 const TRANSLATIONS = {
   en: {
-    appName: "OfflineNote",
+    appName: "Codev Note",
+    appTitle: "Codev Note — Notes, simply organized",
     newNote: "New Note",
     views: "Views",
     allNotes: "All Notes",
@@ -17,10 +18,10 @@ const TRANSLATIONS = {
     exportBackup: "Backup Notes (JSON)",
     importBackup: "Restore Notes",
     mainWebsite: "Hamza Portfolio",
-    privacyBadge: "100% Offline & Private",
+    privacyBadge: "Notes are saved on this device",
     searchPlaceholder: "Search notes by title or content...",
     allNotesTitle: "All Notes",
-    allNotesSubtitle: "Private, safe, and saved directly in your browser without internet.",
+    allNotesSubtitle: "A calm, simple space for your thoughts.",
     starredNotesTitle: "Starred Notes",
     starredNotesSubtitle: "Your pinned favorite thoughts and tasks.",
     noNotesTitle: "No notes found",
@@ -29,9 +30,17 @@ const TRANSLATIONS = {
     noteTitlePlaceholder: "Note Title...",
     category: "Category",
     color: "Color",
+    noteColor: "Note color",
+    backgroundTheme: "Background",
     noteContentPlaceholder: "Start typing your note here...",
     cancel: "Cancel",
     saveNote: "Save Note",
+    changeDisplayName: "Change name in the app",
+    profileNameLabel: "Name in the app",
+    saveDisplayName: "Save name",
+    changePhoto: "Change photo in the app",
+    profileNameSaved: "Your display name was updated.",
+    profilePhotoSaved: "Your photo in the app was updated.",
     edit: "Edit",
     copy: "Copy Content",
     downloadTxt: "Download as .txt",
@@ -74,9 +83,9 @@ const TRANSLATIONS = {
     signedInAs: "Signed in as",
     signedOutSuccess: "Signed out successfully",
     signedInSuccess: "Signed in successfully!",
-    authTitle: "Sign in to OfflineNote",
+    authTitle: "Sign in to Codev Note",
     authTitleSignUp: "Create an Account",
-    authSubtitle: "Save and sync your notes securely in the cloud",
+    authSubtitle: "Sign in with Google. Cloud saving will be enabled after storage setup.",
     signInGoogle: "Continue with Google",
     orEmail: "or sign in with email",
     nameLabel: "Full Name",
@@ -87,13 +96,13 @@ const TRANSLATIONS = {
     haveAccount: "Already have an account?",
     createAccount: "Create an account",
     loginPrompt: "Sign In",
-    authSuccessToast: "Welcome, {name}!",
+    authSuccessToast: "Welcome, {name}! Notes stay on this device until cloud storage is connected.",
     authSignedOutToast: "Signed out successfully",
     googleSignInHeading: "Sign in with Google",
-    googleSignInSub: "Choose an account to continue to OfflineNote",
+    googleSignInSub: "Choose an account to continue to Codev Note",
     googleEmailLabel: "Email address",
     googleNameLabel: "Full Name",
-    googleConsent: "To continue, Google will share your name, email address, language preference, and profile picture with OfflineNote.",
+    googleConsent: "To continue, Google will share your name, email address, language preference, and profile picture with Codev Note.",
     cancelBtn: "Cancel",
     googleContinueBtn: "Continue",
     errInvalidEmail: "Please enter a valid email address.",
@@ -125,7 +134,8 @@ const TRANSLATIONS = {
     syncError: "Sync error. Please try again.",
   },
   ar: {
-    appName: "ملاحظاتي",
+    appName: "Codev Note",
+    appTitle: "Codev Note — ملاحظاتك بترتيب",
     newNote: "ملاحظة جديدة",
     views: "طرق العرض",
     allNotes: "كل الملاحظات",
@@ -135,10 +145,10 @@ const TRANSLATIONS = {
     exportBackup: "نسخ احتياطي (JSON)",
     importBackup: "استعادة الملاحظات",
     mainWebsite: "موقع حمزة الرئيسي",
-    privacyBadge: "١٠٠٪ بدون إنترنت وآمن تماماً",
+    privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
     searchPlaceholder: "ابحث في العنوان أو المحتوى...",
     allNotesTitle: "كل الملاحظات",
-    allNotesSubtitle: "خاصة وآمنة ومحفوظة بالكامل في متصفحك دون الحاجة لإنترنت أو تسجيل دخول.",
+    allNotesSubtitle: "اكتب أفكارك ورتّبها في مساحة هادئة وبسيطة.",
     starredNotesTitle: "الملاحظات المميزة بنجمة",
     starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
     noNotesTitle: "لا توجد ملاحظات",
@@ -147,9 +157,17 @@ const TRANSLATIONS = {
     noteTitlePlaceholder: "عنوان الملاحظة...",
     category: "التصنيف",
     color: "اللون",
+    noteColor: "لون الملاحظة",
+    backgroundTheme: "الخلفية",
     noteContentPlaceholder: "ابدأ بكتابة ملاحظتك وأفكارك هنا...",
     cancel: "إلغاء",
     saveNote: "حفظ الملاحظة",
+    changeDisplayName: "تغيير الاسم في الموقع",
+    profileNameLabel: "الاسم الظاهر في الموقع",
+    saveDisplayName: "حفظ الاسم",
+    changePhoto: "تغيير الصورة في الموقع",
+    profileNameSaved: "تم تحديث الاسم الظاهر.",
+    profilePhotoSaved: "تم تحديث الصورة داخل الموقع.",
     edit: "تعديل",
     copy: "نسخ المحتوى",
     downloadTxt: "تحميل كملف نصي (.txt)",
@@ -194,7 +212,7 @@ const TRANSLATIONS = {
     signedInSuccess: "تم تسجيل الدخول بنجاح!",
     authTitle: "تسجيل الدخول إلى ملاحظاتي",
     authTitleSignUp: "إنشاء حساب جديد",
-    authSubtitle: "احفظ ونسّق ملاحظاتك بأمان في السحابة",
+    authSubtitle: "سجّل الدخول عبر Google. سنفعّل الحفظ السحابي بعد إعداد التخزين.",
     signInGoogle: "المتابعة باستخدام Google",
     orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
     nameLabel: "الاسم الكامل",
@@ -205,13 +223,13 @@ const TRANSLATIONS = {
     haveAccount: "لديك حساب بالفعل؟",
     createAccount: "إنشاء حساب",
     loginPrompt: "تسجيل الدخول",
-    authSuccessToast: "أهلاً بك، {name}!",
+    authSuccessToast: "أهلاً بك يا {name}! ملاحظاتك على هذا الجهاز حتى نربط التخزين السحابي.",
     authSignedOutToast: "تم تسجيل الخروج بنجاح",
     googleSignInHeading: "تسجيل الدخول باستخدام Google",
     googleSignInSub: "اختيار حساب للمتابعة إلى ملاحظاتي",
     googleEmailLabel: "البريد الإلكتروني",
     googleNameLabel: "الاسم الكامل",
-    googleConsent: "للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني ولغتك المفضلة وصورة ملفك الشخصي مع OfflineNote.",
+    googleConsent: "للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني ولغتك المفضلة وصورة ملفك الشخصي مع Codev Note.",
     cancelBtn: "إلغاء",
     googleContinueBtn: "متابعة",
     errInvalidEmail: "يرجى إدخال بريد إلكتروني صالح.",
@@ -278,15 +296,17 @@ class NoteApp {
 
     // Automatic Account Cloud Sync State
     this.isSyncing = false;
+    this.googleInitialized = false;
+    this.googleButtonRendered = false;
 
     this.initElements();
     this.initMediaDB();
     this.setupAutoFormatting();
     this.autoSyncAccount();
-    this.initGoogleAuth();
     this.initEvents();
     this.applyTheme(this.currentTheme);
     this.applyLanguage(this.currentLanguage);
+    this.initGoogleAuth();
     this.updateAuthUI();
     
     this.render();
@@ -299,22 +319,18 @@ class NoteApp {
       if (data) {
         const u = JSON.parse(data);
         if (u) {
+          // The old app silently signed everyone in to this demo account.
+          if (u.id === "hg_owner" || u.provider === "email" || (u.provider === "google" && typeof u.id !== "string") || (u.email?.toLowerCase() === "thehamzagamal@gmail.com" && u.picture === "avatar.png" && u.provider === "google")) {
+            localStorage.removeItem("offline_notes_user");
+            return null;
+          }
           if (!u.picture || u.email?.toLowerCase().includes("hamza")) {
             u.picture = u.picture || "avatar.png";
           }
           return u;
         }
       }
-      // Default to Hamza Gamal with real profile photo
-      const defaultUser = {
-        id: "hg_owner",
-        name: "Hamza Gamal",
-        email: "thehamzagamal@gmail.com",
-        picture: "avatar.png",
-        provider: "google"
-      };
-      localStorage.setItem("offline_notes_user", JSON.stringify(defaultUser));
-      return defaultUser;
+      return null;
     } catch (e) {
       return null;
     }
@@ -377,10 +393,6 @@ class NoteApp {
       localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
     } catch (e) {
       console.error("Failed to save to localStorage:", e);
-    }
-    // Auto sync to user's account cloud in background
-    if (this.currentUser && !this.isSyncing) {
-      this.autoSaveToCloud();
     }
   }
 
@@ -518,15 +530,16 @@ class NoteApp {
     this.togglePasswordBarBtn = document.getElementById("togglePasswordBarBtn");
     this.changeAvatarBtn = document.getElementById("changeAvatarBtn");
     this.userAvatarFileInput = document.getElementById("userAvatarFileInput");
+    this.changeNameBtn = document.getElementById("changeNameBtn");
+    this.profileNameEditor = document.getElementById("profileNameEditor");
+    this.profileNameInput = document.getElementById("profileNameInput");
+    this.saveProfileNameBtn = document.getElementById("saveProfileNameBtn");
+    this.cancelProfileNameBtn = document.getElementById("cancelProfileNameBtn");
     this.bgCustomUploadBtn = document.getElementById("bgCustomUploadBtn");
     this.bgCustomInput = document.getElementById("bgCustomInput");
 
     // Media & Voice Recorder Elements
-    this.addPhotoBtn = document.getElementById("addPhotoBtn");
-    this.mediaPhotoInput = document.getElementById("mediaPhotoInput");
     this.recordVoiceBtn = document.getElementById("recordVoiceBtn");
-    this.addVideoBtn = document.getElementById("addVideoBtn");
-    this.mediaVideoInput = document.getElementById("mediaVideoInput");
     this.addFileBtn = document.getElementById("addFileBtn");
     this.mediaFileInput = document.getElementById("mediaFileInput");
     this.voiceRecorderBar = document.getElementById("voiceRecorderBar");
@@ -627,8 +640,22 @@ class NoteApp {
         this.colorDots.forEach(d => d.classList.remove("active"));
         dot.classList.add("active");
         this.selectedColor = dot.dataset.color;
+        this.updateEditorPreview();
       });
     });
+
+    if (this.paletteTriggerBtn && this.palettePopover) {
+      this.paletteTriggerBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = this.palettePopover.classList.toggle("active");
+        this.paletteTriggerBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      this.palettePopover.addEventListener("click", (event) => event.stopPropagation());
+      window.addEventListener("click", () => {
+        this.palettePopover.classList.remove("active");
+        this.paletteTriggerBtn.setAttribute("aria-expanded", "false");
+      });
+    }
 
     // Character & Word Counter
     this.noteContentInput.addEventListener("input", () => this.updateTextStats());
@@ -737,9 +764,6 @@ class NoteApp {
         this.handleFormAuthSubmit();
       });
     }
-    if (this.googleSignInBtn) {
-      this.googleSignInBtn.addEventListener("click", () => this.handleGoogleSignInClick());
-    }
     if (this.googleOAuthCancelBtn) {
       this.googleOAuthCancelBtn.addEventListener("click", () => this.closeGoogleOAuthModal());
     }
@@ -756,17 +780,15 @@ class NoteApp {
           dot.classList.add("active");
           this.selectedBg = dot.dataset.bg;
           this.customBgData = null;
+          this.updateEditorPreview();
         });
       });
     }
-        if (this.togglePasswordBarBtn && this.notePasswordInput) {
+    if (this.togglePasswordBarBtn && this.notePasswordInput && this.editorPwdBanner) {
       this.togglePasswordBarBtn.addEventListener("click", () => {
-        const isHidden = this.notePasswordInput.style.display === "none";
-        this.notePasswordInput.style.display = isHidden ? "inline-block" : "none";
-        if (this.togglePwdVisibilityBtn) {
-          this.togglePwdVisibilityBtn.style.display = isHidden ? "inline-block" : "none";
-        }
-        if (isHidden) this.notePasswordInput.focus();
+        const isOpen = this.editorPwdBanner.classList.toggle("active");
+        this.togglePasswordBarBtn.classList.toggle("active", isOpen);
+        if (isOpen) this.notePasswordInput.focus();
       });
     }
 
@@ -782,10 +804,35 @@ class NoteApp {
             this.saveCurrentUser(this.currentUser);
             this.updateAuthUI();
             this.autoSaveToCloud();
-            this.showToast("Profile photo updated!");
+            this.showToast(this.t("profilePhotoSaved"));
           }
         };
         reader.readAsDataURL(file);
+      });
+    }
+    if (this.changeNameBtn && this.profileNameEditor && this.profileNameInput) {
+      this.changeNameBtn.addEventListener("click", () => {
+        this.profileNameInput.value = this.currentUser?.name || "";
+        this.profileNameEditor.style.display = "block";
+        this.profileNameInput.focus();
+        this.profileNameInput.select();
+      });
+    }
+    if (this.cancelProfileNameBtn && this.profileNameEditor) {
+      this.cancelProfileNameBtn.addEventListener("click", () => {
+        this.profileNameEditor.style.display = "none";
+      });
+    }
+    if (this.saveProfileNameBtn && this.profileNameEditor && this.profileNameInput) {
+      this.saveProfileNameBtn.addEventListener("click", () => {
+        const name = this.profileNameInput.value.trim();
+        if (!name || !this.currentUser) return;
+        this.currentUser.name = name;
+        this.saveCurrentUser(this.currentUser);
+        this.updateAuthUI();
+        this.profileNameEditor.style.display = "none";
+        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "block";
+        this.showToast(this.t("profileNameSaved"));
       });
     }
 
@@ -800,20 +847,13 @@ class NoteApp {
           this.customBgData = reader.result;
           this.bgDots.forEach(d => d.classList.remove("active"));
           this.bgCustomUploadBtn.classList.add("active");
+          this.updateEditorPreview();
         };
         reader.readAsDataURL(file);
       });
     }
 
     // Media & Voice Recorder Events
-    if (this.addPhotoBtn && this.mediaPhotoInput) {
-      this.addPhotoBtn.addEventListener("click", () => this.mediaPhotoInput.click());
-      if (this.mediaPhotoInput) this.mediaPhotoInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "image"));
-    }
-    if (this.addVideoBtn && this.mediaVideoInput) {
-      this.addVideoBtn.addEventListener("click", () => this.mediaVideoInput.click());
-      if (this.mediaVideoInput) this.mediaVideoInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "video"));
-    }
     if (this.addFileBtn && this.mediaFileInput) {
       this.addFileBtn.addEventListener("click", () => this.mediaFileInput.click());
       if (this.mediaFileInput) this.mediaFileInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "file"));
@@ -978,14 +1018,29 @@ class NoteApp {
   }
 
   initGoogleIdentity() {
-    // Only initialize Google Identity Services over HTTP/HTTPS to prevent origin 400 errors
     if (location.protocol.startsWith("http") && typeof google !== "undefined" && google.accounts && google.accounts.id) {
       try {
-        google.accounts.id.initialize({
-          client_id: this.googleClientId,
-          callback: (response) => this.handleGoogleCredentialResponse(response),
-          auto_select: false
-        });
+        if (!this.googleInitialized) {
+          google.accounts.id.initialize({
+            client_id: this.googleClientId,
+            callback: (response) => this.handleGoogleCredentialResponse(response),
+            auto_select: false
+          });
+          this.googleInitialized = true;
+        }
+        if (this.googleSignInBtn && !this.googleButtonRendered) {
+          google.accounts.id.renderButton(this.googleSignInBtn, {
+            type: "standard",
+            theme: this.currentTheme === "dark" ? "filled_black" : "outline",
+            size: "large",
+            text: "continue_with",
+            shape: "rectangular",
+            logo_alignment: "left",
+            width: Math.min(360, Math.max(260, this.authModal?.clientWidth - 48 || 320)),
+            locale: this.currentLanguage === "ar" ? "ar" : "en"
+          });
+          this.googleButtonRendered = true;
+        }
       } catch (e) {
         console.warn("Google Identity notice:", e);
       }
@@ -997,9 +1052,7 @@ class NoteApp {
   }
 
   handleGoogleSignInClick() {
-    this.closeAuthModal();
-    // Directly open authentic Google Account Chooser: 100% reliable locally and online without raw 400 errors
-    this.openGoogleOAuthModal();
+    this.initGoogleIdentity();
   }
 
   parseJwt(token) {
@@ -1249,9 +1302,7 @@ class NoteApp {
       this.themeToggleBtn.title = "Switch to Light Mode";
     }
 
-    if (this.googleOfficialBtn && this.authModal && this.authModal.style.display === "flex") {
-      this.initGoogleIdentity();
-    }
+    this.refreshGoogleButton();
   }
 
   // --- Multi-Language & RTL/LTR ---
@@ -1268,6 +1319,7 @@ class NoteApp {
     document.documentElement.setAttribute("lang", lang);
     document.documentElement.setAttribute("dir", isRtl ? "rtl" : "ltr");
     document.body.setAttribute("data-lang", lang);
+    document.title = this.t("appTitle");
 
     // Active state in dropdown
     document.querySelectorAll(".dropdown-item[data-lang]").forEach(item => {
@@ -1294,6 +1346,14 @@ class NoteApp {
 
     this.updateAuthUI();
     this.render();
+    this.refreshGoogleButton();
+  }
+
+  refreshGoogleButton() {
+    if (!this.googleSignInBtn || !this.googleButtonRendered || typeof google === "undefined" || !google.accounts?.id) return;
+    this.googleSignInBtn.replaceChildren();
+    this.googleButtonRendered = false;
+    this.initGoogleIdentity();
   }
 
   // --- Render System ---
@@ -1790,13 +1850,15 @@ class NoteApp {
     // Reset password field to password type
     if (this.notePasswordInput) {
       this.notePasswordInput.type = "password";
-      this.notePasswordInput.style.display = "none";
+      this.notePasswordInput.style.display = "";
     }
     if (this.togglePwdVisibilityBtn) {
-      this.togglePwdVisibilityBtn.style.display = "none";
+      this.togglePwdVisibilityBtn.style.display = "";
       const icon = this.togglePwdVisibilityBtn.querySelector("i");
       if (icon) icon.className = "fa-regular fa-eye";
     }
+    this.editorPwdBanner?.classList.remove("active");
+    this.togglePasswordBarBtn?.classList.remove("active");
 
     if (noteId) {
       const note = this.notes.find(n => n.id === noteId);
@@ -1832,17 +1894,46 @@ class NoteApp {
     if (this.bgCustomUploadBtn) {
       this.bgCustomUploadBtn.classList.toggle("active", this.selectedBg === "custom");
     }
+    const noteHasPassword = Boolean(noteId && this.notePasswordInput?.value);
+    this.editorPwdBanner?.classList.toggle("active", noteHasPassword);
+    this.togglePasswordBarBtn?.classList.toggle("active", noteHasPassword);
     this.renderEditorAttachments();
 
     // Set color dots
     this.colorDots.forEach(dot => {
       dot.classList.toggle("active", dot.dataset.color === this.selectedColor);
     });
+    this.updateEditorPreview();
+    this.palettePopover?.classList.remove("active");
+    this.paletteTriggerBtn?.setAttribute("aria-expanded", "false");
 
     this.updateModalBadges();
     this.updateTextStats();
     this.editorModal.classList.add("active");
     setTimeout(() => this.noteTitleInput.focus(), 100);
+  }
+
+  updateEditorPreview() {
+    const card = this.editorModal?.querySelector(".editor-modal-card");
+    if (!card) return;
+    card.dataset.color = this.selectedColor || "default";
+
+    if (this.selectedBg === "custom" && this.customBgData) {
+      card.removeAttribute("data-bg");
+      card.style.setProperty(
+        "background",
+        `linear-gradient(rgba(16, 20, 25, 0.58), rgba(16, 20, 25, 0.72)), url(${JSON.stringify(this.customBgData)}) center / cover no-repeat`,
+        "important"
+      );
+      return;
+    }
+
+    card.style.removeProperty("background");
+    if (this.selectedBg && this.selectedBg !== "none") {
+      card.dataset.bg = this.selectedBg;
+    } else {
+      card.removeAttribute("data-bg");
+    }
   }
 
   updateModalBadges() {
@@ -1994,7 +2085,7 @@ class NoteApp {
     const downloadAnchor = document.createElement("a");
     const date = new Date().toISOString().slice(0, 10);
     downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `OfflineNotes_Backup_${date}.json`);
+    downloadAnchor.setAttribute("download", `CodevNotes_Backup_${date}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -2255,7 +2346,13 @@ class NoteApp {
   handleMediaInputChange(e, type) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-    Array.from(files).forEach(f => this.handleFileAttachment(f, type));
+    Array.from(files).forEach(file => {
+      const mediaType = file.type.startsWith("image/") ? "image"
+        : file.type.startsWith("video/") ? "video"
+        : file.type.startsWith("audio/") ? "audio"
+        : type || "file";
+      this.handleFileAttachment(file, mediaType);
+    });
     e.target.value = "";
   }
 
@@ -2502,13 +2599,25 @@ class NoteApp {
       const video = document.createElement("video");
       video.src = src;
       video.controls = true;
-      video.autoplay = true;
       this.lightboxBody.appendChild(video);
-    } else {
+    } else if (type === "audio") {
+      const audio = document.createElement("audio");
+      audio.src = src;
+      audio.controls = true;
+      this.lightboxBody.appendChild(audio);
+    } else if (type === "image") {
       const img = document.createElement("img");
       img.src = src;
       img.alt = filename || "Media Preview";
       this.lightboxBody.appendChild(img);
+    } else {
+      const filePreview = document.createElement("div");
+      filePreview.className = "lightbox-file-preview";
+      filePreview.innerHTML = '<i class="fa-solid fa-file-lines"></i>';
+      const fileName = document.createElement("span");
+      fileName.textContent = filename || "Attachment";
+      filePreview.appendChild(fileName);
+      this.lightboxBody.appendChild(filePreview);
     }
 
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
@@ -2534,116 +2643,11 @@ class NoteApp {
   // FEATURE 3: DETERMINISTIC MASTER CLOUD SYNC ACROSS ALL DEVICES
   // ══════════════════════════════════════════════════════════════
   async autoSyncAccount() {
-    if (!this.currentUser) return;
-    const emailKey = (this.currentUser.email || "thehamzagamal@gmail.com").toLowerCase().trim();
-    const MASTER_ENDPOINT = "https://api.restful-api.dev/objects/ff808181a09d98f701a21a36b0085a2c";
-
-    try {
-      this.isSyncing = true;
-      const res = await fetch(MASTER_ENDPOINT);
-      if (res.ok) {
-        const cloudObj = await res.json();
-        const userData = cloudObj?.data?.users?.[emailKey];
-
-        if (userData && Array.isArray(userData.notes)) {
-          // Merge local and cloud notes
-          const localMap = new Map(this.notes.map(n => [n.id, n]));
-          userData.notes.forEach(remoteNote => {
-            const local = localMap.get(remoteNote.id);
-            if (!local) {
-              localMap.set(remoteNote.id, remoteNote);
-            } else {
-              const localTime = new Date(local.updatedAt || local.createdAt || 0).getTime();
-              const remoteTime = new Date(remoteNote.updatedAt || remoteNote.createdAt || 0).getTime();
-              if (remoteTime > localTime) {
-                localMap.set(remoteNote.id, remoteNote);
-              }
-            }
-          });
-          this.notes = Array.from(localMap.values());
-          if (Array.isArray(userData.categories)) {
-            this.categories = Array.from(new Set([...this.categories, ...userData.categories]));
-            this.saveCategories();
-          }
-          if (userData.userProfile?.picture && !this.currentUser.picture) {
-            this.currentUser.picture = userData.userProfile.picture;
-            this.saveCurrentUser(this.currentUser);
-            this.updateAuthUI();
-          }
-          localStorage.setItem("offline_notes_data", JSON.stringify(this.notes));
-          localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
-          this.render();
-        } else {
-          // First time this account is seen: sync current notes to cloud
-          await this.autoSaveToCloud();
-        }
-      }
-    } catch (err) {
-      console.warn("Auto sync notice:", err);
-    } finally {
-      this.isSyncing = false;
-    }
+    // Cloud sync will use the authenticated per-user backend once configured.
   }
 
   async autoSaveToCloud() {
-    if (!this.currentUser) return;
-    const emailKey = (this.currentUser.email || "thehamzagamal@gmail.com").toLowerCase().trim();
-    const MASTER_ENDPOINT = "https://api.restful-api.dev/objects/ff808181a09d98f701a21a36b0085a2c";
-
-    try {
-      let registry = { users: {} };
-      try {
-        const getRes = await fetch(MASTER_ENDPOINT);
-        if (getRes.ok) {
-          const cloudObj = await getRes.json();
-          registry = cloudObj.data || { users: {} };
-          if (!registry.users) registry.users = {};
-        }
-      } catch (e) {}
-
-      registry.users[emailKey] = {
-        notes: this.notes.map(n => ({
-          id: n.id,
-          title: n.title,
-          content: n.content,
-          category: n.category,
-          color: n.color,
-          starred: n.starred,
-          pinned: n.pinned,
-          password: n.password,
-          bgImage: n.bgImage,
-          bgCustom: n.bgCustom && n.bgCustom.length < 500000 ? n.bgCustom : "",
-          attachments: (n.attachments || []).map(a => ({
-            id: a.id,
-            type: a.type,
-            name: a.name,
-            size: a.size,
-            duration: a.duration,
-            dataUrl: a.dataUrl && a.dataUrl.length < 300000 ? a.dataUrl : ""
-          })),
-          createdAt: n.createdAt,
-          updatedAt: n.updatedAt
-        })),
-        categories: this.categories,
-        userProfile: {
-          name: this.currentUser.name,
-          email: this.currentUser.email,
-          picture: this.currentUser.picture
-        },
-        updatedAt: Date.now()
-      };
-
-      await fetch(MASTER_ENDPOINT, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: "OfflineNote_Master_Cloud_Registry",
-          data: registry
-        })
-      });
-    } catch (e) {
-      console.warn("Auto save notice:", e);
-    }
+    // Do not send notes to the old shared, unauthenticated endpoint.
   }
 
   // Safe stubs
