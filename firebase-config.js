@@ -53,6 +53,29 @@
       return result.user;
     },
 
+    async signInWithGoogleRedirect() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await auth.signInWithRedirect(provider);
+    },
+
+    async getRedirectResult() {
+      return auth.getRedirectResult();
+    },
+
+    async signInWithEmail(email, password) {
+      const result = await auth.signInWithEmailAndPassword(email, password);
+      return result.user;
+    },
+
+    async createEmailAccount(email, password, displayName) {
+      const result = await auth.createUserWithEmailAndPassword(email, password);
+      if (displayName) {
+        await result.user.updateProfile({ displayName });
+      }
+      return result.user;
+    },
+
     async signOut() {
       await auth.signOut();
     },

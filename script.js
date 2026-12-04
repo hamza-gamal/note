@@ -1142,7 +1142,17 @@ class NoteApp {
       this.closeAuthModal();
     } catch (error) {
       console.error("Firebase Google sign-in failed:", error);
-      this.showToast(this.firebaseErrorMessage(error));
+      if (error?.code === "auth/popup-blocked" || error?.code === "auth/operation-not-supported-in-this-environment") {
+        try {
+          await window.CodevFirebase.signInWithGoogleRedirect();
+          return;
+        } catch (redirectError) {
+          console.error("Firebase Google redirect sign-in failed:", redirectError);
+          this.showToast(this.firebaseErrorMessage(redirectError));
+        }
+      } else {
+        this.showToast(this.firebaseErrorMessage(error));
+      }
     } finally {
       this.googleSignInBtn.disabled = false;
       this.googleSignInBtn.classList.remove("is-loading");
@@ -1232,7 +1242,7 @@ class NoteApp {
     this.completeGoogleLogin(existingUser);
   }
 
-  handleFormAuthSubmit() {
+  async handleFormAuthSubmit() {
     this.clearAuthError();
     const email = this.authEmailInput ? this.authEmailInput.value.trim().toLowerCase() : "";
     const password = this.authPasswordInput ? this.authPasswordInput.value : "";
@@ -1248,37 +1258,36 @@ class NoteApp {
       return;
     }
 
-    const users = this.getRegisteredUsers();
+    if (!window.CodevFirebase) {
+      this.showAuthError(this.t("cloudSyncFailed"));
+      return;
+    }
 
-    if (this.authMode === "signup") {
-      if (!name) {
-        this.showAuthError(this.t("errNameRequired"));
-        return;
+    this.authSubmitBtn.disabled = true;
+    this.authSubmitBtn.classList.add("is-loading");
+    try {
+      let firebaseUser;
+      if (this.authMode === "signup") {
+        if (!name) {
+          this.showAuthError(this.t("errNameRequired"));
+          return;
+        }
+        firebaseUser = await window.CodevFirebase.createEmailAccount(email, password, name);
+      } else {
+        firebaseUser = await window.CodevFirebase.signInWithEmail(email, password);
       }
-      const exists = users.some(u => u.email.toLowerCase() === email);
-      if (exists) {
-        this.showAuthError(this.t("errEmailExists"));
-        return;
-      }
-
-      const newUser = {
-        id: Date.now(),
-        name: name,
-        email: email,
-        password: password,
-        provider: "email",
-        createdAt: new Date().toISOString()
-      };
-      users.push(newUser);
-      this.saveRegisteredUsers(users);
-      this.completeLogin(newUser);
-    } else {
-      const user = users.find(u => u.email.toLowerCase() === email && (u.password === password || u.provider === "google"));
-      if (!user) {
-        this.showAuthError(this.t("errInvalidCredentials"));
-        return;
-      }
-      this.completeLogin(user);
+      await this.handleFirebaseAuthState(firebaseUser);
+      this.closeAuthModal();
+      this.showToast(this.t("authSuccessToast").replace("{name}", firebaseUser.displayName || name || email.split("@")[0]));
+    } catch (error) {
+      console.error("Firebase email authentication failed:", error);
+      const code = error?.code || "";
+      if (code === "auth/email-already-in-use") this.showAuthError(this.t("errEmailExists"));
+      else if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") this.showAuthError(this.t("errInvalidCredentials"));
+      else this.showAuthError(this.firebaseErrorMessage(error));
+    } finally {
+      this.authSubmitBtn.disabled = false;
+      this.authSubmitBtn.classList.remove("is-loading");
     }
   }
 
@@ -2744,6 +2753,8 @@ class NoteApp {
     const bridge = window.CodevFirebase;
     if (!bridge) return;
     try {
+      const redirectResult = await bridge.getRedirectResult();
+      if (redirectResult?.user) await this.handleFirebaseAuthState(redirectResult.user);
       const user = await bridge.authReady;
       if (user) await this.handleFirebaseAuthState(user);
       else if (this.currentUser?.firebaseUid) {
@@ -2770,6 +2781,9 @@ class NoteApp {
     if (!uid || this.firebaseSyncUid === uid) return;
     this.firebaseSyncUid = uid;
 
+    const providerId = user.providerData?.[0]?.providerId || "";
+    const provider = providerId === "google.com" ? "google" : "email";
+
     try {
       if (this.localNotesOwnerUid && this.localNotesOwnerUid !== uid) {
         localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
@@ -2791,7 +2805,7 @@ class NoteApp {
         name: user.displayName || user.email?.split("@")[0] || "Google user",
         email: user.email || "",
         picture: user.photoURL || "avatar.png",
-        provider: "google"
+        provider
       };
       const isNewSession = this.currentUser?.firebaseUid !== uid;
       const showWelcome = isNewSession && this.authModal?.style.display === "flex";
