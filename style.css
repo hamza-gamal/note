@@ -4154,3 +4154,138 @@ body.splash-active .app-header {
   from { opacity: 0; transform: scale(0.86); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Keep the workspace usable on narrow screens without clipping the topbar. */
+.app-layout,
+.main-content,
+.content-body {
+  min-width: 0;
+}
+
+.note-card {
+  min-width: 0;
+}
+
+.google-auth-icon svg {
+  filter: brightness(0);
+}
+
+body[data-theme="light"] .google-auth-icon {
+  background: #202124;
+}
+
+body[data-theme="light"] .google-auth-icon svg {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    width: 100%;
+    padding-inline: 14px;
+    gap: 10px;
+  }
+
+  .topbar-left {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .search-box {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .search-box input {
+    min-width: 0;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto;
+  }
+
+  .home-btn {
+    display: none;
+  }
+
+  .notes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    height: 60px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+
+  .topbar-left {
+    gap: 5px;
+  }
+
+  .topbar-right {
+    gap: 5px;
+  }
+
+  .topbar .icon-btn,
+  .topbar .topbar-btn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  #currentLangLabel,
+  #langSelectorBtn .caret-icon,
+  #authBtn span {
+    display: none;
+  }
+
+  .search-box input {
+    padding-block: 8px;
+    padding-inline: 32px;
+    font-size: 0.82rem;
+  }
+
+  .content-body {
+    padding: 16px 12px;
+  }
+
+  .notes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-header {
+    align-items: flex-start;
+  }
+
+  .stats-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .topbar .icon-btn,
+  .topbar .topbar-btn {
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+  }
+
+  .search-box input {
+    padding-inline: 28px;
+  }
+}

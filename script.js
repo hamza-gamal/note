@@ -2755,9 +2755,9 @@ class NoteApp {
     try {
       const redirectResult = await bridge.getRedirectResult();
       if (redirectResult?.user) await this.handleFirebaseAuthState(redirectResult.user);
-      const user = await bridge.authReady;
+      const user = bridge.auth.currentUser || await bridge.authReady;
       if (user) await this.handleFirebaseAuthState(user);
-      else if (this.currentUser?.firebaseUid) {
+      else if (!bridge.auth.currentUser && this.currentUser?.firebaseUid) {
         this.currentUser = null;
         this.saveCurrentUser(null);
         this.updateAuthUI();
@@ -2783,6 +2783,22 @@ class NoteApp {
 
     const providerId = user.providerData?.[0]?.providerId || "";
     const provider = providerId === "google.com" ? "google" : "email";
+    const currentUser = {
+      uid,
+      id: uid,
+      firebaseUid: uid,
+      name: user.displayName || user.email?.split("@")[0] || "Google user",
+      email: user.email || "",
+      picture: user.photoURL || "avatar.png",
+      provider
+    };
+    const isNewSession = this.currentUser?.firebaseUid !== uid;
+    const showWelcome = isNewSession && this.authModal?.style.display === "flex";
+    this.currentUser = currentUser;
+    this.isCloudConnected = false;
+    this.saveCurrentUser(currentUser);
+    this.updateAuthUI();
+    if (showWelcome) this.closeAuthModal();
 
     try {
       if (this.localNotesOwnerUid && this.localNotesOwnerUid !== uid) {
@@ -2797,23 +2813,6 @@ class NoteApp {
       localStorage.setItem("codev_notes_owner_uid", uid);
       this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
       this.categorySnapshot = JSON.stringify(this.categories);
-
-      const currentUser = {
-        uid,
-        id: uid,
-        firebaseUid: uid,
-        name: user.displayName || user.email?.split("@")[0] || "Google user",
-        email: user.email || "",
-        picture: user.photoURL || "avatar.png",
-        provider
-      };
-      const isNewSession = this.currentUser?.firebaseUid !== uid;
-      const showWelcome = isNewSession && this.authModal?.style.display === "flex";
-      this.currentUser = currentUser;
-      this.isCloudConnected = false;
-      this.saveCurrentUser(currentUser);
-      this.updateAuthUI();
-      if (showWelcome) this.closeAuthModal();
 
       await this.syncAccountData(uid);
       if (showWelcome) this.showToast(this.t("authSuccessToast").replace("{name}", currentUser.name));
