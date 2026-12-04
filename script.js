@@ -854,6 +854,16 @@ class NoteApp {
       this.authCloseBtn.addEventListener("click", () => this.closeAuthModal());
     }
     if (this.googleSignInBtn) {
+      this.googleSignInBtn.disabled = true;
+      const enableGoogleButton = () => { this.googleSignInBtn.disabled = false; };
+      if (window.CodevFirebase?.persistenceReady) {
+        window.CodevFirebase.persistenceReady.then(enableGoogleButton, error => {
+          console.warn("Firebase persistence setup failed:", error);
+          enableGoogleButton();
+        });
+      } else {
+        enableGoogleButton();
+      }
       this.googleSignInBtn.addEventListener("click", () => this.handleGoogleSignInClick());
     }
     if (this.authSwitchModeBtn) {

@@ -42,11 +42,13 @@
     auth,
     db,
     authReady,
+    persistenceReady,
 
     async signInWithGooglePopup() {
-      await persistenceReady;
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
+      // Open the popup before awaiting anything so the browser still recognizes
+      // this call as a direct response to the user's click.
       const result = await auth.signInWithPopup(provider);
       return result.user;
     },
