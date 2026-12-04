@@ -12,7 +12,24 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-theme="dark">
+<body data-theme="dark" class="splash-active">
+  <!-- Splash Screen (from CODEV) -->
+  <div class="app-splash" id="appSplash" aria-hidden="true">
+    <div class="app-splash-center">
+      <img src="logo.svg" alt="Codev Note Logo" class="app-splash-logo" />
+    </div>
+    <div class="app-splash-footer">
+      <span class="app-splash-from">from</span>
+      <img src="images/codev-brand.png" alt="CODEV" class="app-splash-codev" />
+    </div>
+  </div>
+  <script>
+    setTimeout(function () {
+      var s = document.getElementById('appSplash');
+      if (s) s.classList.add('hide');
+      document.body.classList.remove('splash-active');
+    }, 1400);
+  </script>
   <!-- Mobile Overlay -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -508,3 +525,6 @@
   <script src="script.js"></script>
 </body>
 </html>
+<!-- بدوس علىContinue with Google
+و مش بيخليني حتى اختار الإيميل 
+- خلي خلفيه جوجل لونها اسود -->
