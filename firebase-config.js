@@ -1,7 +1,7 @@
 /* Firebase web configuration. These values identify the public web app. */
 (function () {
   const firebaseConfig = {
-    apiKey: "AIzaSyBIXhmRckcbwsAc9uX432CEnEbDRc3K7HE",
+    apiKey: "AIzaSyBlXhmRckcbwsAc9uX432CEnEbDRc3k7HE",
     authDomain: "table-hub-514616.firebaseapp.com",
     projectId: "table-hub-514616",
     storageBucket: "table-hub-514616.firebasestorage.app",
