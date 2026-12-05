@@ -330,6 +330,19 @@ class NoteApp {
     window.addEventListener("codev:firebase-auth", event => {
       this.handleFirebaseAuthState(event.detail).catch(error => this.handleCloudSyncError(error));
     });
+    window.addEventListener("online", async () => {
+      try {
+        const bridge = window.CodevFirebase;
+        const user = bridge?.auth.currentUser || await bridge?.authReady;
+        if (user) await this.handleFirebaseAuthState(user);
+      } catch (error) {
+        this.handleCloudSyncError(error);
+      }
+    });
+    window.addEventListener("offline", () => {
+      this.isCloudConnected = false;
+      this.updateSyncUI();
+    });
     this.autoSyncAccount();
     this.applyTheme(this.currentTheme);
     this.applyLanguage(this.currentLanguage);
@@ -3011,3 +3024,9 @@ class NoteApp {
 document.addEventListener("DOMContentLoaded", () => {
   window.app = new NoteApp();
 });
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(error => {
+    console.error("Offline support could not be enabled:", error);
+  });
+}
