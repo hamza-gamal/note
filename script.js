@@ -92,8 +92,31 @@ const TRANSLATIONS = {
     signedInSuccess: "Signed in successfully!",
     authTitle: "Sign in to Codev Note",
     authTitleSignUp: "Create an Account",
-    authSubtitle: "Sign in with Google to sync your notes across your devices.",
+    authSubtitle: "Choose how you'd like to sign in or create an account.",
+    authMethodsTitle: "Use phone or email",
+    authMethodsSubtitle: "Choose your preferred sign-in method.",
     signInGoogle: "Continue with Google",
+    phoneEmailChoice: "Use phone or email",
+    authOr: "or",
+    authBack: "Back",
+    authEmailTab: "Email",
+    authPhoneTab: "Phone",
+    authPhoneHint: "Enter your number with its country code, for example +20.",
+    authPhoneLabel: "Phone number",
+    authSendCode: "Send verification code",
+    authCodeLabel: "Verification code",
+    authVerifyCode: "Verify and continue",
+    authPhoneInvalid: "Enter a valid phone number in international format, such as +201012345678.",
+    authCodeSent: "Verification code sent by SMS.",
+    authCodeInvalid: "Enter the verification code you received.",
+    authPhoneRateLimited: "Too many SMS attempts. Wait a while before requesting another code.",
+    phoneAuthNotEnabled: "Phone sign-in is not enabled in Firebase yet.",
+    phoneAlreadyLinked: "This phone number is already linked to an account.",
+    phoneLinkHint: "Verify your number to add it as another way to sign in to this account.",
+    phoneUser: "Phone user",
+    linkPhone: "Add phone sign-in",
+    phoneLinked: "Phone sign-in was added to this account.",
+    authResendCode: "Resend verification code",
     orEmail: "or sign in with email",
     nameLabel: "Full Name",
     emailLabel: "Email Address",
@@ -119,6 +142,7 @@ const TRANSLATIONS = {
     errInvalidCredentials: "Invalid email or password.",
     googleProvider: "Google",
     emailProvider: "Email",
+    phoneProvider: "Phone",
     langName: "English",
     cloudSync: "Cloud Sync",
     syncModalTitle: "Cloud Sync and Link Devices",
@@ -226,8 +250,31 @@ const TRANSLATIONS = {
     signedInSuccess: "تم تسجيل الدخول بنجاح!",
     authTitle: "تسجيل الدخول إلى ملاحظاتي",
     authTitleSignUp: "إنشاء حساب جديد",
-    authSubtitle: "سجّل الدخول عبر Google لمزامنة ملاحظاتك بين أجهزتك.",
+    authSubtitle: "اختر طريقة تسجيل الدخول أو إنشاء الحساب.",
+    authMethodsTitle: "استخدم الهاتف أو البريد الإلكتروني",
+    authMethodsSubtitle: "اختر طريقة تسجيل الدخول المناسبة لك.",
     signInGoogle: "المتابعة باستخدام Google",
+    phoneEmailChoice: "استخدم الهاتف أو البريد الإلكتروني",
+    authOr: "أو",
+    authBack: "رجوع",
+    authEmailTab: "البريد الإلكتروني",
+    authPhoneTab: "الهاتف",
+    authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20.",
+    authPhoneLabel: "رقم الهاتف",
+    authSendCode: "إرسال رمز التحقق",
+    authCodeLabel: "رمز التحقق",
+    authVerifyCode: "تحقق وتابع",
+    authPhoneInvalid: "اكتب رقم هاتف صحيحًا بالصيغة الدولية، مثل ‎+201012345678.",
+    authCodeSent: "تم إرسال رمز التحقق برسالة SMS.",
+    authCodeInvalid: "اكتب رمز التحقق الذي وصلك.",
+    authPhoneRateLimited: "محاولات SMS كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
+    phoneAuthNotEnabled: "تسجيل الدخول بالهاتف غير مفعّل في Firebase حتى الآن.",
+    phoneAlreadyLinked: "رقم الهاتف مرتبط بالفعل بحساب.",
+    phoneLinkHint: "تحقق من رقمك لإضافته كطريقة أخرى لتسجيل الدخول إلى هذا الحساب.",
+    phoneUser: "مستخدم الهاتف",
+    linkPhone: "إضافة الهاتف لتسجيل الدخول",
+    phoneLinked: "تمت إضافة الهاتف إلى هذا الحساب.",
+    authResendCode: "إعادة إرسال رمز التحقق",
     orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
     nameLabel: "الاسم الكامل",
     emailLabel: "البريد الإلكتروني",
@@ -253,6 +300,7 @@ const TRANSLATIONS = {
     errInvalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     googleProvider: "حساب Google",
     emailProvider: "حساب محلي",
+    phoneProvider: "الهاتف",
     langName: "العربية",
     cloudSync: "مزامنة السحابة",
     syncModalTitle: "مزامنة السحابة وربط الأجهزة",
@@ -592,11 +640,21 @@ class NoteApp {
     this.dropdownEmail = document.getElementById("dropdownEmail");
     this.dropdownBadge = document.getElementById("dropdownBadge");
     this.dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
+    this.linkPhoneBtn = document.getElementById("linkPhoneBtn");
 
     // Auth Modals
     this.authModal = document.getElementById("authModal");
     this.authCloseBtn = document.getElementById("authCloseBtn");
     this.authModalTitle = document.getElementById("authModalTitle");
+    this.authSubtitle = this.authModal?.querySelector(".auth-subtitle");
+    this.authChoicePanel = document.getElementById("authChoicePanel");
+    this.phoneEmailChoiceBtn = document.getElementById("phoneEmailChoiceBtn");
+    this.authMethodsPanel = document.getElementById("authMethodsPanel");
+    this.authBackBtn = document.getElementById("authBackBtn");
+    this.authEmailTab = document.getElementById("authEmailTab");
+    this.authPhoneTab = document.getElementById("authPhoneTab");
+    this.authEmailPane = document.getElementById("authEmailPane");
+    this.authPhonePane = document.getElementById("authPhonePane");
     this.authSubmitBtn = document.getElementById("authSubmitBtn");
     this.authToggleText = document.getElementById("authToggleText");
     this.authSwitchModeBtn = document.getElementById("authSwitchModeBtn");
@@ -606,6 +664,13 @@ class NoteApp {
     this.authPasswordInput = document.getElementById("authPasswordInput");
     this.authErrorBox = document.getElementById("authErrorBox");
     this.emailAuthForm = document.getElementById("emailAuthForm");
+    this.authPhoneInput = document.getElementById("authPhoneInput");
+    this.authPhoneCodeInput = document.getElementById("authPhoneCodeInput");
+    this.authPhoneCodeGroup = document.getElementById("authPhoneCodeGroup");
+    this.phoneSendCodeBtn = document.getElementById("phoneSendCodeBtn");
+    this.phoneVerifyCodeBtn = document.getElementById("phoneVerifyCodeBtn");
+    this.phoneRecaptchaContainer = document.getElementById("phoneRecaptchaContainer");
+    this.isLinkingPhone = false;
     this.googleOfficialBtnWrap = document.getElementById("googleOfficialBtnWrap");
     this.googleOfficialBtn = document.getElementById("googleOfficialBtn");
     this.googleSignInBtn = document.getElementById("googleSignInBtn");
@@ -863,8 +928,28 @@ class NoteApp {
     if (this.dropdownSignOutBtn) {
       this.dropdownSignOutBtn.addEventListener("click", () => this.signOut());
     }
+    if (this.linkPhoneBtn) {
+      this.linkPhoneBtn.addEventListener("click", () => this.openPhoneLinkFlow());
+    }
     if (this.authCloseBtn) {
       this.authCloseBtn.addEventListener("click", () => this.closeAuthModal());
+    }
+    if (this.phoneEmailChoiceBtn) {
+      this.phoneEmailChoiceBtn.addEventListener("click", () => this.showAuthMethods("email"));
+    }
+    if (this.authBackBtn) {
+      this.authBackBtn.addEventListener("click", () => {
+        const wasLinkingPhone = this.isLinkingPhone;
+        this.isLinkingPhone = false;
+        if (wasLinkingPhone) this.closeAuthModal();
+        else this.showAuthChoice();
+      });
+    }
+    if (this.authEmailTab) {
+      this.authEmailTab.addEventListener("click", () => this.selectAuthMethod("email"));
+    }
+    if (this.authPhoneTab) {
+      this.authPhoneTab.addEventListener("click", () => this.selectAuthMethod("phone"));
     }
     if (this.googleSignInBtn) {
       this.googleSignInBtn.disabled = true;
@@ -887,6 +972,12 @@ class NoteApp {
         e.preventDefault();
         this.handleFormAuthSubmit();
       });
+    }
+    if (this.phoneSendCodeBtn) {
+      this.phoneSendCodeBtn.addEventListener("click", () => this.handlePhoneCodeRequest());
+    }
+    if (this.phoneVerifyCodeBtn) {
+      this.phoneVerifyCodeBtn.addEventListener("click", () => this.handlePhoneCodeConfirm());
     }
     if (this.googleOAuthCancelBtn) {
       this.googleOAuthCancelBtn.addEventListener("click", () => this.closeGoogleOAuthModal());
@@ -1110,13 +1201,65 @@ class NoteApp {
   }
 
   openAuthModal() {
+    this.isLinkingPhone = false;
+    this.authMode = "signup";
+    this.toggleAuthMode();
     this.clearAuthError();
+    this.showAuthChoice();
     if (this.authModal) this.authModal.style.display = "flex";
   }
 
   closeAuthModal() {
     this.clearAuthError();
+    window.CodevFirebase?.cancelPhoneVerification();
     if (this.authModal) this.authModal.style.display = "none";
+  }
+
+  showAuthChoice() {
+    if (this.authChoicePanel) this.authChoicePanel.style.display = "grid";
+    if (this.authMethodsPanel) this.authMethodsPanel.hidden = true;
+    if (this.authModalTitle) this.authModalTitle.textContent = this.t("authTitle");
+    if (this.authSubtitle) this.authSubtitle.textContent = this.t("authSubtitle");
+  }
+
+  showAuthMethods(method = "email") {
+    if (this.authChoicePanel) this.authChoicePanel.style.display = "none";
+    if (this.authMethodsPanel) this.authMethodsPanel.hidden = false;
+    if (this.authModalTitle) {
+      this.authModalTitle.textContent = this.isLinkingPhone
+        ? this.t("linkPhone")
+        : this.t("authMethodsTitle");
+    }
+    if (this.authSubtitle) {
+      this.authSubtitle.textContent = this.isLinkingPhone
+        ? this.t("phoneLinkHint")
+        : this.t("authMethodsSubtitle");
+    }
+    const tabs = this.authMethodsPanel?.querySelector(".auth-method-tabs");
+    if (tabs) tabs.hidden = this.isLinkingPhone;
+    this.selectAuthMethod(method);
+  }
+
+  selectAuthMethod(method) {
+    const isEmail = method === "email";
+    if (this.authEmailPane) this.authEmailPane.hidden = !isEmail;
+    if (this.authPhonePane) this.authPhonePane.hidden = isEmail;
+    if (this.authEmailTab) {
+      this.authEmailTab.classList.toggle("active", isEmail);
+      this.authEmailTab.setAttribute("aria-selected", String(isEmail));
+    }
+    if (this.authPhoneTab) {
+      this.authPhoneTab.classList.toggle("active", !isEmail);
+      this.authPhoneTab.setAttribute("aria-selected", String(!isEmail));
+    }
+    this.clearAuthError();
+  }
+
+  openPhoneLinkFlow() {
+    this.isLinkingPhone = true;
+    this.openAuthModal();
+    this.isLinkingPhone = true;
+    this.showAuthMethods("phone");
   }
 
   toggleAuthMode() {
@@ -1138,7 +1281,71 @@ class NoteApp {
       this.authSwitchModeBtn.textContent = isSignIn ? this.t("createAccount") : this.t("loginPrompt");
     }
     if (this.authNameGroup) {
-      this.authNameGroup.style.display = isSignIn ? "none" : "flex";
+      this.authNameGroup.style.display = isSignIn ? "none" : "grid";
+    }
+    if (this.authPasswordInput) {
+      this.authPasswordInput.autocomplete = isSignIn ? "current-password" : "new-password";
+    }
+  }
+
+  normalizePhoneNumber(value) {
+    return value.replace(/[\s()-]/g, "");
+  }
+
+  async handlePhoneCodeRequest() {
+    this.clearAuthError();
+    const phoneNumber = this.normalizePhoneNumber(this.authPhoneInput?.value.trim() || "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
+      this.showAuthError(this.t("authPhoneInvalid"));
+      this.authPhoneInput?.focus();
+      return;
+    }
+    if (!window.CodevFirebase) {
+      this.showAuthError(this.t("cloudSyncFailed"));
+      return;
+    }
+
+    this.phoneSendCodeBtn.disabled = true;
+    this.phoneSendCodeBtn.classList.add("is-loading");
+    try {
+      await window.CodevFirebase.requestPhoneVerification(phoneNumber, this.isLinkingPhone);
+      this.authPhoneCodeGroup.hidden = false;
+      this.phoneSendCodeBtn.textContent = this.t("authResendCode");
+      this.authPhoneCodeInput?.focus();
+      this.showToast(this.t("authCodeSent"));
+    } catch (error) {
+      console.error("Firebase phone verification request failed:", error);
+      this.showAuthError(this.firebaseErrorMessage(error));
+    } finally {
+      this.phoneSendCodeBtn.disabled = false;
+      this.phoneSendCodeBtn.classList.remove("is-loading");
+    }
+  }
+
+  async handlePhoneCodeConfirm() {
+    this.clearAuthError();
+    const code = this.authPhoneCodeInput?.value.trim() || "";
+    if (!code) {
+      this.showAuthError(this.t("authCodeInvalid"));
+      this.authPhoneCodeInput?.focus();
+      return;
+    }
+
+    this.phoneVerifyCodeBtn.disabled = true;
+    this.phoneVerifyCodeBtn.classList.add("is-loading");
+    try {
+      const firebaseUser = await window.CodevFirebase.verifyPhoneCode(code);
+      await this.handleFirebaseAuthState(firebaseUser);
+      this.closeAuthModal();
+      this.showToast(this.isLinkingPhone
+        ? this.t("phoneLinked")
+        : this.t("authSuccessToast").replace("{name}", firebaseUser.displayName || this.t("phoneUser")));
+    } catch (error) {
+      console.error("Firebase phone verification failed:", error);
+      this.showAuthError(this.firebaseErrorMessage(error));
+    } finally {
+      this.phoneVerifyCodeBtn.disabled = false;
+      this.phoneVerifyCodeBtn.classList.remove("is-loading");
     }
   }
 
@@ -1177,6 +1384,11 @@ class NoteApp {
     if (code === "auth/unauthorized-domain") return this.t("authDomainError");
     if (code === "auth/popup-blocked") return this.t("authPopupBlocked");
     if (code === "auth/popup-closed-by-user") return this.t("authPopupClosed");
+    if (code === "auth/operation-not-allowed") return this.t("phoneAuthNotEnabled");
+    if (code === "auth/invalid-phone-number") return this.t("authPhoneInvalid");
+    if (code === "auth/invalid-verification-code" || code === "auth/missing-verification-code") return this.t("authCodeInvalid");
+    if (code === "auth/credential-already-in-use" || code === "auth/provider-already-linked") return this.t("phoneAlreadyLinked");
+    if (code === "auth/quota-exceeded" || code === "auth/too-many-requests") return this.t("authPhoneRateLimited");
     if (code === "permission-denied" || code === "firestore/permission-denied") return this.t("firestoreRulesError");
     return `${this.t("cloudSyncFailed")} (${code || "unknown"})`;
   }
@@ -1350,9 +1562,15 @@ class NoteApp {
       if (this.dropdownName) this.dropdownName.textContent = fullName;
       if (this.dropdownEmail) this.dropdownEmail.textContent = this.currentUser.email;
       if (this.dropdownBadge) {
-        this.dropdownBadge.textContent = this.currentUser.provider === "google"
-          ? this.t("googleProvider")
-          : this.t("emailProvider");
+        const providerLabel = this.currentUser.provider === "google"
+          ? "googleProvider"
+          : this.currentUser.provider === "phone" ? "phoneProvider" : "emailProvider";
+        this.dropdownBadge.textContent = this.t(providerLabel);
+      }
+      if (this.linkPhoneBtn) {
+        const providers = window.CodevFirebase?.auth.currentUser?.providerData || [];
+        const hasPhone = providers.some(provider => provider.providerId === "phone");
+        this.linkPhoneBtn.style.display = hasPhone ? "none" : "flex";
       }
     } else {
       this.authBtn.innerHTML = `
@@ -1361,6 +1579,7 @@ class NoteApp {
       `;
       this.authBtn.title = this.t("signIn");
       if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+      if (this.linkPhoneBtn) this.linkPhoneBtn.style.display = "none";
     }
   }
 
@@ -2794,13 +3013,15 @@ class NoteApp {
     if (!uid || this.firebaseSyncUid === uid) return;
     this.firebaseSyncUid = uid;
 
-    const providerId = user.providerData?.[0]?.providerId || "";
-    const provider = providerId === "google.com" ? "google" : "email";
+    const providerIds = (user.providerData || []).map(item => item.providerId);
+    const provider = providerIds.includes("google.com")
+      ? "google"
+      : providerIds.includes("password") ? "email" : "phone";
     const currentUser = {
       uid,
       id: uid,
       firebaseUid: uid,
-      name: user.displayName || user.email?.split("@")[0] || "Google user",
+      name: user.displayName || user.email?.split("@")[0] || this.t("phoneUser"),
       email: user.email || "",
       picture: user.photoURL || "avatar.png",
       provider

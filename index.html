@@ -20,7 +20,9 @@
     </div>
     <div class="app-splash-footer">
       <span class="app-splash-from">from</span>
-      <img src="images/codev-brand.png" alt="CODEV" class="app-splash-codev" />
+      <a href="https://hamza-gamal.github.io/codev">
+        <img src="images/codev-brand.png" alt="CODEV" class="app-splash-codev" />
+      </a>
     </div>
   </div>
   <script>
@@ -190,6 +192,10 @@
               <button type="button" id="changeAvatarBtn" class="user-dropdown-item">
                 <i class="fa-solid fa-camera"></i>
                 <span data-i18n="changePhoto">Change photo in the app</span>
+              </button>
+              <button type="button" id="linkPhoneBtn" class="user-dropdown-item" style="display: none;">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span data-i18n="linkPhone">Add phone sign-in</span>
               </button>
               <input type="file" id="userAvatarFileInput" accept="image/*" style="display:none;" />
               <button type="button" id="dropdownSignOutBtn" class="user-dropdown-item danger">
@@ -474,7 +480,7 @@
     </button>
   </div>
 
-  <!-- ── Authentication Modal (Google & Email Sign In) ── -->
+  <!-- Authentication method chooser and sign-in forms -->
   <div id="authModal" class="custom-modal-backdrop" style="display: none;">
     <div class="auth-modal-card">
       <button id="authCloseBtn" class="auth-close-x" title="Close">&times;</button>
@@ -484,20 +490,78 @@
           <img src="logo.svg" alt="Codev Note logo" />
         </div>
         <h2 id="authModalTitle" class="auth-title" data-i18n="authTitle">Sign in to Codev Note</h2>
-        <p class="auth-subtitle" data-i18n="authSubtitle">Sign in with Google to continue.</p>
+        <p class="auth-subtitle" data-i18n="authSubtitle">Choose how you'd like to sign in.</p>
       </div>
 
-      <button id="googleSignInBtn" class="google-auth-button" type="button">
-        <span class="google-auth-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" focusable="false">
-            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15z"/>
-            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44z"/>
-            <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18z"/>
-            <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2C14.4 15.5 18.8 12 24 12z"/>
-          </svg>
-        </span>
-        <span data-i18n="signInGoogle">Continue with Google</span>
-      </button>
+      <div id="authChoicePanel" class="auth-choice-panel">
+        <button id="googleSignInBtn" class="auth-provider-button google-auth-button" type="button">
+          <span class="google-auth-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15z"/>
+              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44z"/>
+              <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18z"/>
+              <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2C14.4 15.5 18.8 12 24 12z"/>
+            </svg>
+          </span>
+          <span data-i18n="signInGoogle">Continue with Google</span>
+        </button>
+        <div class="auth-choice-divider"><span data-i18n="authOr">or</span></div>
+        <button id="phoneEmailChoiceBtn" class="auth-provider-button phone-email-choice" type="button">
+          <i class="fa-solid fa-user" aria-hidden="true"></i>
+          <span data-i18n="phoneEmailChoice">Use phone or email</span>
+        </button>
+      </div>
+
+      <section id="authMethodsPanel" class="auth-methods-panel" hidden>
+        <button id="authBackBtn" class="auth-back-button" type="button">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span data-i18n="authBack">Back</span>
+        </button>
+        <div id="authErrorBox" class="auth-error" role="alert" style="display: none;"></div>
+        <div class="auth-method-tabs" role="tablist" aria-label="Sign-in method">
+          <button id="authEmailTab" class="auth-method-tab active" type="button" role="tab" aria-selected="true" data-i18n="authEmailTab">Email</button>
+          <button id="authPhoneTab" class="auth-method-tab" type="button" role="tab" aria-selected="false" data-i18n="authPhoneTab">Phone</button>
+        </div>
+
+        <div id="authEmailPane" class="auth-method-pane">
+          <form id="emailAuthForm" class="auth-form">
+            <div id="authNameGroup" class="auth-field-group" style="display: none;">
+              <label for="authNameInput" data-i18n="nameLabel">Full Name</label>
+              <input id="authNameInput" type="text" autocomplete="name" maxlength="60" />
+            </div>
+            <div class="auth-field-group">
+              <label for="authEmailInput" data-i18n="emailLabel">Email Address</label>
+              <input id="authEmailInput" type="email" autocomplete="email" required />
+            </div>
+            <div class="auth-field-group">
+              <label for="authPasswordInput" data-i18n="passwordLabel">Password</label>
+              <input id="authPasswordInput" type="password" autocomplete="current-password" minlength="6" required />
+            </div>
+            <button id="authSubmitBtn" class="auth-submit-button" type="submit" data-i18n="submitSignIn">Sign In</button>
+            <div class="auth-switch-row">
+              <span id="authToggleText" data-i18n="noAccount">Don't have an account?</span>
+              <button id="authSwitchModeBtn" type="button" data-i18n="createAccount">Create an account</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="authPhonePane" class="auth-method-pane auth-phone-pane" hidden>
+          <p class="auth-phone-hint" data-i18n="authPhoneHint">Enter your number with its country code, for example +20.</p>
+          <div class="auth-field-group">
+            <label for="authPhoneInput" data-i18n="authPhoneLabel">Phone number</label>
+            <input id="authPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 10 1234 5678" />
+          </div>
+          <div id="phoneRecaptchaContainer"></div>
+          <button id="phoneSendCodeBtn" class="auth-submit-button" type="button" data-i18n="authSendCode">Send verification code</button>
+          <div id="authPhoneCodeGroup" class="auth-phone-code-group" hidden>
+            <div class="auth-field-group">
+              <label for="authPhoneCodeInput" data-i18n="authCodeLabel">Verification code</label>
+              <input id="authPhoneCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" />
+            </div>
+            <button id="phoneVerifyCodeBtn" class="auth-submit-button" type="button" data-i18n="authVerifyCode">Verify and continue</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -521,7 +585,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=2"></script>
+  <script src="firebase-config.js?v=3"></script>
   <script src="script.js"></script>
 </body>
 </html>

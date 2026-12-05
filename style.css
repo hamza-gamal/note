@@ -4289,3 +4289,311 @@ body[data-theme="light"] .google-auth-icon svg {
     padding-inline: 28px;
   }
 }
+
+.auth-modal-card {
+  max-width: 440px;
+  padding: 34px 30px 30px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg), 0 24px 70px rgba(0, 0, 0, .35);
+}
+
+.auth-header {
+  margin-bottom: 26px;
+}
+
+.auth-title {
+  margin-bottom: 8px;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.auth-subtitle {
+  max-width: 340px;
+  margin-inline: auto;
+  line-height: 1.55;
+}
+
+.auth-choice-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-provider-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 12px 54px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #383838;
+  color: #fff;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.auth-provider-button:hover:not(:disabled) {
+  background: #454545;
+  border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .2);
+  transform: translateY(-1px);
+}
+
+.auth-provider-button:focus-visible,
+.auth-submit-button:focus-visible,
+.auth-method-tab:focus-visible,
+.auth-back-button:focus-visible {
+  outline: 3px solid rgba(225, 29, 72, .45);
+  outline-offset: 3px;
+}
+
+.auth-provider-button:disabled,
+.auth-submit-button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.google-auth-button.is-loading {
+  background: #454545;
+}
+
+.google-auth-icon {
+  position: absolute;
+  inset-inline-start: 18px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+}
+
+.google-auth-icon svg {
+  width: 22px;
+  height: 22px;
+  filter: none;
+}
+
+body[data-theme="light"] .auth-choice-panel .google-auth-icon,
+body[data-theme="dark"] .auth-choice-panel .google-auth-icon {
+  background: transparent;
+}
+
+body[data-theme="light"] .auth-choice-panel .google-auth-icon svg,
+body[data-theme="dark"] .auth-choice-panel .google-auth-icon svg {
+  filter: none;
+}
+
+.phone-email-choice > i {
+  position: absolute;
+  inset-inline-start: 22px;
+  font-size: 1rem;
+  color: #e9e9e9;
+}
+
+.auth-choice-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-subtle);
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.auth-choice-divider::before,
+.auth-choice-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+  content: "";
+}
+
+body[data-theme="light"] .auth-provider-button {
+  background: #f0f1f3;
+  border-color: #e2e4e8;
+  color: #202124;
+}
+
+body[data-theme="light"] .auth-provider-button:hover:not(:disabled) {
+  background: #e7e9ed;
+  border-color: #d3d6dc;
+}
+
+body[data-theme="light"] .phone-email-choice > i {
+  color: #3c4043;
+}
+
+.auth-methods-panel[hidden],
+.auth-method-pane[hidden],
+.auth-phone-code-group[hidden] {
+  display: none !important;
+}
+
+.auth-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-back-button:hover {
+  color: var(--primary);
+}
+
+.auth-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-sidebar);
+}
+
+.auth-method-tabs[hidden] {
+  display: none;
+}
+
+.auth-method-tab {
+  min-height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-method-tab.active {
+  background: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.auth-form,
+.auth-phone-pane {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-field-group {
+  display: grid;
+  gap: 7px;
+}
+
+.auth-field-group label {
+  color: var(--text-muted);
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.auth-field-group input {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-sidebar);
+  color: var(--text-main);
+  font: inherit;
+  font-size: .92rem;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.auth-field-group input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.auth-field-group input::placeholder {
+  color: var(--text-subtle);
+}
+
+.auth-submit-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter .16s ease, transform .16s ease;
+}
+
+.auth-submit-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.auth-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: .84rem;
+  text-align: center;
+}
+
+.auth-switch-row button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 68, 68, .28);
+  border-radius: 12px;
+  background: rgba(239, 68, 68, .1);
+  color: #f87171;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.auth-phone-hint {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: .86rem;
+  line-height: 1.55;
+}
+
+.auth-phone-code-group {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 480px) {
+  .auth-modal-card {
+    padding: 30px 20px 24px;
+  }
+}

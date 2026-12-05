@@ -18,6 +18,16 @@
   const auth = app.auth();
   const db = app.firestore();
   let resolveAuthReady;
+  let phoneConfirmation = null;
+  let phoneRecaptchaVerifier = null;
+
+  const clearPhoneVerification = () => {
+    phoneConfirmation = null;
+    if (phoneRecaptchaVerifier) {
+      phoneRecaptchaVerifier.clear();
+      phoneRecaptchaVerifier = null;
+    }
+  };
 
   const authReady = new Promise(resolve => {
     resolveAuthReady = resolve;
@@ -67,6 +77,38 @@
       const result = await auth.signInWithEmailAndPassword(email, password);
       return result.user;
     },
+
+    async requestPhoneVerification(phoneNumber, linkToCurrentUser = false) {
+      clearPhoneVerification();
+      const container = document.getElementById("phoneRecaptchaContainer");
+      if (!container) throw new Error("Phone verification container is missing.");
+      phoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier(container, { size: "invisible" });
+
+      try {
+        if (linkToCurrentUser) {
+          if (!auth.currentUser) throw new Error("Sign in before linking a phone number.");
+          phoneConfirmation = await auth.currentUser.linkWithPhoneNumber(phoneNumber, phoneRecaptchaVerifier);
+        } else {
+          phoneConfirmation = await auth.signInWithPhoneNumber(phoneNumber, phoneRecaptchaVerifier);
+        }
+      } catch (error) {
+        clearPhoneVerification();
+        throw error;
+      }
+    },
+
+    async verifyPhoneCode(code) {
+      if (!phoneConfirmation) throw new Error("Request a phone verification code first.");
+      const result = await phoneConfirmation.confirm(code);
+      phoneConfirmation = null;
+      if (phoneRecaptchaVerifier) {
+        phoneRecaptchaVerifier.clear();
+        phoneRecaptchaVerifier = null;
+      }
+      return result.user;
+    },
+
+    cancelPhoneVerification: clearPhoneVerification,
 
     async createEmailAccount(email, password, displayName) {
       const result = await auth.createUserWithEmailAndPassword(email, password);
