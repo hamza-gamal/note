@@ -4586,6 +4586,17 @@ body[data-theme="light"] .phone-email-choice > i {
   line-height: 1.55;
 }
 
+.auth-phone-account-hint {
+  margin: -4px 0 14px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary-glow);
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
 .auth-phone-code-group {
   display: grid;
   gap: 12px;

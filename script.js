@@ -102,6 +102,7 @@ const TRANSLATIONS = {
     authEmailTab: "Email",
     authPhoneTab: "Phone",
     authPhoneHint: "Enter your number with its country code, for example +20.",
+    authPhoneAccountHint: "To use the same notes as Google or email, sign in to that account and link your phone from the profile menu first.",
     authPhoneLabel: "Phone number",
     authSendCode: "Send verification code",
     authCodeLabel: "Verification code",
@@ -260,6 +261,7 @@ const TRANSLATIONS = {
     authEmailTab: "البريد الإلكتروني",
     authPhoneTab: "الهاتف",
     authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20.",
+    authPhoneAccountHint: "لمزامنة نفس ملاحظات Google أو البريد، سجّل الدخول بذلك الحساب أولًا ثم اربط رقمك من قائمة الملف الشخصي.",
     authPhoneLabel: "رقم الهاتف",
     authSendCode: "إرسال رمز التحقق",
     authCodeLabel: "رمز التحقق",
@@ -665,6 +667,7 @@ class NoteApp {
     this.authErrorBox = document.getElementById("authErrorBox");
     this.emailAuthForm = document.getElementById("emailAuthForm");
     this.authPhoneInput = document.getElementById("authPhoneInput");
+    this.authPhoneAccountHint = document.querySelector(".auth-phone-account-hint");
     this.authPhoneCodeInput = document.getElementById("authPhoneCodeInput");
     this.authPhoneCodeGroup = document.getElementById("authPhoneCodeGroup");
     this.phoneSendCodeBtn = document.getElementById("phoneSendCodeBtn");
@@ -1212,10 +1215,22 @@ class NoteApp {
   closeAuthModal() {
     this.clearAuthError();
     window.CodevFirebase?.cancelPhoneVerification();
+    this.resetPhoneFormState();
     if (this.authModal) this.authModal.style.display = "none";
   }
 
+  resetPhoneFormState() {
+    if (this.authPhoneCodeGroup) this.authPhoneCodeGroup.hidden = true;
+    if (this.authPhoneCodeInput) this.authPhoneCodeInput.value = "";
+    if (this.phoneSendCodeBtn) {
+      this.phoneSendCodeBtn.textContent = this.t("authSendCode");
+      this.phoneSendCodeBtn.style.display = "";
+    }
+  }
+
   showAuthChoice() {
+    window.CodevFirebase?.cancelPhoneVerification();
+    this.resetPhoneFormState();
     if (this.authChoicePanel) this.authChoicePanel.style.display = "grid";
     if (this.authMethodsPanel) this.authMethodsPanel.hidden = true;
     if (this.authModalTitle) this.authModalTitle.textContent = this.t("authTitle");
@@ -1234,6 +1249,9 @@ class NoteApp {
       this.authSubtitle.textContent = this.isLinkingPhone
         ? this.t("phoneLinkHint")
         : this.t("authMethodsSubtitle");
+    }
+    if (this.authPhoneAccountHint) {
+      this.authPhoneAccountHint.style.display = this.isLinkingPhone ? "none" : "block";
     }
     const tabs = this.authMethodsPanel?.querySelector(".auth-method-tabs");
     if (tabs) tabs.hidden = this.isLinkingPhone;
