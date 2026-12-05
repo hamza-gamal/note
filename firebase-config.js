@@ -78,6 +78,13 @@
       return result.user;
     },
 
+    async linkEmailPassword(email, password) {
+      if (!auth.currentUser) throw new Error("Sign in before adding an email password.");
+      const credential = firebase.auth.EmailAuthProvider.credential(email, password);
+      const result = await auth.currentUser.linkWithCredential(credential);
+      return result.user;
+    },
+
     async requestPhoneVerification(phoneNumber, linkToCurrentUser = false) {
       clearPhoneVerification();
       const container = document.getElementById("phoneRecaptchaContainer");

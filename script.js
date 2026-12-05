@@ -95,6 +95,7 @@ const TRANSLATIONS = {
     authSubtitle: "Choose how you'd like to sign in or create an account.",
     authMethodsTitle: "Use phone or email",
     authMethodsSubtitle: "Choose your preferred sign-in method.",
+    authEmailAccountHint: "If this account was created with Google, sign in with Google first, then add an email password from your profile menu.",
     signInGoogle: "Continue with Google",
     phoneEmailChoice: "Use phone or email",
     authOr: "or",
@@ -111,7 +112,7 @@ const TRANSLATIONS = {
     authCodeSent: "Verification code sent by SMS.",
     authCodeInvalid: "Enter the verification code you received.",
     authPhoneRateLimited: "Too many SMS attempts. Wait a while before requesting another code.",
-    phoneAuthNotEnabled: "Phone sign-in is not enabled in Firebase yet.",
+    phoneAuthNotEnabled: "Phone sign-in is disabled in Firebase. Enable Authentication > Sign-in method > Phone, then allow SMS for your country.",
     phoneAlreadyLinked: "This phone number is already linked to an account.",
     phoneLinkHint: "Verify your number to add it as another way to sign in to this account.",
     phoneUser: "Phone user",
@@ -140,7 +141,12 @@ const TRANSLATIONS = {
     errShortPassword: "Password must be at least 6 characters.",
     errNameRequired: "Please enter your full name.",
     errEmailExists: "An account with this email already exists.",
-    errInvalidCredentials: "Invalid email or password.",
+    errInvalidCredentials: "The email/password is incorrect, or this account uses Google only. If you signed up with Google, sign in with Google first, then add an email password from your profile menu.",
+    authLinkEmail: "Add email and password",
+    authLinkEmailHint: "Set an email password for this signed-in account. Your notes will stay on the same account.",
+    authLinkEmailSuccess: "Email and password were added to this account.",
+    authEmailAlreadyLinked: "This account already has email/password sign-in enabled.",
+    authLinkEmailConflict: "That email belongs to another account. Sign in to that account first; accounts cannot be merged automatically.",
     googleProvider: "Google",
     emailProvider: "Email",
     phoneProvider: "Phone",
@@ -254,6 +260,7 @@ const TRANSLATIONS = {
     authSubtitle: "اختر طريقة تسجيل الدخول أو إنشاء الحساب.",
     authMethodsTitle: "استخدم الهاتف أو البريد الإلكتروني",
     authMethodsSubtitle: "اختر طريقة تسجيل الدخول المناسبة لك.",
+    authEmailAccountHint: "إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
     signInGoogle: "المتابعة باستخدام Google",
     phoneEmailChoice: "استخدم الهاتف أو البريد الإلكتروني",
     authOr: "أو",
@@ -270,7 +277,7 @@ const TRANSLATIONS = {
     authCodeSent: "تم إرسال رمز التحقق برسالة SMS.",
     authCodeInvalid: "اكتب رمز التحقق الذي وصلك.",
     authPhoneRateLimited: "محاولات SMS كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
-    phoneAuthNotEnabled: "تسجيل الدخول بالهاتف غير مفعّل في Firebase حتى الآن.",
+    phoneAuthNotEnabled: "تسجيل الهاتف معطّل في Firebase. فعّل Authentication ثم Sign-in method ثم Phone، واسمح برسائل SMS لبلدك.",
     phoneAlreadyLinked: "رقم الهاتف مرتبط بالفعل بحساب.",
     phoneLinkHint: "تحقق من رقمك لإضافته كطريقة أخرى لتسجيل الدخول إلى هذا الحساب.",
     phoneUser: "مستخدم الهاتف",
@@ -299,7 +306,12 @@ const TRANSLATIONS = {
     errShortPassword: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
     errNameRequired: "يرجى كتابة اسمك الكامل.",
     errEmailExists: "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.",
-    errInvalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    errInvalidCredentials: "البريد أو كلمة المرور غير صحيحين، أو أن الحساب يستخدم Google فقط. إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
+    authLinkEmail: "إضافة بريد وكلمة مرور",
+    authLinkEmailHint: "أضف كلمة مرور لهذا الحساب الحالي؛ ستظل ملاحظاتك مرتبطة بالحساب نفسه.",
+    authLinkEmailSuccess: "تمت إضافة البريد وكلمة المرور إلى هذا الحساب.",
+    authEmailAlreadyLinked: "تسجيل الدخول بالبريد وكلمة المرور مضاف بالفعل لهذا الحساب.",
+    authLinkEmailConflict: "هذا البريد مرتبط بحساب آخر. سجّل الدخول إلى ذلك الحساب أولًا؛ لا يمكن دمج الحسابات تلقائيًا.",
     googleProvider: "حساب Google",
     emailProvider: "حساب محلي",
     phoneProvider: "الهاتف",
@@ -643,6 +655,7 @@ class NoteApp {
     this.dropdownBadge = document.getElementById("dropdownBadge");
     this.dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
     this.linkPhoneBtn = document.getElementById("linkPhoneBtn");
+    this.linkEmailBtn = document.getElementById("linkEmailBtn");
 
     // Auth Modals
     this.authModal = document.getElementById("authModal");
@@ -657,6 +670,7 @@ class NoteApp {
     this.authPhoneTab = document.getElementById("authPhoneTab");
     this.authEmailPane = document.getElementById("authEmailPane");
     this.authPhonePane = document.getElementById("authPhonePane");
+    this.authEmailAccountHint = document.getElementById("authEmailAccountHint");
     this.authSubmitBtn = document.getElementById("authSubmitBtn");
     this.authToggleText = document.getElementById("authToggleText");
     this.authSwitchModeBtn = document.getElementById("authSwitchModeBtn");
@@ -674,6 +688,7 @@ class NoteApp {
     this.phoneVerifyCodeBtn = document.getElementById("phoneVerifyCodeBtn");
     this.phoneRecaptchaContainer = document.getElementById("phoneRecaptchaContainer");
     this.isLinkingPhone = false;
+    this.isLinkingEmail = false;
     this.googleOfficialBtnWrap = document.getElementById("googleOfficialBtnWrap");
     this.googleOfficialBtn = document.getElementById("googleOfficialBtn");
     this.googleSignInBtn = document.getElementById("googleSignInBtn");
@@ -934,6 +949,9 @@ class NoteApp {
     if (this.linkPhoneBtn) {
       this.linkPhoneBtn.addEventListener("click", () => this.openPhoneLinkFlow());
     }
+    if (this.linkEmailBtn) {
+      this.linkEmailBtn.addEventListener("click", () => this.openEmailLinkFlow());
+    }
     if (this.authCloseBtn) {
       this.authCloseBtn.addEventListener("click", () => this.closeAuthModal());
     }
@@ -942,9 +960,10 @@ class NoteApp {
     }
     if (this.authBackBtn) {
       this.authBackBtn.addEventListener("click", () => {
-        const wasLinkingPhone = this.isLinkingPhone;
+        const wasLinking = this.isLinkingPhone || this.isLinkingEmail;
         this.isLinkingPhone = false;
-        if (wasLinkingPhone) this.closeAuthModal();
+        this.isLinkingEmail = false;
+        if (wasLinking) this.closeAuthModal();
         else this.showAuthChoice();
       });
     }
@@ -1205,6 +1224,7 @@ class NoteApp {
 
   openAuthModal() {
     this.isLinkingPhone = false;
+    this.isLinkingEmail = false;
     this.authMode = "signup";
     this.toggleAuthMode();
     this.clearAuthError();
@@ -1229,6 +1249,8 @@ class NoteApp {
   }
 
   showAuthChoice() {
+    this.isLinkingPhone = false;
+    this.isLinkingEmail = false;
     window.CodevFirebase?.cancelPhoneVerification();
     this.resetPhoneFormState();
     if (this.authChoicePanel) this.authChoicePanel.style.display = "grid";
@@ -1241,20 +1263,30 @@ class NoteApp {
     if (this.authChoicePanel) this.authChoicePanel.style.display = "none";
     if (this.authMethodsPanel) this.authMethodsPanel.hidden = false;
     if (this.authModalTitle) {
-      this.authModalTitle.textContent = this.isLinkingPhone
-        ? this.t("linkPhone")
+      this.authModalTitle.textContent = this.isLinkingEmail
+        ? this.t("authLinkEmail")
+        : this.isLinkingPhone ? this.t("linkPhone")
         : this.t("authMethodsTitle");
     }
     if (this.authSubtitle) {
-      this.authSubtitle.textContent = this.isLinkingPhone
-        ? this.t("phoneLinkHint")
+      this.authSubtitle.textContent = this.isLinkingEmail
+        ? this.t("authLinkEmailHint")
+        : this.isLinkingPhone ? this.t("phoneLinkHint")
         : this.t("authMethodsSubtitle");
     }
     if (this.authPhoneAccountHint) {
       this.authPhoneAccountHint.style.display = this.isLinkingPhone ? "none" : "block";
     }
     const tabs = this.authMethodsPanel?.querySelector(".auth-method-tabs");
-    if (tabs) tabs.hidden = this.isLinkingPhone;
+    if (tabs) tabs.hidden = this.isLinkingPhone || this.isLinkingEmail;
+    const switchRow = this.emailAuthForm?.querySelector(".auth-switch-row");
+    if (switchRow) switchRow.hidden = this.isLinkingEmail;
+    if (this.authSubmitBtn && this.isLinkingEmail) {
+      this.authSubmitBtn.textContent = this.t("authLinkEmail");
+    }
+    if (this.authEmailAccountHint) {
+      this.authEmailAccountHint.style.display = this.isLinkingEmail || this.authMode === "signup" ? "none" : "block";
+    }
     this.selectAuthMethod(method);
   }
 
@@ -1280,6 +1312,20 @@ class NoteApp {
     this.showAuthMethods("phone");
   }
 
+  openEmailLinkFlow() {
+    this.isLinkingEmail = true;
+    this.openAuthModal();
+    this.isLinkingEmail = true;
+    this.authMode = "signup";
+    if (this.authEmailInput) {
+      this.authEmailInput.value = window.CodevFirebase?.auth.currentUser?.email || "";
+    }
+    if (this.authNameGroup) this.authNameGroup.style.display = "none";
+    if (this.authToggleText) this.authToggleText.textContent = "";
+    if (this.authSwitchModeBtn) this.authSwitchModeBtn.textContent = "";
+    this.showAuthMethods("email");
+  }
+
   toggleAuthMode() {
     this.authMode = this.authMode === "signin" ? "signup" : "signin";
     const isSignIn = this.authMode === "signin";
@@ -1301,8 +1347,15 @@ class NoteApp {
     if (this.authNameGroup) {
       this.authNameGroup.style.display = isSignIn ? "none" : "grid";
     }
+    if (this.authEmailAccountHint) {
+      this.authEmailAccountHint.style.display = isSignIn && !this.isLinkingEmail ? "block" : "none";
+    }
     if (this.authPasswordInput) {
       this.authPasswordInput.autocomplete = isSignIn ? "current-password" : "new-password";
+    }
+    if (!this.isLinkingEmail) {
+      const switchRow = this.emailAuthForm?.querySelector(".auth-switch-row");
+      if (switchRow) switchRow.hidden = false;
     }
   }
 
@@ -1487,6 +1540,7 @@ class NoteApp {
 
   async handleFormAuthSubmit() {
     this.clearAuthError();
+    const isLinkingEmail = this.isLinkingEmail;
     const email = this.authEmailInput ? this.authEmailInput.value.trim().toLowerCase() : "";
     const password = this.authPasswordInput ? this.authPasswordInput.value : "";
     const name = this.authNameInput ? this.authNameInput.value.trim() : "";
@@ -1510,7 +1564,9 @@ class NoteApp {
     this.authSubmitBtn.classList.add("is-loading");
     try {
       let firebaseUser;
-      if (this.authMode === "signup") {
+      if (isLinkingEmail) {
+        firebaseUser = await window.CodevFirebase.linkEmailPassword(email, password);
+      } else if (this.authMode === "signup") {
         if (!name) {
           this.showAuthError(this.t("errNameRequired"));
           return;
@@ -1521,11 +1577,15 @@ class NoteApp {
       }
       await this.handleFirebaseAuthState(firebaseUser);
       this.closeAuthModal();
-      this.showToast(this.t("authSuccessToast").replace("{name}", firebaseUser.displayName || name || email.split("@")[0]));
+      this.showToast(isLinkingEmail
+        ? this.t("authLinkEmailSuccess")
+        : this.t("authSuccessToast").replace("{name}", firebaseUser.displayName || name || email.split("@")[0]));
     } catch (error) {
       console.error("Firebase email authentication failed:", error);
       const code = error?.code || "";
       if (code === "auth/email-already-in-use") this.showAuthError(this.t("errEmailExists"));
+      else if (code === "auth/provider-already-linked") this.showAuthError(this.t("authEmailAlreadyLinked"));
+      else if (code === "auth/credential-already-in-use" || code === "auth/account-exists-with-different-credential") this.showAuthError(this.t("authLinkEmailConflict"));
       else if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") this.showAuthError(this.t("errInvalidCredentials"));
       else this.showAuthError(this.firebaseErrorMessage(error));
     } finally {
@@ -1590,6 +1650,11 @@ class NoteApp {
         const hasPhone = providers.some(provider => provider.providerId === "phone");
         this.linkPhoneBtn.style.display = hasPhone ? "none" : "flex";
       }
+      if (this.linkEmailBtn) {
+        const providers = window.CodevFirebase?.auth.currentUser?.providerData || [];
+        const hasPassword = providers.some(provider => provider.providerId === "password");
+        this.linkEmailBtn.style.display = hasPassword ? "none" : "flex";
+      }
     } else {
       this.authBtn.innerHTML = `
         <i class="fa-solid fa-user"></i>
@@ -1598,6 +1663,7 @@ class NoteApp {
       this.authBtn.title = this.t("signIn");
       if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
       if (this.linkPhoneBtn) this.linkPhoneBtn.style.display = "none";
+      if (this.linkEmailBtn) this.linkEmailBtn.style.display = "none";
     }
   }
 
