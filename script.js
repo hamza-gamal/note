@@ -102,7 +102,7 @@ const TRANSLATIONS = {
     authBack: "Back",
     authEmailTab: "Email",
     authPhoneTab: "Phone",
-    authPhoneHint: "Enter your number with its country code, for example +20.",
+    authPhoneHint: "Enter your number with its country code, for example +20. We'll text you a verification code.",
     authPhoneAccountHint: "To use the same notes as Google or email, sign in to that account and link your phone from the profile menu first.",
     authPhoneLabel: "Phone number",
     authSendCode: "Send verification code",
@@ -110,8 +110,10 @@ const TRANSLATIONS = {
     authVerifyCode: "Verify and continue",
     authPhoneInvalid: "Enter a valid phone number in international format, such as +201012345678.",
     authCodeSent: "Verification code sent by SMS.",
+    authEmailVerificationSent: "We sent a verification link to {email}. Open it, then sign in. Check your spam folder if needed.",
+    authEmailNotVerified: "Please verify your email before signing in. We sent another link to {email}.",
     authCodeInvalid: "Enter the verification code you received.",
-    authPhoneRateLimited: "Too many SMS attempts. Wait a while before requesting another code.",
+    authPhoneRateLimited: "Too many verification attempts. Wait a while before requesting another code.",
     phoneAuthNotEnabled: "Phone sign-in is disabled in Firebase. Enable Authentication > Sign-in method > Phone, then allow SMS for your country.",
     phoneAlreadyLinked: "This phone number is already linked to an account.",
     phoneLinkHint: "Verify your number to add it as another way to sign in to this account.",
@@ -267,7 +269,7 @@ const TRANSLATIONS = {
     authBack: "رجوع",
     authEmailTab: "البريد الإلكتروني",
     authPhoneTab: "الهاتف",
-    authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20.",
+    authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20. هنبعت لك رسالة نصية عليها كود التحقق.",
     authPhoneAccountHint: "لمزامنة نفس ملاحظات Google أو البريد، سجّل الدخول بذلك الحساب أولًا ثم اربط رقمك من قائمة الملف الشخصي.",
     authPhoneLabel: "رقم الهاتف",
     authSendCode: "إرسال رمز التحقق",
@@ -275,8 +277,10 @@ const TRANSLATIONS = {
     authVerifyCode: "تحقق وتابع",
     authPhoneInvalid: "اكتب رقم هاتف صحيحًا بالصيغة الدولية، مثل ‎+201012345678.",
     authCodeSent: "تم إرسال رمز التحقق برسالة SMS.",
+    authEmailVerificationSent: "أرسلنا رابط تأكيد إلى {email}. افتحه ثم سجّل الدخول. راجع مجلد الرسائل غير المرغوب فيها إن لم تجده.",
+    authEmailNotVerified: "أكد بريدك الإلكتروني قبل تسجيل الدخول. أرسلنا رابطًا جديدًا إلى {email}.",
     authCodeInvalid: "اكتب رمز التحقق الذي وصلك.",
-    authPhoneRateLimited: "محاولات SMS كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
+    authPhoneRateLimited: "محاولات تحقق كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
     phoneAuthNotEnabled: "تسجيل الهاتف معطّل في Firebase. فعّل Authentication ثم Sign-in method ثم Phone، واسمح برسائل SMS لبلدك.",
     phoneAlreadyLinked: "رقم الهاتف مرتبط بالفعل بحساب.",
     phoneLinkHint: "تحقق من رقمك لإضافته كطريقة أخرى لتسجيل الدخول إلى هذا الحساب.",
@@ -354,6 +358,7 @@ class NoteApp {
     this.isCloudSyncing = false;
     this.cloudSyncPending = false;
     this.firebaseSyncUid = null;
+    this.pendingEmailAuth = false;
     this.isCloudConnected = false;
     this.lastCloudSyncErrorAt = 0;
     this.currentLanguage = localStorage.getItem("note_lang") || "en";
@@ -1562,6 +1567,7 @@ class NoteApp {
 
     this.authSubmitBtn.disabled = true;
     this.authSubmitBtn.classList.add("is-loading");
+    this.pendingEmailAuth = true;
     try {
       let firebaseUser;
       if (isLinkingEmail) {
@@ -1572,8 +1578,19 @@ class NoteApp {
           return;
         }
         firebaseUser = await window.CodevFirebase.createEmailAccount(email, password, name);
+        await window.CodevFirebase.sendEmailVerification(firebaseUser);
+        await window.CodevFirebase.signOut();
+        this.closeAuthModal();
+        this.showToast(this.t("authEmailVerificationSent").replace("{email}", email));
+        return;
       } else {
         firebaseUser = await window.CodevFirebase.signInWithEmail(email, password);
+        if (!firebaseUser.emailVerified) {
+          await window.CodevFirebase.sendEmailVerification(firebaseUser);
+          await window.CodevFirebase.signOut();
+          this.showAuthError(this.t("authEmailNotVerified").replace("{email}", email));
+          return;
+        }
       }
       await this.handleFirebaseAuthState(firebaseUser);
       this.closeAuthModal();
@@ -1583,12 +1600,20 @@ class NoteApp {
     } catch (error) {
       console.error("Firebase email authentication failed:", error);
       const code = error?.code || "";
+      if (!isLinkingEmail && window.CodevFirebase?.auth.currentUser?.emailVerified === false) {
+        try {
+          await window.CodevFirebase.signOut();
+        } catch (signOutError) {
+          console.error("Could not sign out an unverified email account:", signOutError);
+        }
+      }
       if (code === "auth/email-already-in-use") this.showAuthError(this.t("errEmailExists"));
       else if (code === "auth/provider-already-linked") this.showAuthError(this.t("authEmailAlreadyLinked"));
       else if (code === "auth/credential-already-in-use" || code === "auth/account-exists-with-different-credential") this.showAuthError(this.t("authLinkEmailConflict"));
       else if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") this.showAuthError(this.t("errInvalidCredentials"));
       else this.showAuthError(this.firebaseErrorMessage(error));
     } finally {
+      this.pendingEmailAuth = false;
       this.authSubmitBtn.disabled = false;
       this.authSubmitBtn.classList.remove("is-loading");
     }
@@ -3093,11 +3118,25 @@ class NoteApp {
       return;
     }
 
+    const providerIds = (user.providerData || []).map(item => item.providerId);
+    if (providerIds.includes("password") && !user.emailVerified) {
+      if (this.pendingEmailAuth) return;
+      if (this.currentUser?.firebaseUid) {
+        this.currentUser = null;
+        this.saveCurrentUser(null);
+        this.updateAuthUI();
+      }
+      if (window.CodevFirebase?.auth.currentUser?.uid === user.uid) {
+        await window.CodevFirebase.signOut();
+      }
+      this.showToast(this.t("authEmailNotVerified").replace("{email}", user.email || ""));
+      return;
+    }
+
     const uid = user.uid;
     if (!uid || this.firebaseSyncUid === uid) return;
     this.firebaseSyncUid = uid;
 
-    const providerIds = (user.providerData || []).map(item => item.providerId);
     const provider = providerIds.includes("google.com")
       ? "google"
       : providerIds.includes("password") ? "email" : "phone";

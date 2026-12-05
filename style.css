@@ -4586,6 +4586,7 @@ body[data-theme="light"] .phone-email-choice > i {
   line-height: 1.55;
 }
 
+.auth-email-account-hint,
 .auth-phone-account-hint {
   margin: -4px 0 14px;
   padding: 10px 12px;

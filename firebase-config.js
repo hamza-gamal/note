@@ -78,6 +78,11 @@
       return result.user;
     },
 
+    async sendEmailVerification(user = auth.currentUser) {
+      if (!user) throw new Error("Sign in before requesting email verification.");
+      await user.sendEmailVerification();
+    },
+
     async linkEmailPassword(email, password) {
       if (!auth.currentUser) throw new Error("Sign in before adding an email password.");
       const credential = firebase.auth.EmailAuthProvider.credential(email, password);
