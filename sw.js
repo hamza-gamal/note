@@ -1,10 +1,10 @@
-const CACHE_NAME = "codev-note-offline-v1";
+const CACHE_NAME = "codev-note-offline-v3";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
-  "./firebase-config.js",
+  "./firebase-config.js?v=2",
   "./logo.svg",
   "./avatar.png",
   "./images/codev-brand.png"
@@ -50,7 +50,12 @@ async function cacheExternalAsset(cache, url) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_ASSETS);
+    await Promise.all(APP_ASSETS.map(async asset => {
+      const request = new Request(asset, { cache: "reload" });
+      const response = await fetch(request);
+      if (!response.ok) throw new Error(`Could not cache app asset: ${asset}`);
+      await cache.put(request, response);
+    }));
     await Promise.all(EXTERNAL_ASSETS.map(url => cacheExternalAsset(cache, url)));
     await self.skipWaiting();
   })());
@@ -87,7 +92,9 @@ self.addEventListener("fetch", event => {
     if (url.origin !== self.location.origin && cached) return cached;
 
     try {
-      const response = await fetch(request);
+      const response = url.origin === self.location.origin
+        ? await fetch(request.url, { cache: "reload", credentials: request.credentials })
+        : await fetch(request);
       if (response.ok || response.type === "opaque") {
         await cache.put(request, response.clone());
       }

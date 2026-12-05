@@ -3026,7 +3026,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("./sw.js").catch(error => {
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => {
     console.error("Offline support could not be enabled:", error);
   });
 }
