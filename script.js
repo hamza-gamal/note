@@ -346,8 +346,8 @@ const TRANSLATIONS = {
 class NoteApp {
   constructor() {
     this.notes = this.loadNotes();
-    this.categories = this.loadCategories();
     this.localNotesOwnerUid = localStorage.getItem("codev_notes_owner_uid") || null;
+    this.categories = this.loadCategories(this.localNotesOwnerUid);
     this.deletedNoteTombstones = this.loadDeletedNoteTombstones(this.localNotesOwnerUid);
     this.categoriesUpdatedAt = Number(localStorage.getItem(
       this.localNotesOwnerUid ? `codev_categories_updated_at_${this.localNotesOwnerUid}` : "codev_categories_updated_at"
@@ -501,9 +501,10 @@ class NoteApp {
     }
   }
 
-  loadCategories() {
+  loadCategories(uid = null) {
     try {
-      const data = localStorage.getItem("offline_notes_categories");
+      const accountData = uid ? localStorage.getItem(`offline_notes_categories_${uid}`) : null;
+      const data = accountData || localStorage.getItem("offline_notes_categories");
       return data ? JSON.parse(data) : ["Personal", "Work", "Ideas", "Important", "Study"];
     } catch (e) {
       return ["Personal", "Work", "Ideas", "Important", "Study"];
@@ -3210,11 +3211,17 @@ class NoteApp {
     if (showWelcome) this.closeAuthModal();
 
     try {
-      if (this.localNotesOwnerUid && this.localNotesOwnerUid !== uid) {
-        localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
-        localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
-        this.notes = JSON.parse(localStorage.getItem(`offline_notes_data_${uid}`) || "[]");
-        this.categories = JSON.parse(localStorage.getItem(`offline_notes_categories_${uid}`) || "[\"Personal\",\"Work\",\"Ideas\",\"Important\",\"Study\"]");
+      if (this.localNotesOwnerUid !== uid) {
+        if (this.localNotesOwnerUid) {
+          localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
+          localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
+        }
+        const accountNotes = localStorage.getItem(`offline_notes_data_${uid}`);
+        const accountCategories = localStorage.getItem(`offline_notes_categories_${uid}`);
+        if (accountNotes) this.notes = JSON.parse(accountNotes);
+        else if (this.localNotesOwnerUid) this.notes = [];
+        if (accountCategories) this.categories = JSON.parse(accountCategories);
+        else if (this.localNotesOwnerUid) this.categories = ["Personal", "Work", "Ideas", "Important", "Study"];
         this.deletedNoteTombstones = this.loadDeletedNoteTombstones(uid);
         this.categoriesUpdatedAt = Number(localStorage.getItem(`codev_categories_updated_at_${uid}`) || 0);
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "codev-note-offline-v14";
+const CACHE_NAME = "codev-note-offline-v15";
 const APP_ASSETS = [
   "./",
   "./index.html",
