@@ -797,6 +797,7 @@ html[dir="rtl"] .dropdown-menu { left: 0; }
   box-shadow: var(--shadow-sm);
   transition: var(--transition);
   cursor: pointer;
+  overflow: hidden;
 }
 
 .note-card:hover {
@@ -2558,14 +2559,15 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
    NOTE CARDS MEDIA DISPLAY (Images, WhatsApp Audio, Videos)
    ══════════════════════════════════════════════════════════════ */
 .note-media-cover {
-  width: calc(100% + 40px);
+  width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
-  margin: -20px -20px 14px -20px;
+  margin: 0 0 14px 0;
   max-height: 200px;
   overflow: hidden;
   position: relative;
   background: #000;
-  border-radius: 16px 16px 0 0;
+  border-radius: 12px;
   isolation: isolate;
 }
 .note-media-cover img {
@@ -4621,9 +4623,10 @@ body[data-theme="light"] .phone-email-choice > i {
 /* Keep card media inside the card on small screens. */
 @media (max-width: 768px) {
   .note-media-cover {
-    width: calc(100% + 32px);
-    max-width: calc(100% + 32px);
-    margin: -16px -16px 12px -16px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 12px 0;
+    border-radius: 10px;
   }
   .note-media-cover img {
     max-height: 180px;
