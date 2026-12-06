@@ -158,6 +158,27 @@
         await batch.commit();
       }
       await userRef(uid).collection("settings").doc("app").set(settings, { merge: true });
+    },
+
+    watchAccount(uid, onChange) {
+      const root = userRef(uid);
+      let notesVersion = 0;
+      let settingsVersion = 0;
+      const notify = () => {
+        const version = ++notesVersion;
+        if (version === 1 || settingsVersion > 0) onChange();
+      };
+      const unsubscribeNotes = root.collection("notes").onSnapshot(() => {
+        notify();
+      });
+      const unsubscribeSettings = root.collection("settings").doc("app").onSnapshot(() => {
+        settingsVersion++;
+        notify();
+      });
+      return () => {
+        unsubscribeNotes();
+        unsubscribeSettings();
+      };
     }
   };
 })();

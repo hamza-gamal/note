@@ -842,6 +842,12 @@ html[dir="rtl"] .dropdown-menu { left: 0; }
   gap: 4px;
 }
 
+.note-menu-btn {
+  opacity: 1;
+  visibility: visible;
+  flex: 0 0 auto;
+}
+
 .note-badge {
   display: inline-block;
   padding: 3px 8px;

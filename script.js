@@ -358,6 +358,8 @@ class NoteApp {
     this.isCloudSyncing = false;
     this.cloudSyncPending = false;
     this.firebaseSyncUid = null;
+    this.accountWatchUid = null;
+    this.accountWatchUnsubscribe = null;
     this.pendingEmailAuth = false;
     this.isCloudConnected = false;
     this.lastCloudSyncErrorAt = 0;
@@ -391,6 +393,12 @@ class NoteApp {
     this.isSyncing = false;
 
     this.initElements();
+    [this.authEmailInput, this.authPasswordInput].forEach(input => {
+      if (!input) return;
+      ["pointerdown", "focus"].forEach(eventName => {
+        input.addEventListener(eventName, () => input.removeAttribute("readonly"), { once: true });
+      });
+    });
     this.initMediaDB();
     this.setupAutoFormatting();
     this.initEvents();
@@ -423,7 +431,7 @@ class NoteApp {
       if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid) {
         this.scheduleCloudSync(100);
       }
-    }, 15000);
+    }, 5000);
     window.addEventListener("offline", () => {
       this.isCloudConnected = false;
       this.updateSyncUI();
@@ -1256,8 +1264,14 @@ class NoteApp {
     this.isLinkingEmail = false;
     this.authMode = "signup";
     this.toggleAuthMode();
-    if (this.authEmailInput) this.authEmailInput.value = "";
-    if (this.authPasswordInput) this.authPasswordInput.value = "";
+    if (this.authEmailInput) {
+      this.authEmailInput.value = "";
+      this.authEmailInput.setAttribute("readonly", "");
+    }
+    if (this.authPasswordInput) {
+      this.authPasswordInput.value = "";
+      this.authPasswordInput.setAttribute("readonly", "");
+    }
     if (this.authNameInput) this.authNameInput.value = "";
     this.clearAuthError();
     this.showAuthChoice();
@@ -3179,6 +3193,13 @@ class NoteApp {
     const isNewSession = this.currentUser?.firebaseUid !== uid;
     const showWelcome = isNewSession && this.authModal?.style.display === "flex";
     this.currentUser = currentUser;
+    if (this.accountWatchUid !== uid) {
+      if (this.accountWatchUnsubscribe) this.accountWatchUnsubscribe();
+      this.accountWatchUid = uid;
+      this.accountWatchUnsubscribe = window.CodevFirebase?.watchAccount?.(uid, () => {
+        this.scheduleCloudSync(250);
+      }) || null;
+    }
     this.isCloudConnected = false;
     this.saveCurrentUser(currentUser);
     this.updateAuthUI();
@@ -3253,9 +3274,21 @@ class NoteApp {
 
       const remoteCategories = Array.isArray(remote.settings?.categories) ? remote.settings.categories : null;
       const remoteCategoryTime = timestamp(remote.settings?.categoriesUpdatedAt);
-      if (remoteCategories && (remoteCategoryTime > this.categoriesUpdatedAt || !this.categories.length)) {
+      if (remoteCategories && remoteCategoryTime > this.categoriesUpdatedAt) {
         this.categories = remoteCategories;
         this.categoriesUpdatedAt = remoteCategoryTime;
+      } else if (remoteCategories && remoteCategoryTime === this.categoriesUpdatedAt) {
+        const mergedCategories = [];
+        [...this.categories, ...remoteCategories].forEach(category => {
+          if (!mergedCategories.includes(category)) mergedCategories.push(category);
+        });
+        this.categories = mergedCategories;
+      } else if (remoteCategories && remoteCategoryTime === 0 && this.categoriesUpdatedAt === 0) {
+        const mergedCategories = [];
+        [...this.categories, ...remoteCategories].forEach(category => {
+          if (!mergedCategories.includes(category)) mergedCategories.push(category);
+        });
+        this.categories = mergedCategories;
       }
       if (remote.settings?.displayName && this.currentUser) {
         this.currentUser.name = remote.settings.displayName;
