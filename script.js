@@ -1256,6 +1256,9 @@ class NoteApp {
     this.isLinkingEmail = false;
     this.authMode = "signup";
     this.toggleAuthMode();
+    if (this.authEmailInput) this.authEmailInput.value = "";
+    if (this.authPasswordInput) this.authPasswordInput.value = "";
+    if (this.authNameInput) this.authNameInput.value = "";
     this.clearAuthError();
     this.showAuthChoice();
     if (this.authModal) this.authModal.style.display = "flex";
@@ -1380,7 +1383,7 @@ class NoteApp {
       this.authEmailAccountHint.style.display = isSignIn && !this.isLinkingEmail ? "block" : "none";
     }
     if (this.authPasswordInput) {
-      this.authPasswordInput.autocomplete = isSignIn ? "current-password" : "new-password";
+      this.authPasswordInput.autocomplete = "off";
     }
     if (!this.isLinkingEmail) {
       const switchRow = this.emailAuthForm?.querySelector(".auth-switch-row");

@@ -535,18 +535,18 @@
 
         <div id="authEmailPane" class="auth-method-pane">
           <p id="authEmailAccountHint" class="auth-email-account-hint" data-i18n="authEmailAccountHint">If this account was created with Google, sign in with Google first, then add an email password from your profile menu.</p>
-          <form id="emailAuthForm" class="auth-form">
+          <form id="emailAuthForm" class="auth-form" autocomplete="off">
             <div id="authNameGroup" class="auth-field-group" style="display: none;">
               <label for="authNameInput" data-i18n="nameLabel">Full Name</label>
-              <input id="authNameInput" type="text" autocomplete="name" maxlength="60" />
+              <input id="authNameInput" type="text" autocomplete="off" maxlength="60" />
             </div>
             <div class="auth-field-group">
               <label for="authEmailInput" data-i18n="emailLabel">Email Address</label>
-              <input id="authEmailInput" type="email" autocomplete="email" required />
+              <input id="authEmailInput" type="email" name="codev-login-email" autocomplete="off" required />
             </div>
             <div class="auth-field-group">
               <label for="authPasswordInput" data-i18n="passwordLabel">Password</label>
-              <input id="authPasswordInput" type="password" autocomplete="current-password" minlength="6" required />
+              <input id="authPasswordInput" type="password" name="codev-login-password" autocomplete="off" minlength="6" required />
             </div>
             <button id="authSubmitBtn" class="auth-submit-button" type="submit" data-i18n="submitSignIn">Sign In</button>
             <div class="auth-switch-row">
