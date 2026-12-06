@@ -20,7 +20,9 @@ const TRANSLATIONS = {
     mainWebsite: "Hamza Portfolio",
     privacyBadge: "Notes are saved on this device",
     cloudSavedBadge: "Synced with your Google account",
+    cloudSyncing: "Syncing with your Google account...",
     cloudSyncFailed: "Cloud sync failed. Your notes are still saved on this device.",
+    cloudSyncTimeout: "Cloud sync timed out. Check your connection and try again.",
     cloudSdkUnavailable: "Firebase did not load. Reload this page while online to resume syncing.",
     authDomainError: "Google sign-in is blocked for this website. Add hamza-gamal.github.io in Firebase Authentication > Settings > Authorized domains.",
     authPopupBlocked: "Allow pop-ups for this website, then try Google sign-in again.",
@@ -188,7 +190,9 @@ const TRANSLATIONS = {
     mainWebsite: "موقع حمزة الرئيسي",
     privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
     cloudSavedBadge: "مزامنة مع حساب Google",
+    cloudSyncing: "جارٍ مزامنة الملاحظات مع حساب Google...",
     cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
+    cloudSyncTimeout: "انتهت مهلة المزامنة. تحقق من الاتصال وحاول مرة أخرى.",
     cloudSdkUnavailable: "تعذر تحميل Firebase. أعد تحميل الصفحة مع اتصال الإنترنت لاستئناف المزامنة.",
     authDomainError: "Firebase لم يسمح بتسجيل الدخول من هذا الموقع. أضف hamza-gamal.github.io إلى Authentication ثم Settings ثم Authorized domains.",
     authPopupBlocked: "اسمح بالنوافذ المنبثقة لهذا الموقع، ثم جرّب تسجيل الدخول بجوجل مرة أخرى.",
@@ -345,6 +349,8 @@ const TRANSLATIONS = {
 };
 
 // --- Storage & State Management ---
+const CLOUD_OPERATION_TIMEOUT_MS = 15000;
+
 class NoteApp {
   constructor() {
     this.notes = this.loadNotes();
@@ -431,7 +437,7 @@ class NoteApp {
       }
     });
     this.cloudPollTimer = setInterval(() => {
-      if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid) {
+      if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid && !this.isCloudSyncing) {
         this.scheduleCloudSync(100);
       }
     }, 5000);
@@ -1505,6 +1511,7 @@ class NoteApp {
   firebaseErrorMessage(error) {
     const code = error?.code || "";
     if (code === "cloud/sdk-unavailable") return this.t("cloudSdkUnavailable");
+    if (code === "cloud/timeout") return this.t("cloudSyncTimeout");
     if (code === "auth/unauthorized-domain") return this.t("authDomainError");
     if (code === "auth/popup-blocked") return this.t("authPopupBlocked");
     if (code === "auth/popup-closed-by-user") return this.t("authPopupClosed");
@@ -3149,9 +3156,9 @@ class NoteApp {
       return;
     }
     try {
-      const redirectResult = await bridge.getRedirectResult();
+      const redirectResult = await this.withCloudTimeout(bridge.getRedirectResult(), "redirect");
       if (redirectResult?.user) await this.handleFirebaseAuthState(redirectResult.user);
-      const user = bridge.auth.currentUser || await bridge.authReady;
+      const user = bridge.auth.currentUser || await this.withCloudTimeout(bridge.authReady, "authentication");
       if (user) await this.handleFirebaseAuthState(user);
       else if (!bridge.auth.currentUser && this.currentUser?.firebaseUid) {
         this.currentUser = null;
@@ -3212,7 +3219,7 @@ class NoteApp {
       this.accountWatchUid = uid;
       this.accountWatchUnsubscribe = window.CodevFirebase?.watchAccount?.(uid, () => {
         this.scheduleCloudSync(250);
-      }) || null;
+      }, error => this.handleCloudSyncError(error)) || null;
     }
     this.isCloudConnected = false;
     this.saveCurrentUser(currentUser);
@@ -3252,8 +3259,12 @@ class NoteApp {
       return;
     }
     this.isCloudSyncing = true;
+    this.updateSyncUI();
     try {
-      const remote = await window.CodevFirebase.loadAccount(uid);
+      const remote = await this.withCloudTimeout(
+        window.CodevFirebase.loadAccount(uid),
+        "account read"
+      );
       const candidates = new Map();
       const timestamp = value => this.timestampMillis(value);
       const addCandidate = (record, source) => {
@@ -3346,7 +3357,10 @@ class NoteApp {
         displayName: this.currentUser?.name || ""
       };
       if (changedRecords.length || JSON.stringify(remote.settings || {}) !== JSON.stringify(settings)) {
-        await window.CodevFirebase.saveAccount(uid, changedRecords, settings);
+        await this.withCloudTimeout(
+          window.CodevFirebase.saveAccount(uid, changedRecords, settings),
+          "account write"
+        );
       }
 
       this.render();
@@ -3357,6 +3371,7 @@ class NoteApp {
       throw error;
     } finally {
       this.isCloudSyncing = false;
+      this.updateSyncUI();
       if (this.cloudSyncPending) {
         this.cloudSyncPending = false;
         this.scheduleCloudSync(100);
@@ -3411,6 +3426,24 @@ class NoteApp {
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
+  async withCloudTimeout(operation, name) {
+    let timeoutId;
+    try {
+      return await Promise.race([
+        operation,
+        new Promise((_, reject) => {
+          timeoutId = setTimeout(() => {
+            const error = new Error(`Firebase ${name} timed out.`);
+            error.code = "cloud/timeout";
+            reject(error);
+          }, CLOUD_OPERATION_TIMEOUT_MS);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   scheduleCloudSync(delay = 700) {
     if (!this.currentUser?.firebaseUid) return;
     if (!window.CodevFirebase) {
@@ -3450,17 +3483,23 @@ class NoteApp {
   // Safe stubs
   initCloudSync() {}
   updateSyncUI() {
-    const statusText = this.isCloudConnected
-      ? this.t("cloudSavedBadge")
-      : this.lastCloudSyncError
-        ? this.firebaseErrorMessage(this.lastCloudSyncError)
-        : this.t("privacyBadge");
+    const statusText = this.isCloudSyncing
+      ? this.t("cloudSyncing")
+      : this.isCloudConnected
+        ? this.t("cloudSavedBadge")
+        : this.lastCloudSyncError
+          ? this.firebaseErrorMessage(this.lastCloudSyncError)
+          : this.t("privacyBadge");
     const badge = document.querySelector('[data-i18n="privacyBadge"]');
     if (badge) badge.textContent = statusText;
     const accountStatus = document.getElementById("dropdownSyncStatus");
     if (accountStatus) {
       accountStatus.textContent = statusText;
-      accountStatus.dataset.state = this.isCloudConnected ? "connected" : this.lastCloudSyncError ? "error" : "local";
+      accountStatus.dataset.state = this.isCloudSyncing
+        ? "syncing"
+        : this.isCloudConnected
+          ? "connected"
+          : this.lastCloudSyncError ? "error" : "local";
     }
   }
   openSyncModal() {}

@@ -137,8 +137,8 @@
     async loadAccount(uid) {
       const root = userRef(uid);
       const [notesSnapshot, settingsSnapshot] = await Promise.all([
-        root.collection("notes").get(),
-        root.collection("settings").doc("app").get()
+        root.collection("notes").get({ source: "server" }),
+        root.collection("settings").doc("app").get({ source: "server" })
       ]);
 
       return {
@@ -160,7 +160,7 @@
       await userRef(uid).collection("settings").doc("app").set(settings, { merge: true });
     },
 
-    watchAccount(uid, onChange) {
+    watchAccount(uid, onChange, onError) {
       const root = userRef(uid);
       let notesVersion = 0;
       let settingsVersion = 0;
@@ -168,13 +168,14 @@
         const version = ++notesVersion;
         if (version === 1 || settingsVersion > 0) onChange();
       };
-      const unsubscribeNotes = root.collection("notes").onSnapshot(() => {
-        notify();
-      });
+      const unsubscribeNotes = root.collection("notes").onSnapshot(
+        () => notify(),
+        error => onError?.(error)
+      );
       const unsubscribeSettings = root.collection("settings").doc("app").onSnapshot(() => {
         settingsVersion++;
         notify();
-      });
+      }, error => onError?.(error));
       return () => {
         unsubscribeNotes();
         unsubscribeSettings();
