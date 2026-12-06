@@ -2559,28 +2559,26 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
    NOTE CARDS MEDIA DISPLAY (Images, WhatsApp Audio, Videos)
    ══════════════════════════════════════════════════════════════ */
 .note-media-cover {
-  width: 100%;
+  width: 104px;
+  height: 78px;
   max-width: 100%;
   box-sizing: border-box;
-  margin: 0 0 14px 0;
-  max-height: 200px;
+  margin: 2px 0 10px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
   overflow: hidden;
   position: relative;
-  background: #000;
+  background: var(--card-bg);
   border-radius: 12px;
   isolation: isolate;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 .note-media-cover img {
   width: 100%;
   height: 100%;
-  max-height: 200px;
   object-fit: cover;
   display: block;
-  transition: transform 0.3s ease;
-  cursor: pointer;
-}
-.note-card:hover .note-media-cover img {
-  transform: scale(1.02);
+  border-radius: 8px;
 }
 .note-media-count-badge {
   position: absolute;
@@ -4623,14 +4621,88 @@ body[data-theme="light"] .phone-email-choice > i {
 /* Keep card media inside the card on small screens. */
 @media (max-width: 768px) {
   .note-media-cover {
-    width: 100%;
-    max-width: 100%;
-    margin: 0 0 12px 0;
+    width: 92px;
+    height: 70px;
+    margin-bottom: 8px;
     border-radius: 10px;
   }
-  .note-media-cover img {
-    max-height: 180px;
+}
+
+/* Keep note actions directly accessible on phones. */
+@media (max-width: 768px) {
+  .note-actions-inline {
+    gap: 2px;
   }
+
+  .note-actions-inline .note-star-btn,
+  .note-actions-inline .note-menu-btn,
+  .locked-footer .note-menu-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .note-menu-btn {
+    position: relative;
+    z-index: 3;
+  }
+
+  .context-menu {
+    min-width: 210px;
+  }
+
+  .context-item {
+    min-height: 44px;
+  }
+}
+
+/* Light mode: clear text on plain cards and over custom backgrounds. */
+body[data-theme="light"] .note-card-text {
+  color: #334155;
+}
+
+body[data-theme="light"] .note-card-title,
+body[data-theme="light"] .editor-title-input,
+body[data-theme="light"] .editor-textarea {
+  color: #172033;
+}
+
+body[data-theme="light"] .editor-title-input::placeholder,
+body[data-theme="light"] .editor-textarea::placeholder {
+  color: #64748b;
+}
+
+body[data-theme="light"] .note-card.has-custom-bg .note-card-title,
+body[data-theme="light"] .note-card.has-custom-bg .note-card-text,
+body[data-theme="light"] .note-card.has-custom-bg .note-badge,
+body[data-theme="light"] .note-card.has-custom-bg .note-card-footer,
+body[data-theme="light"] .note-card[data-bg] .note-card-title,
+body[data-theme="light"] .note-card[data-bg] .note-card-text,
+body[data-theme="light"] .note-card[data-bg] .note-badge,
+body[data-theme="light"] .note-card[data-bg] .note-card-footer {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+#editorModal .modal-card.has-custom-editor-bg .editor-title-input,
+#editorModal .modal-card.has-custom-editor-bg .editor-textarea,
+#editorModal .modal-card[data-bg] .editor-title-input,
+#editorModal .modal-card[data-bg] .editor-textarea {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#editorModal .modal-card.has-custom-editor-bg .editor-title-input::placeholder,
+#editorModal .modal-card.has-custom-editor-bg .editor-textarea::placeholder,
+#editorModal .modal-card[data-bg] .editor-title-input::placeholder,
+#editorModal .modal-card[data-bg] .editor-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 /* Improve Arabic/card readability in light mode, especially on mobile. */
@@ -4646,4 +4718,39 @@ body[data-theme="light"] [dir="rtl"] .note-card-text {
   color: #273449;
   font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
   font-weight: 500;
+}
+
+body[data-theme="light"] #editorModal .modal-card .editor-title-input,
+body[data-theme="light"] #editorModal .modal-card .editor-textarea,
+body[data-theme="light"] [dir="rtl"] #editorModal .modal-card .editor-title-input,
+body[data-theme="light"] [dir="rtl"] #editorModal .modal-card .editor-textarea {
+  color: #263445 !important;
+  -webkit-text-fill-color: #263445;
+  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+}
+
+body[data-theme="light"] #editorModal .modal-card.has-custom-editor-bg .editor-title-input,
+body[data-theme="light"] #editorModal .modal-card.has-custom-editor-bg .editor-textarea,
+body[data-theme="light"] #editorModal .modal-card[data-bg] .editor-title-input,
+body[data-theme="light"] #editorModal .modal-card[data-bg] .editor-textarea {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.note-card.has-custom-bg .note-card-title,
+.note-card.has-custom-bg .note-card-text,
+.note-card[data-bg] .note-card-title,
+.note-card[data-bg] .note-card-text {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#editorModal .modal-card.has-custom-editor-bg .editor-title-input,
+#editorModal .modal-card.has-custom-editor-bg .editor-textarea,
+#editorModal .modal-card[data-bg] .editor-title-input,
+#editorModal .modal-card[data-bg] .editor-textarea {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }

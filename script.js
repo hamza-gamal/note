@@ -510,10 +510,12 @@ class NoteApp {
     }
   }
 
-  saveCategories() {
+  saveCategories(syncToCloud = true) {
     try {
       const nextSnapshot = JSON.stringify(this.categories);
-      if (nextSnapshot !== this.categorySnapshot) this.categoriesUpdatedAt = Date.now();
+      if (nextSnapshot !== this.categorySnapshot) {
+        this.categoriesUpdatedAt = Math.max(Date.now(), this.categoriesUpdatedAt + 1);
+      }
       this.categorySnapshot = nextSnapshot;
       localStorage.setItem("offline_notes_categories", JSON.stringify(this.categories));
       localStorage.setItem("codev_categories_updated_at", String(this.categoriesUpdatedAt));
@@ -521,7 +523,7 @@ class NoteApp {
         localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
         localStorage.setItem(`codev_categories_updated_at_${this.localNotesOwnerUid}`, String(this.categoriesUpdatedAt));
       }
-      this.scheduleCloudSync();
+      if (syncToCloud) this.scheduleCloudSync();
     } catch (e) {
       console.error("Failed to save categories:", e);
     }
@@ -1397,7 +1399,7 @@ class NoteApp {
       this.authEmailAccountHint.style.display = isSignIn && !this.isLinkingEmail ? "block" : "none";
     }
     if (this.authPasswordInput) {
-      this.authPasswordInput.autocomplete = "off";
+      this.authPasswordInput.autocomplete = "new-password";
     }
     if (!this.isLinkingEmail) {
       const switchRow = this.emailAuthForm?.querySelector(".auth-switch-row");
@@ -2405,6 +2407,7 @@ class NoteApp {
 
     if (this.selectedBg === "custom" && this.customBgData) {
       card.removeAttribute("data-bg");
+      card.classList.add("has-custom-editor-bg");
       card.style.setProperty(
         "background",
         `linear-gradient(rgba(16, 20, 25, 0.58), rgba(16, 20, 25, 0.72)), url(${JSON.stringify(this.customBgData)}) center / cover no-repeat`,
@@ -2413,6 +2416,7 @@ class NoteApp {
       return;
     }
 
+    card.classList.remove("has-custom-editor-bg");
     card.style.removeProperty("background");
     if (this.selectedBg && this.selectedBg !== "none") {
       card.dataset.bg = this.selectedBg;
@@ -2998,8 +3002,8 @@ class NoteApp {
       const first = images[0];
       const countBadge = images.length > 1 ? `<span class="note-media-count-badge"><i class="fa-regular fa-image"></i> +${images.length - 1}</span>` : "";
       html += `
-        <div class="note-media-cover" data-action="view-image" data-att-id="${first.id}">
-          <img src="${first.dataUrl || ''}" alt="Cover" loading="lazy" />
+        <div class="note-media-cover" aria-hidden="true">
+          <img src="${first.dataUrl || ''}" alt="" loading="lazy" />
           ${countBadge}
         </div>
       `;
@@ -3290,6 +3294,16 @@ class NoteApp {
         });
         this.categories = mergedCategories;
       }
+      let addedNoteCategories = false;
+      this.notes.forEach(note => {
+        if (note.category && !this.categories.includes(note.category)) {
+          this.categories.push(note.category);
+          addedNoteCategories = true;
+        }
+      });
+      if (addedNoteCategories) {
+        this.categoriesUpdatedAt = Math.max(Date.now(), this.categoriesUpdatedAt + 1);
+      }
       if (remote.settings?.displayName && this.currentUser) {
         this.currentUser.name = remote.settings.displayName;
         this.saveCurrentUser(this.currentUser);
@@ -3309,9 +3323,10 @@ class NoteApp {
         const previous = (remote.records || []).find(item => String(item.id) === String(record.id));
         return !previous || JSON.stringify(previous) !== JSON.stringify(record);
       });
+      if (!this.categoriesUpdatedAt) this.categoriesUpdatedAt = Date.now();
       const settings = {
         categories: this.categories,
-        categoriesUpdatedAt: this.categoriesUpdatedAt || Date.now(),
+        categoriesUpdatedAt: this.categoriesUpdatedAt,
         displayName: this.currentUser?.name || ""
       };
       if (changedRecords.length || JSON.stringify(remote.settings || {}) !== JSON.stringify(settings)) {
