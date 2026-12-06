@@ -491,6 +491,14 @@ html[dir="rtl"] .user-profile-dropdown { left: 0; }
   border-radius: 4px;
   width: fit-content;
 }
+.user-dropdown-sync-status {
+  margin-top: 4px;
+  color: var(--text-subtle);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.user-dropdown-sync-status[data-state="connected"] { color: var(--success); }
+.user-dropdown-sync-status[data-state="error"] { color: var(--danger); }
 .user-dropdown-divider {
   height: 1px;
   background: var(--border-color);
