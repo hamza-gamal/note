@@ -17,6 +17,11 @@
   const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
   const auth = app.auth();
   const db = app.firestore();
+  try {
+    db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+  } catch (error) {
+    console.warn("Firestore transport settings skipped:", error);
+  }
   let resolveAuthReady;
   let phoneConfirmation = null;
   let phoneRecaptchaVerifier = null;
@@ -147,7 +152,8 @@
       };
     },
 
-    async saveAccount(uid, records, settings) {
+    async saveRecords(uid, records) {
+      if (!Array.isArray(records) || !records.length) return;
       const notesRef = userRef(uid).collection("notes");
       for (let offset = 0; offset < records.length; offset += 400) {
         const batch = db.batch();
@@ -157,25 +163,48 @@
         });
         await batch.commit();
       }
+    },
+
+    async saveSettings(uid, settings) {
+      if (!settings) return;
       await userRef(uid).collection("settings").doc("app").set(settings, { merge: true });
     },
 
-    watchAccount(uid, onChange, onError) {
+    async saveAccount(uid, records, settings) {
+      await this.saveRecords(uid, records);
+      await this.saveSettings(uid, settings);
+    },
+
+    watchAccount(uid, handlers, onError) {
       const root = userRef(uid);
-      let notesVersion = 0;
-      let settingsVersion = 0;
-      const notify = () => {
-        const version = ++notesVersion;
-        if (version === 1 || settingsVersion > 0) onChange();
-      };
+      const isFn = typeof handlers === "function";
+      const onNotes = isFn ? () => handlers() : handlers?.onNotes;
+      const onSettings = isFn ? () => handlers() : handlers?.onSettings;
+
       const unsubscribeNotes = root.collection("notes").onSnapshot(
-        () => notify(),
+        snapshot => {
+          if (!onNotes) return;
+          const records = snapshot.docs.map(doc => doc.data());
+          onNotes(records, {
+            fromCache: snapshot.metadata.fromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites
+          });
+        },
         error => onError?.(error)
       );
-      const unsubscribeSettings = root.collection("settings").doc("app").onSnapshot(() => {
-        settingsVersion++;
-        notify();
-      }, error => onError?.(error));
+
+      const unsubscribeSettings = root.collection("settings").doc("app").onSnapshot(
+        snapshot => {
+          if (!onSettings) return;
+          const settings = snapshot.exists ? snapshot.data() : {};
+          onSettings(settings, {
+            fromCache: snapshot.metadata.fromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites
+          });
+        },
+        error => onError?.(error)
+      );
+
       return () => {
         unsubscribeNotes();
         unsubscribeSettings();

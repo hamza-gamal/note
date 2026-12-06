@@ -361,10 +361,15 @@ class NoteApp {
       this.localNotesOwnerUid ? `codev_categories_updated_at_${this.localNotesOwnerUid}` : "codev_categories_updated_at"
     ) || 0);
     this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+    this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
     this.categorySnapshot = JSON.stringify(this.categories);
     this.cloudSyncTimer = null;
+    this.cloudPushTimer = null;
     this.isCloudSyncing = false;
+    this.isPushingCloud = false;
     this.cloudSyncPending = false;
+    this.pendingCloudNoteIds = new Set();
+    this.pendingCloudSettings = false;
     this.firebaseSyncUid = null;
     this.accountWatchUid = null;
     this.accountWatchUnsubscribe = null;
@@ -437,10 +442,14 @@ class NoteApp {
       }
     });
     this.cloudPollTimer = setInterval(() => {
-      if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid && !this.isCloudSyncing) {
-        this.scheduleCloudSync(100);
+      if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid && !this.isCloudSyncing && !this.isPushingCloud) {
+        if (this.pendingCloudNoteIds.size || this.pendingCloudSettings) {
+          this.scheduleFastPush(100);
+        } else if (!this.isCloudConnected) {
+          this.scheduleCloudSync(100);
+        }
       }
-    }, 5000);
+    }, 30000);
     window.addEventListener("offline", () => {
       this.isCloudConnected = false;
       this.updateSyncUI();
@@ -523,7 +532,8 @@ class NoteApp {
   saveCategories(syncToCloud = true) {
     try {
       const nextSnapshot = JSON.stringify(this.categories);
-      if (nextSnapshot !== this.categorySnapshot) {
+      const changed = nextSnapshot !== this.categorySnapshot;
+      if (changed) {
         this.categoriesUpdatedAt = Math.max(Date.now(), this.categoriesUpdatedAt + 1);
       }
       this.categorySnapshot = nextSnapshot;
@@ -533,7 +543,10 @@ class NoteApp {
         localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
         localStorage.setItem(`codev_categories_updated_at_${this.localNotesOwnerUid}`, String(this.categoriesUpdatedAt));
       }
-      if (syncToCloud) this.scheduleCloudSync();
+      if (syncToCloud && changed) {
+        this.pendingCloudSettings = true;
+        this.scheduleFastPush(120);
+      }
     } catch (e) {
       console.error("Failed to save categories:", e);
     }
@@ -543,22 +556,43 @@ class NoteApp {
     try {
       const previousIds = new Set(this.noteSnapshot.keys());
       const nextSnapshot = new Map();
+      const nextUpdatedAtMap = new Map();
       const now = Date.now();
+      let hasChanges = false;
       this.notes.forEach(note => {
         const id = String(note.id);
         const previous = this.noteSnapshot.get(id);
         const current = this.noteSnapshotValue(note);
+        const prevTs = Math.max(
+          this.noteUpdatedAtMap.get(id) || 0,
+          this.timestampMillis(note.updatedAt || note.createdAt),
+          this.timestampMillis(this.deletedNoteTombstones[id])
+        );
         if (previous === undefined || previous !== current) {
-          note.updatedAt = now;
+          note.updatedAt = Math.max(now, prevTs + 1);
           delete this.deletedNoteTombstones[id];
+          if (syncToCloud) {
+            this.pendingCloudNoteIds.add(id);
+            hasChanges = true;
+          }
         }
         nextSnapshot.set(id, this.noteSnapshotValue(note));
+        nextUpdatedAtMap.set(id, this.timestampMillis(note.updatedAt || note.createdAt));
         previousIds.delete(id);
       });
       previousIds.forEach(id => {
-        this.deletedNoteTombstones[id] = now;
+        const prevTs = Math.max(
+          this.noteUpdatedAtMap.get(id) || 0,
+          this.timestampMillis(this.deletedNoteTombstones[id])
+        );
+        this.deletedNoteTombstones[id] = Math.max(now, prevTs + 1);
+        if (syncToCloud) {
+          this.pendingCloudNoteIds.add(id);
+          hasChanges = true;
+        }
       });
       this.noteSnapshot = nextSnapshot;
+      this.noteUpdatedAtMap = nextUpdatedAtMap;
       localStorage.setItem("offline_notes_data", JSON.stringify(this.notes));
       // Permanent redundant vault backup so notes are never lost
       localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
@@ -566,7 +600,9 @@ class NoteApp {
         localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
         localStorage.setItem(`offline_notes_deleted_${this.localNotesOwnerUid}`, JSON.stringify(this.deletedNoteTombstones));
       }
-      if (syncToCloud) this.scheduleCloudSync();
+      if (syncToCloud && hasChanges) {
+        this.scheduleFastPush(120);
+      }
     } catch (e) {
       console.error("Failed to save to localStorage:", e);
     }
@@ -1755,9 +1791,11 @@ class NoteApp {
       this.showToast(this.t("cloudSyncFailed"));
       return;
     }
+    this.stopAccountWatch();
     this.currentUser = null;
     this.saveCurrentUser(null);
     this.updateAuthUI();
+    this.updateSyncUI();
     this.showToast(this.t("authSignedOutToast"));
   }
 
@@ -3170,19 +3208,39 @@ class NoteApp {
     }
   }
 
+  stopAccountWatch() {
+    if (this.accountWatchUnsubscribe) {
+      try {
+        this.accountWatchUnsubscribe();
+      } catch (e) {
+        console.warn("Error stopping account watch:", e);
+      }
+      this.accountWatchUnsubscribe = null;
+    }
+    this.accountWatchUid = null;
+    this.isCloudConnected = false;
+    this.pendingCloudNoteIds.clear();
+    this.pendingCloudSettings = false;
+    clearTimeout(this.cloudPushTimer);
+    clearTimeout(this.cloudSyncTimer);
+  }
+
   async handleFirebaseAuthState(user) {
     if (!user) {
+      this.stopAccountWatch();
       if (this.currentUser?.firebaseUid) {
         this.currentUser = null;
         this.saveCurrentUser(null);
         this.updateAuthUI();
       }
+      this.updateSyncUI();
       return;
     }
 
     const providerIds = (user.providerData || []).map(item => item.providerId);
     if (providerIds.includes("password") && !user.emailVerified) {
       if (this.pendingEmailAuth) return;
+      this.stopAccountWatch();
       if (this.currentUser?.firebaseUid) {
         this.currentUser = null;
         this.saveCurrentUser(null);
@@ -3214,13 +3272,6 @@ class NoteApp {
     const isNewSession = this.currentUser?.firebaseUid !== uid;
     const showWelcome = isNewSession && this.authModal?.style.display === "flex";
     this.currentUser = currentUser;
-    if (this.accountWatchUid !== uid) {
-      if (this.accountWatchUnsubscribe) this.accountWatchUnsubscribe();
-      this.accountWatchUid = uid;
-      this.accountWatchUnsubscribe = window.CodevFirebase?.watchAccount?.(uid, () => {
-        this.scheduleCloudSync(250);
-      }, error => this.handleCloudSyncError(error)) || null;
-    }
     this.isCloudConnected = false;
     this.saveCurrentUser(currentUser);
     this.updateAuthUI();
@@ -3244,12 +3295,175 @@ class NoteApp {
       this.localNotesOwnerUid = uid;
       localStorage.setItem("codev_notes_owner_uid", uid);
       this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+      this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
       this.categorySnapshot = JSON.stringify(this.categories);
+
+      if (this.accountWatchUid !== uid) {
+        if (this.accountWatchUnsubscribe) this.accountWatchUnsubscribe();
+        this.accountWatchUid = uid;
+        this.accountWatchUnsubscribe = window.CodevFirebase?.watchAccount?.(uid, {
+          onNotes: (records, meta) => this.applyRemoteNotesSnapshot(uid, records, meta),
+          onSettings: (settings, meta) => this.applyRemoteSettingsSnapshot(uid, settings, meta)
+        }, error => this.handleCloudSyncError(error)) || null;
+      }
 
       await this.syncAccountData(uid);
       if (showWelcome) this.showToast(this.t("authSuccessToast").replace("{name}", currentUser.name));
     } finally {
       this.firebaseSyncUid = null;
+    }
+  }
+
+  mergeNotesWithRemoteRecords(remoteRecords = []) {
+    const candidates = new Map();
+    const timestamp = value => this.timestampMillis(value);
+    const addCandidate = (record, source) => {
+      if (!record || record.id == null) return;
+      const id = String(record.id);
+      const current = candidates.get(id);
+      const time = timestamp(record.updatedAt);
+      if (!current || time > current.time) {
+        candidates.set(id, { record, time, source });
+      } else if (time === current.time) {
+        if (record.deleted && !current.record.deleted) {
+          candidates.set(id, { record, time, source });
+        } else if (record.deleted === current.record.deleted && source === "remote") {
+          candidates.set(id, { record, time, source });
+        }
+      }
+    };
+
+    this.notes.forEach(note => addCandidate({
+      id: note.id,
+      deleted: false,
+      updatedAt: timestamp(note.updatedAt || note.createdAt),
+      note
+    }, "local"));
+    Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => addCandidate({ id, deleted: true, updatedAt }, "local"));
+    remoteRecords.forEach(record => addCandidate(record, "remote"));
+
+    const mergedNotes = [];
+    const mergedTombstones = {};
+    const localWinsIds = [];
+    const remoteById = new Map(remoteRecords.map(r => [String(r.id), r]));
+
+    candidates.forEach(({ record, source }, id) => {
+      if (record.deleted) {
+        mergedTombstones[id] = timestamp(record.updatedAt);
+        const rem = remoteById.get(id);
+        if (!rem || !rem.deleted || timestamp(rem.updatedAt) < mergedTombstones[id]) {
+          localWinsIds.push(id);
+        }
+        return;
+      }
+      let note = { ...record.note, id: record.note?.id || id };
+      const localVersion = this.notes.find(item => String(item.id) === id);
+      if (source === "remote" && localVersion) note = this.keepLocalMedia(note, localVersion);
+      delete note._unlocked;
+      mergedNotes.push(note);
+      if (source === "local") {
+        const rem = remoteById.get(id);
+        if (!rem || rem.deleted || timestamp(rem.updatedAt) < timestamp(note.updatedAt || note.createdAt)) {
+          localWinsIds.push(id);
+        }
+      }
+    });
+
+    mergedNotes.sort((a, b) => timestamp(b.updatedAt || b.createdAt) - timestamp(a.updatedAt || a.createdAt));
+
+    const prevSig = this.canonicalStringify({
+      notes: this.notes.map(n => { const c = { ...n }; delete c._unlocked; return c; }),
+      tombstones: this.deletedNoteTombstones
+    });
+    const nextSig = this.canonicalStringify({
+      notes: mergedNotes,
+      tombstones: mergedTombstones
+    });
+
+    return {
+      mergedNotes,
+      mergedTombstones,
+      changed: prevSig !== nextSig,
+      localWinsIds
+    };
+  }
+
+  applyRemoteNotesSnapshot(uid, remoteRecords, meta = {}) {
+    if (!uid || this.currentUser?.firebaseUid !== uid) return;
+    if (!Array.isArray(remoteRecords)) return;
+
+    const { mergedNotes, mergedTombstones, changed, localWinsIds } = this.mergeNotesWithRemoteRecords(remoteRecords);
+
+    if (changed) {
+      this.notes = mergedNotes;
+      this.deletedNoteTombstones = mergedTombstones;
+
+      let addedNoteCategories = false;
+      this.notes.forEach(note => {
+        if (note.category && !this.categories.includes(note.category)) {
+          this.categories.push(note.category);
+          addedNoteCategories = true;
+        }
+      });
+      if (addedNoteCategories) {
+        this.categoriesUpdatedAt = Math.max(Date.now(), this.categoriesUpdatedAt + 1);
+        this.saveCategories(false);
+        this.updateModalCategories?.();
+      }
+
+      this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+      this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
+      this.persistDeletedNoteTombstones();
+      this.saveNotes(false);
+      this.render();
+    }
+
+    if (!meta.fromCache) {
+      this.isCloudConnected = true;
+      this.lastCloudSyncError = null;
+      this.updateSyncUI();
+
+      if (localWinsIds.length && !this.isCloudSyncing && !this.isPushingCloud) {
+        localWinsIds.forEach(id => this.pendingCloudNoteIds.add(id));
+        this.scheduleFastPush(150);
+      }
+    }
+  }
+
+  applyRemoteSettingsSnapshot(uid, remoteSettings, meta = {}) {
+    if (!uid || this.currentUser?.firebaseUid !== uid) return;
+    if (!remoteSettings || typeof remoteSettings !== "object") return;
+
+    const timestamp = value => this.timestampMillis(value);
+    const remoteCategories = Array.isArray(remoteSettings.categories) ? remoteSettings.categories : null;
+    const remoteCategoryTime = timestamp(remoteSettings.categoriesUpdatedAt);
+    let categoriesChanged = false;
+
+    if (remoteCategories && remoteCategoryTime > this.categoriesUpdatedAt) {
+      if (JSON.stringify(this.categories) !== JSON.stringify(remoteCategories)) {
+        this.categories = [...remoteCategories];
+        categoriesChanged = true;
+      }
+      this.categoriesUpdatedAt = remoteCategoryTime;
+    }
+
+    if (remoteSettings.displayName && this.currentUser && this.currentUser.name !== remoteSettings.displayName) {
+      this.currentUser.name = remoteSettings.displayName;
+      this.saveCurrentUser(this.currentUser);
+      this.updateAuthUI();
+    }
+
+    if (categoriesChanged) {
+      this.categorySnapshot = JSON.stringify(this.categories);
+      this.saveCategories(false);
+      this.render();
+      this.updateModalCategories?.();
+    }
+
+    if (!meta.fromCache) {
+      this.isCloudConnected = true;
+      this.lastCloudSyncError = null;
+      this.updateSyncUI();
     }
   }
 
@@ -3265,41 +3479,8 @@ class NoteApp {
         window.CodevFirebase.loadAccount(uid),
         "account read"
       );
-      const candidates = new Map();
       const timestamp = value => this.timestampMillis(value);
-      const addCandidate = (record, source) => {
-        const id = String(record.id);
-        const current = candidates.get(id);
-        const time = timestamp(record.updatedAt);
-        if (!current || time > current.time || (time === current.time && source === "local")) {
-          candidates.set(id, { record, time, source });
-        }
-      };
-
-      this.notes.forEach(note => addCandidate({
-        id: note.id,
-        deleted: false,
-        updatedAt: timestamp(note.updatedAt || note.createdAt),
-        note
-      }, "local"));
-      Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => addCandidate({ id, deleted: true, updatedAt }, "local"));
-      (remote.records || []).forEach(record => addCandidate(record, "remote"));
-
-      const mergedNotes = [];
-      const mergedTombstones = {};
-      candidates.forEach(({ record, source }, id) => {
-        if (record.deleted) {
-          mergedTombstones[id] = timestamp(record.updatedAt);
-          return;
-        }
-        let note = { ...record.note, id: record.note?.id || id };
-        const localVersion = this.notes.find(item => String(item.id) === id);
-        if (source === "remote" && localVersion) note = this.keepLocalMedia(note, localVersion);
-        delete note._unlocked;
-        mergedNotes.push(note);
-      });
-
-      mergedNotes.sort((a, b) => timestamp(b.updatedAt || b.createdAt) - timestamp(a.updatedAt || a.createdAt));
+      const { mergedNotes, mergedTombstones } = this.mergeNotesWithRemoteRecords(remote.records || []);
       this.notes = mergedNotes;
       this.deletedNoteTombstones = mergedTombstones;
 
@@ -3338,6 +3519,7 @@ class NoteApp {
       }
       this.categorySnapshot = JSON.stringify(this.categories);
       this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+      this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
       this.persistDeletedNoteTombstones();
       this.saveCategories(false);
       this.saveNotes(false);
@@ -3346,9 +3528,10 @@ class NoteApp {
       Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => {
         records.push({ id, deleted: true, updatedAt });
       });
+      const remoteMap = new Map((remote.records || []).map(item => [String(item.id), item]));
       const changedRecords = records.filter(record => {
-        const previous = (remote.records || []).find(item => String(item.id) === String(record.id));
-        return !previous || JSON.stringify(previous) !== JSON.stringify(record);
+        const previous = remoteMap.get(String(record.id));
+        return !previous || this.canonicalStringify(previous) !== this.canonicalStringify(record);
       });
       if (!this.categoriesUpdatedAt) this.categoriesUpdatedAt = Date.now();
       const settings = {
@@ -3356,13 +3539,16 @@ class NoteApp {
         categoriesUpdatedAt: this.categoriesUpdatedAt,
         displayName: this.currentUser?.name || ""
       };
-      if (changedRecords.length || JSON.stringify(remote.settings || {}) !== JSON.stringify(settings)) {
+      const settingsChanged = this.canonicalStringify(remote.settings || {}) !== this.canonicalStringify(settings);
+      if (changedRecords.length || settingsChanged) {
         await this.withCloudTimeout(
-          window.CodevFirebase.saveAccount(uid, changedRecords, settings),
+          window.CodevFirebase.saveAccount(uid, changedRecords, settingsChanged ? settings : null),
           "account write"
         );
       }
 
+      this.pendingCloudNoteIds.clear();
+      this.pendingCloudSettings = false;
       this.render();
       this.isCloudConnected = true;
       this.lastCloudSyncError = null;
@@ -3375,8 +3561,86 @@ class NoteApp {
       if (this.cloudSyncPending) {
         this.cloudSyncPending = false;
         this.scheduleCloudSync(100);
+      } else if (this.pendingCloudNoteIds.size || this.pendingCloudSettings) {
+        this.scheduleFastPush(100);
       }
     }
+  }
+
+  scheduleFastPush(delay = 120) {
+    if (!this.currentUser?.firebaseUid) return;
+    if (!window.CodevFirebase) {
+      this.handleCloudSyncError({ code: "cloud/sdk-unavailable" });
+      return;
+    }
+    clearTimeout(this.cloudPushTimer);
+    this.cloudPushTimer = setTimeout(() => this.flushDirtyCloudChanges(), delay);
+  }
+
+  async flushDirtyCloudChanges() {
+    const uid = this.currentUser?.firebaseUid;
+    if (!uid || !window.CodevFirebase) return;
+    if (this.isPushingCloud) return;
+    if (!this.pendingCloudNoteIds.size && !this.pendingCloudSettings) return;
+
+    const idsToPush = [...this.pendingCloudNoteIds];
+    const pushSettings = this.pendingCloudSettings;
+    idsToPush.forEach(id => this.pendingCloudNoteIds.delete(id));
+    this.pendingCloudSettings = false;
+
+    this.isPushingCloud = true;
+    try {
+      const recordsToPush = [];
+      idsToPush.forEach(id => {
+        const note = this.notes.find(n => String(n.id) === id);
+        if (note) {
+          recordsToPush.push(this.cloudRecordForNote(note));
+        } else if (this.deletedNoteTombstones[id]) {
+          recordsToPush.push({
+            id: String(id),
+            deleted: true,
+            updatedAt: this.timestampMillis(this.deletedNoteTombstones[id]) || Date.now()
+          });
+        }
+      });
+
+      const ops = [];
+      if (recordsToPush.length) {
+        ops.push(window.CodevFirebase.saveRecords(uid, recordsToPush));
+      }
+      if (pushSettings) {
+        if (!this.categoriesUpdatedAt) this.categoriesUpdatedAt = Date.now();
+        ops.push(window.CodevFirebase.saveSettings(uid, {
+          categories: this.categories,
+          categoriesUpdatedAt: this.categoriesUpdatedAt,
+          displayName: this.currentUser?.name || ""
+        }));
+      }
+
+      if (ops.length) {
+        await this.withCloudTimeout(Promise.all(ops), "instant sync write");
+      }
+
+      this.isCloudConnected = true;
+      this.lastCloudSyncError = null;
+      this.updateSyncUI();
+    } catch (error) {
+      idsToPush.forEach(id => this.pendingCloudNoteIds.add(id));
+      if (pushSettings) this.pendingCloudSettings = true;
+      this.handleCloudSyncError(error);
+    } finally {
+      this.isPushingCloud = false;
+      if (this.pendingCloudNoteIds.size || this.pendingCloudSettings) {
+        this.scheduleFastPush(150);
+      }
+    }
+  }
+
+  canonicalStringify(value) {
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (Array.isArray(value)) return `[${value.map(item => this.canonicalStringify(item)).join(",")}]`;
+    const keys = Object.keys(value).filter(k => value[k] !== undefined).sort();
+    return `{${keys.map(k => `${JSON.stringify(k)}:${this.canonicalStringify(value[k])}`).join(",")}}`;
   }
 
   keepLocalMedia(remoteNote, localNote) {
@@ -3417,7 +3681,13 @@ class NoteApp {
       throw new Error("This note is too large for a Firestore document.");
     }
     if (omittedMedia) cloudNote.cloudMediaOmitted = true;
-    return { id: String(note.id), deleted: false, updatedAt: this.timestampMillis(note.updatedAt || note.createdAt) || Date.now(), note: cloudNote };
+    const sanitizedNote = JSON.parse(JSON.stringify(cloudNote));
+    return {
+      id: String(note.id),
+      deleted: false,
+      updatedAt: this.timestampMillis(note.updatedAt || note.createdAt) || Date.now(),
+      note: sanitizedNote
+    };
   }
 
   timestampMillis(value) {
