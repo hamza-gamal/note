@@ -406,6 +406,24 @@ class NoteApp {
         this.handleCloudSyncError(error);
       }
     });
+    window.addEventListener("focus", () => {
+      if (this.currentUser?.firebaseUid) this.scheduleCloudSync(100);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && this.currentUser?.firebaseUid) {
+        this.scheduleCloudSync(100);
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === "offline_notes_data" || event.key?.startsWith("offline_notes_data_")) {
+        if (this.currentUser?.firebaseUid) this.scheduleCloudSync(300);
+      }
+    });
+    this.cloudPollTimer = setInterval(() => {
+      if (!document.hidden && navigator.onLine && this.currentUser?.firebaseUid) {
+        this.scheduleCloudSync(100);
+      }
+    }, 15000);
     window.addEventListener("offline", () => {
       this.isCloudConnected = false;
       this.updateSyncUI();
@@ -725,6 +743,8 @@ class NoteApp {
 
     // Media & Voice Recorder Elements
     this.recordVoiceBtn = document.getElementById("recordVoiceBtn");
+    this.addImageBtn = document.getElementById("addImageBtn");
+    this.mediaImageInput = document.getElementById("mediaImageInput");
     this.addFileBtn = document.getElementById("addFileBtn");
     this.mediaFileInput = document.getElementById("mediaFileInput");
     this.voiceRecorderBar = document.getElementById("voiceRecorderBar");
@@ -1097,6 +1117,10 @@ class NoteApp {
     }
 
     // Media & Voice Recorder Events
+    if (this.addImageBtn && this.mediaImageInput) {
+      this.addImageBtn.addEventListener("click", () => this.mediaImageInput.click());
+      this.mediaImageInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "image"));
+    }
     if (this.addFileBtn && this.mediaFileInput) {
       this.addFileBtn.addEventListener("click", () => this.mediaFileInput.click());
       if (this.mediaFileInput) this.mediaFileInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "file"));

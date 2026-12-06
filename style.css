@@ -2553,12 +2553,14 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
    ══════════════════════════════════════════════════════════════ */
 .note-media-cover {
   width: calc(100% + 40px);
+  box-sizing: border-box;
   margin: -20px -20px 14px -20px;
   max-height: 200px;
   overflow: hidden;
   position: relative;
   background: #000;
   border-radius: 16px 16px 0 0;
+  isolation: isolate;
 }
 .note-media-cover img {
   width: 100%;
@@ -4608,4 +4610,31 @@ body[data-theme="light"] .phone-email-choice > i {
   .auth-modal-card {
     padding: 30px 20px 24px;
   }
+}
+
+/* Keep card media inside the card on small screens. */
+@media (max-width: 768px) {
+  .note-media-cover {
+    width: calc(100% + 32px);
+    max-width: calc(100% + 32px);
+    margin: -16px -16px 12px -16px;
+  }
+  .note-media-cover img {
+    max-height: 180px;
+  }
+}
+
+/* Improve Arabic/card readability in light mode, especially on mobile. */
+body[data-theme="light"] .note-card-text {
+  color: #334155;
+}
+
+body[data-theme="light"] .note-card-title {
+  color: #172033;
+}
+
+body[data-theme="light"] [dir="rtl"] .note-card-text {
+  color: #273449;
+  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  font-weight: 500;
 }

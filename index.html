@@ -370,11 +370,17 @@
             <i class="fa-solid fa-microphone"></i>
           </button>
 
+          <!-- Add Image -->
+          <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / إضافة صورة" aria-label="Add photo">
+            <i class="fa-solid fa-image"></i>
+          </button>
+          <input type="file" id="mediaImageInput" accept="image/*" multiple style="display:none;" />
+
           <!-- Attach File -->
           <button type="button" class="editor-tool-btn" id="addFileBtn" title="Add image, video, or any file / إضافة صورة أو فيديو أو أي ملف" aria-label="Add image, video, or any file">
             <i class="fa-solid fa-paperclip"></i>
           </button>
-          <input type="file" id="mediaFileInput" multiple style="display:none;" />
+          <input type="file" id="mediaFileInput" accept="video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
 
           <!-- Password Lock Toggle -->
           <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / قفل برقم سري">
