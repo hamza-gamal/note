@@ -2071,8 +2071,9 @@ class NoteApp {
         </div>
       `;
 
-      // Select category filter
-      btn.querySelector(".category-nav-left").addEventListener("click", () => {
+      // Select category filter (clicking anywhere on the category row)
+      btn.addEventListener("click", (e) => {
+        if (e.target.closest(".cat-action-btn")) return;
         document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         this.currentFilter = cat;

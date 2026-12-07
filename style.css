@@ -3677,10 +3677,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .editor-modal-body {
   min-height: 230px !important;
   max-height: 52vh !important;
-  padding: 14px 24px 20px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 .editor-textarea {
-  min-height: 200px !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 14px 24px 20px !important;
+  overflow-y: auto !important;
   color: var(--text-main) !important;
   font-size: 1rem !important;
   line-height: 1.8 !important;
@@ -3816,8 +3821,8 @@ body[data-theme="light"] .google-auth-button:hover:not(:disabled) {
     max-height: calc(100dvh - 20px) !important;
     border-radius: 16px !important;
   }
-  .editor-modal-body { min-height: 180px !important; max-height: 48vh !important; }
-  .editor-textarea { min-height: 160px !important; }
+  .editor-modal-body { min-height: 180px !important; max-height: 48vh !important; padding: 0 !important; overflow: hidden !important; }
+  .editor-textarea { min-height: 0 !important; padding: 12px 14px 16px !important; overflow-y: auto !important; }
   .editor-modal-header { padding: 14px !important; }
   .editor-sub-bar, .editor-pwd-banner.active { padding-inline: 14px !important; }
 }
@@ -4031,7 +4036,7 @@ body[data-theme="light"] #editorModal .modal-card[data-bg] { background-blend-mo
   width: max-content;
   min-width: 210px;
   max-width: min(290px, 78vw);
-  max-height: min(250px, 40vh);
+  max-height: min(170px, 30vh);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -4107,8 +4112,8 @@ body[data-theme="light"] .category-picker-menu {
   .category-picker-trigger { min-height: 36px; padding-inline: 10px; }
   .category-picker-menu {
     min-width: 190px;
-    max-height: min(190px, 32vh);
-    max-height: min(190px, 32dvh);
+    max-height: min(150px, 26vh);
+    max-height: min(150px, 26dvh);
   }
 }
 @media (max-width: 480px) {
