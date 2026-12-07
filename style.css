@@ -4036,7 +4036,8 @@ body[data-theme="light"] #editorModal .modal-card[data-bg] { background-blend-mo
   width: max-content;
   min-width: 210px;
   max-width: min(290px, 78vw);
-  max-height: min(170px, 30vh);
+  max-height: clamp(160px, 38vh, 320px);
+  max-height: clamp(160px, 38dvh, 320px);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -4112,8 +4113,8 @@ body[data-theme="light"] .category-picker-menu {
   .category-picker-trigger { min-height: 36px; padding-inline: 10px; }
   .category-picker-menu {
     min-width: 190px;
-    max-height: min(150px, 26vh);
-    max-height: min(150px, 26dvh);
+    max-height: clamp(150px, 36vh, 280px);
+    max-height: clamp(150px, 36dvh, 280px);
   }
 }
 @media (max-width: 480px) {

@@ -845,6 +845,12 @@ class NoteApp {
       const isOpen = this.categoryPicker.classList.toggle("open");
       this.categoryPickerMenu.hidden = !isOpen;
       this.categoryPickerTrigger.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) this.updateCategoryPickerHeight();
+    });
+    window.addEventListener("resize", () => {
+      if (this.categoryPicker?.classList.contains("open")) {
+        this.updateCategoryPickerHeight();
+      }
     });
     this.categoryPickerMenu.addEventListener("click", (event) => {
       const option = event.target.closest("[data-category-option]");
@@ -2034,6 +2040,18 @@ class NoteApp {
         ${isSelected ? '<i class="fa-solid fa-check category-picker-check" aria-hidden="true"></i>' : ""}
       </button>`;
     }).join("");
+  }
+
+  updateCategoryPickerHeight() {
+    if (!this.categoryPickerMenu || !this.categoryPickerTrigger) return;
+    const triggerRect = this.categoryPickerTrigger.getBoundingClientRect();
+    const footer = this.editorModal?.querySelector(".editor-modal-footer");
+    const bottomLimit = footer
+      ? footer.getBoundingClientRect().top - 14
+      : window.innerHeight - 24;
+    const available = Math.floor(bottomLimit - triggerRect.bottom - 10);
+    const clamped = Math.max(135, Math.min(available, 360));
+    this.categoryPickerMenu.style.maxHeight = `${clamped}px`;
   }
 
   closeCategoryPicker() {
