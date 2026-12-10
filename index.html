@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
-  <title>Codev Note â€” Notes, simply organized</title>
+  <title>Codev Note — Notes, simply organized</title>
   <!-- Google Fonts & Font Awesome for icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,9 +189,6 @@
       <button type="button" class="rail-action" id="railAllNotesBtn" title="All Notes" aria-label="All Notes">
         <i class="fa-solid fa-layer-group"></i>
       </button>
-      <button type="button" class="rail-action" id="railRecentBtn" title="Recent notes" aria-label="Recent notes">
-        <i class="fa-solid fa-clock-rotate-left"></i>
-      </button>
       <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
         <svg class="library-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect>
@@ -199,10 +196,17 @@
           <path d="M4.5 16.5l4.4-4.2a1.4 1.4 0 0 1 1.95 0l2.4 2.3a1.4 1.4 0 0 0 1.95 0l1.6-1.5a1.4 1.4 0 0 1 1.95 0l1.75 1.7"></path>
         </svg>
       </button>
+      <button type="button" class="rail-action" id="railCategoriesBtn" title="Categories" aria-label="Categories" aria-expanded="false">
+        <i class="fa-regular fa-folder"></i>
+      </button>
+      <button type="button" class="rail-action" id="railRecentBtn" title="Recent notes" aria-label="Recent notes" aria-expanded="false">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </button>
       <button type="button" class="rail-auth" id="railAuthBtn" title="Account" aria-label="Account">
         <i class="fa-solid fa-user"></i>
       </button>
     </aside>
+    <div class="rail-popover" id="railPopover" hidden role="menu"></div>
 
     <!-- Main Workspace -->
     <main class="main-content">
@@ -328,8 +332,8 @@
                 <i class="fa-solid fa-chevron-down caret-icon"></i>
               </button>
               <div class="dropdown-menu" id="langMenu">
-                <button class="dropdown-item active" data-lang="en" type="button"><span>ðŸ‡ºðŸ‡¸ English</span></button>
-                <button class="dropdown-item" data-lang="ar" type="button"><span>ðŸ‡ªðŸ‡¬ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</span></button>
+                <button class="dropdown-item active" data-lang="en" type="button"><span>🇺🇸 English</span></button>
+                <button class="dropdown-item" data-lang="ar" type="button"><span>🇪🇬 العربية</span></button>
               </div>
             </div>
           </div>
@@ -384,12 +388,12 @@
           </button>
           
           <!-- Pin Button -->
-          <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / ØªØ«Ø¨ÙŠØª">
+          <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / تثبيت">
             <i class="fa-solid fa-thumbtack" id="modalPinIcon"></i>
           </button>
           
           <!-- Close Button -->
-          <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / Ø¥ØºÙ„Ø§Ù‚">
+          <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -449,7 +453,7 @@
       <!-- Floating Popover for Colors & Keep Background Themes -->
       <div class="palette-popover" id="palettePopover" style="display: none;">
         <div class="palette-popover-section">
-          <div class="palette-popover-title" data-i18n="noteColor">Ù„ÙˆÙ† Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©</div>
+          <div class="palette-popover-title" data-i18n="noteColor">لون الملاحظة</div>
           <div class="palette-color-row" id="colorPalette">
             <button type="button" class="color-dot active" data-color="default" style="background: var(--card-bg);" title="Default"></button>
             <button type="button" class="color-dot" data-color="rose" style="background: #f43f5e;" title="Rose"></button>
@@ -464,15 +468,15 @@
           <div class="palette-popover-title" data-i18n="backgroundTheme">Ø§Ù„Ø®Ù„ÙÙŠØ©</div>
           <div class="palette-bg-row" id="bgPalette">
             <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / Ø¨Ø¯ÙˆÙ† Ø®Ù„ÙÙŠØ©" aria-label="No background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="business" title="Business / Ø£Ø¹Ù…Ø§Ù„" aria-label="Business background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="food" title="Cooking / Ø·Ø¨Ø® ÙˆØ£ÙƒÙ„" aria-label="Cooking background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="programming" title="Programming / Ø¨Ø±Ù…Ø¬Ø©" aria-label="Programming background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="study" title="Study / Ø¯Ø±Ø§Ø³Ø©" aria-label="Study background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill bg-solid-btn" id="bgSolidColorBtn" title="Solid color / Ù„ÙˆÙ† Ø³Ø§Ø¯Ø©" aria-label="Solid color background"><span class="bg-thumb"></span><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+            <button type="button" class="bg-pill" data-bg="business" title="Business / أعمال" aria-label="Business background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="food" title="Cooking / طبخ وأكل" aria-label="Cooking background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="programming" title="Programming / برمجة" aria-label="Programming background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة" aria-label="Study background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill bg-solid-btn" id="bgSolidColorBtn" title="Solid color / لون سادة" aria-label="Solid color background"><span class="bg-thumb"></span><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
             <input type="color" id="bgSolidColorInput" value="#1e293b" style="display:none;" aria-label="Pick solid background color" />
-            <button type="button" class="bg-pill" data-bg="road" title="Road / Ø·Ø±ÙŠÙ‚" aria-label="Road background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="gaming" title="Gaming / Ø£Ù„Ø¹Ø§Ø¨" aria-label="Gaming background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="music" title="Music / Ù…ÙˆØ³ÙŠÙ‚Ù‰" aria-label="Music background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="road" title="Road / طريق" aria-label="Road background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="gaming" title="Gaming / ألعاب" aria-label="Gaming background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى" aria-label="Music background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / Ø§Ø±ÙØ¹ ØµÙˆØ±Ø©" aria-label="Upload a background photo"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></button>
             <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
           </div>
@@ -489,7 +493,7 @@
           </button>
 
           <!-- WhatsApp Voice Recording -->
-          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / ØªØ³Ø¬ÙŠÙ„ ØµÙˆØªÙŠ (ÙˆØ§ØªØ³Ø§Ø¨)">
+          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / تسجيل صوتي (واتساب)">
             <i class="fa-solid fa-microphone"></i>
           </button>
 
@@ -514,7 +518,7 @@
         <!-- Stats & Actions on the Right -->
         <div class="editor-footer-right">
           <div class="editor-stats">
-            <span id="charCount">0 characters</span> â€¢ <span id="wordCount">0 words</span>
+            <span id="charCount">0 characters</span> • <span id="wordCount">0 words</span>
           </div>
           <div class="modal-footer-btns editor-action-btns">
             <button type="button" class="btn btn-secondary editor-cancel-btn" id="modalCancelBtn" data-i18n="cancel">Cancel</button>
@@ -724,6 +728,6 @@
   <script src="script.js?v=11"></script>
 </body>
 </html>
-<!-- Ø¨Ø¯ÙˆØ³ Ø¹Ù„Ù‰Continue with Google
-Ùˆ Ù…Ø´ Ø¨ÙŠØ®Ù„ÙŠÙ†ÙŠ Ø­ØªÙ‰ Ø§Ø®ØªØ§Ø± Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ 
+<!-- بدوس علىContinue with Google
+و مش بيخليني حتى اختار الإيميل 
 - Ø®Ù„ÙŠ Ø®Ù„ÙÙŠÙ‡ Ø¬ÙˆØ¬Ù„ Ù„ÙˆÙ†Ù‡Ø§ Ø§Ø³ÙˆØ¯ -->

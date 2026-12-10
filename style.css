@@ -1,4 +1,4 @@
-﻿/* -------------------------------------------------------------
+/* -------------------------------------------------------------
    MODERN OFFLINE NOTES - STYLESHEET
    Themes: Dark (Default) & Light
    Full RTL & LTR bidirectional support
@@ -661,7 +661,7 @@ html[lang="ar"], body[data-lang="ar"] {
   gap: 10px;
 }
 
-/* â”€â”€ User Auth Button & Dropdown in Topbar â”€â”€ */
+/* ── User Auth Button & Dropdown in Topbar ── */
 .user-auth-wrap {
   position: relative;
 }
@@ -1988,7 +1988,7 @@ html[dir="rtl"] .toast { left: 24px; }
   }
 }
 
-/* â”€â”€ Authentication Modal (Table-Style Luxury) â”€â”€ */
+/* ── Authentication Modal (Table-Style Luxury) ── */
 .custom-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2244,7 +2244,7 @@ body[data-theme="light"] .google-auth-btn:hover {
   text-decoration: underline;
 }
 
-/* â”€â”€ Google OAuth Account Chooser Modal â”€â”€ */
+/* ── Google OAuth Account Chooser Modal ── */
 .google-oauth-card {
   position: relative;
   background: #202124;
@@ -6510,6 +6510,7 @@ body.sidebar-resizing .sidebar-resize-handle::after {
 .new-note-action:hover .square-pen-icon,
 .rail-action:hover .square-pen-icon { color: #dedede; }
 
+
 /* Match the compact Projects and Recents navigation shown in the reference. */
 .category-nav-left { gap: 10px; }
 .category-folder-icon { flex: 0 0 16px; color: #a0a0a0; font-size: .88rem; }
@@ -6704,3 +6705,87 @@ body.sidebar-resizing .sidebar-resize-handle::after {
 .rail-action.active { background: #1c1c1c; color: #f2f2f2; }
 .new-note-action:hover .square-pen-icon,
 .rail-action:hover .square-pen-icon { color: #dedede; }
+
+.rail-popover {
+  position: fixed;
+  inset-inline-start: 62px;
+  top: 72px;
+  z-index: 1300;
+  width: 224px;
+  max-height: min(360px, 70dvh);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #171717;
+  box-shadow: 0 14px 34px rgba(0,0,0,.6);
+}
+.rail-popover[hidden] { display: none !important; }
+.rail-popover-title {
+  padding: 6px 10px 8px;
+  color: #8e8e8e;
+  font-size: .78rem;
+  font-weight: 500;
+}
+.rail-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-popover-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #e4e4e7;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.rail-popover-item:hover,
+.rail-popover-item.active {
+  background: #232323;
+  color: #fff;
+}
+.rail-popover-item i {
+  flex: 0 0 16px;
+  color: #a1a1aa;
+  font-size: .84rem;
+}
+.rail-popover-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-popover-count {
+  flex: 0 0 auto;
+  color: #8e8e8e;
+  font-size: .74rem;
+}
+.rail-popover-empty {
+  padding: 10px;
+  color: #777;
+  font-size: .78rem;
+}
+body[data-theme="light"] .rail-popover {
+  border-color: #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(0,0,0,.12);
+}
+body[data-theme="light"] .rail-popover-item {
+  color: #1f2937;
+}
+body[data-theme="light"] .rail-popover-item:hover,
+body[data-theme="light"] .rail-popover-item.active {
+  background: #f3f4f6;
+  color: #111827;
+}
