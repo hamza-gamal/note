@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -383,7 +383,7 @@
         
         <div class="editor-header-actions">
           <!-- Star Button -->
-          <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / Ø§Ù„Ù…ÙØ¶Ù„Ø©">
+          <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / المفضلة">
             <i class="fa-regular fa-star" id="modalStarIcon"></i>
           </button>
           
@@ -465,9 +465,9 @@
           </div>
         </div>
         <div class="palette-popover-section">
-          <div class="palette-popover-title" data-i18n="backgroundTheme">Ø§Ù„Ø®Ù„ÙÙŠØ©</div>
+          <div class="palette-popover-title" data-i18n="backgroundTheme">الخلفية</div>
           <div class="palette-bg-row" id="bgPalette">
-            <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / Ø¨Ø¯ÙˆÙ† Ø®Ù„ÙÙŠØ©" aria-label="No background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / بدون خلفية" aria-label="No background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill" data-bg="business" title="Business / أعمال" aria-label="Business background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill" data-bg="food" title="Cooking / طبخ وأكل" aria-label="Cooking background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill" data-bg="programming" title="Programming / برمجة" aria-label="Programming background"><span class="bg-thumb"></span></button>
@@ -477,7 +477,7 @@
             <button type="button" class="bg-pill" data-bg="road" title="Road / طريق" aria-label="Road background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill" data-bg="gaming" title="Gaming / ألعاب" aria-label="Gaming background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى" aria-label="Music background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / Ø§Ø±ÙØ¹ ØµÙˆØ±Ø©" aria-label="Upload a background photo"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></button>
+            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / ارفع صورة" aria-label="Upload a background photo"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></button>
             <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
           </div>
         </div>
@@ -488,7 +488,7 @@
         <!-- Tools on the Left -->
         <div class="editor-bottom-tools">
           <!-- Palette Toggle Button -->
-          <button type="button" class="editor-tool-btn" id="paletteTriggerBtn" title="Color &amp; Background Theme / Ø§Ù„Ù„ÙˆÙ† ÙˆØ§Ù„Ø®Ù„ÙÙŠØ©" aria-controls="palettePopover" aria-expanded="false">
+          <button type="button" class="editor-tool-btn" id="paletteTriggerBtn" title="Color &amp; Background Theme / اللون والخلفية" aria-controls="palettePopover" aria-expanded="false">
             <i class="fa-solid fa-palette"></i>
           </button>
 
@@ -498,19 +498,19 @@
           </button>
 
           <!-- Add Image -->
-          <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / Ø¥Ø¶Ø§ÙØ© ØµÙˆØ±Ø©" aria-label="Add photo">
+          <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / إضافة صورة" aria-label="Add photo">
             <i class="fa-solid fa-image"></i>
           </button>
           <input type="file" id="mediaImageInput" accept="image/*" multiple style="display:none;" />
 
           <!-- Attach File -->
-          <button type="button" class="editor-tool-btn" id="addFileBtn" title="Add image, video, or any file / Ø¥Ø¶Ø§ÙØ© ØµÙˆØ±Ø© Ø£Ùˆ ÙÙŠØ¯ÙŠÙˆ Ø£Ùˆ Ø£ÙŠ Ù…Ù„Ù" aria-label="Add image, video, or any file">
+          <button type="button" class="editor-tool-btn" id="addFileBtn" title="Add image, video, or any file / إضافة صورة أو فيديو أو أي ملف" aria-label="Add image, video, or any file">
             <i class="fa-solid fa-paperclip"></i>
           </button>
           <input type="file" id="mediaFileInput" accept="video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
 
           <!-- Password Lock Toggle -->
-          <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / Ù‚ÙÙ„ Ø¨Ø±Ù‚Ù… Ø³Ø±ÙŠ">
+          <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / قفل برقم سري">
             <i class="fa-solid fa-lock"></i>
           </button>
         </div>
@@ -725,9 +725,9 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=5"></script>
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
 و مش بيخليني حتى اختار الإيميل 
-- Ø®Ù„ÙŠ Ø®Ù„ÙÙŠÙ‡ Ø¬ÙˆØ¬Ù„ Ù„ÙˆÙ†Ù‡Ø§ Ø§Ø³ÙˆØ¯ -->
+- خلي خلفيه جوجل لونها اسود -->

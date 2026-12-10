@@ -221,57 +221,57 @@ const TRANSLATIONS = {
     views: "طرق العرض",
     allNotes: "كل الملاحظات",
     starredNotes: "المميزة بنجمة",
-    categories: "Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª",
+    categories: "التصنيفات",
     actions: "الإجراءات",
     exportBackup: "نسخ احتياطي (JSON)",
     importBackup: "استعادة الملاحظات",
     mainWebsite: "موقع حمزة الرئيسي",
-    privacyBadge: "Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø¬Ù‡Ø§Ø²",
+    privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
     cloudSavedBadge: "مزامنة مع حساب Google",
-    cloudSyncing: "Ø¬Ø§Ø±Ù Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø¹ Ø­Ø³Ø§Ø¨ Google...",
-    cloudSyncFailed: "ÙØ´Ù„Øª Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ©. Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø§ Ø²Ø§Ù„Øª Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø¬Ù‡Ø§Ø².",
-    cloudSyncUnavailable: "Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ© ØºÙŠØ± Ù…ØªØ§Ø­Ø© ÙÙŠ Ø¨ÙŠØ¦Ø© Ø§Ù„Ù…ØªØµÙØ­ Ø§Ù„Ø­Ø§Ù„ÙŠØ©. Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø§ Ø²Ø§Ù„Øª Ù…Ø­ÙÙˆØ¸Ø© Ù…Ø­Ù„ÙŠÙ‹Ø§.",
+    cloudSyncing: "جارٍ مزامنة الملاحظات مع حساب Google...",
+    cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
+    cloudSyncUnavailable: "المزامنة السحابية غير متاحة في بيئة المتصفح الحالية. ملاحظاتك ما زالت محفوظة محليًا.",
     cloudSyncTimeout: "انتهت مهلة المزامنة. تحقق من الاتصال وحاول مرة أخرى.",
-    cloudSdkUnavailable: "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Firebase. Ø£Ø¹Ø¯ ØªØ­Ù…ÙŠÙ„ Ø§Ù„ØµÙØ­Ø© Ù…Ø¹ Ø§ØªØµØ§Ù„ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª Ù„Ø§Ø³ØªØ¦Ù†Ø§Ù Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø©.",
-    authDomainError: "Firebase Ù„Ù… ÙŠØ³Ù…Ø­ Ø¨ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…Ù† Ù‡Ø°Ø§ Ø§Ù„Ù…ÙˆÙ‚Ø¹. Ø£Ø¶Ù hamza-gamal.github.io Ø¥Ù„Ù‰ Authentication Ø«Ù… Settings Ø«Ù… Authorized domains.",
-    authPopupBlocked: "Ø§Ø³Ù…Ø­ Ø¨Ø§Ù„Ù†ÙˆØ§ÙØ° Ø§Ù„Ù…Ù†Ø¨Ø«Ù‚Ø© Ù„Ù‡Ø°Ø§ Ø§Ù„Ù…ÙˆÙ‚Ø¹ØŒ Ø«Ù… Ø¬Ø±Ù‘Ø¨ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø¬ÙˆØ¬Ù„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.",
-    authPopupClosed: "Ø£ÙØºÙ„Ù‚Øª Ù†Ø§ÙØ°Ø© Ø¬ÙˆØ¬Ù„ Ù‚Ø¨Ù„ Ø§ÙƒØªÙ…Ø§Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø¬Ø±Ù‘Ø¨ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.",
+    cloudSdkUnavailable: "تعذر تحميل Firebase. أعد تحميل الصفحة مع اتصال الإنترنت لاستئناف المزامنة.",
+    authDomainError: "Firebase لم يسمح بتسجيل الدخول من هذا الموقع. أضف hamza-gamal.github.io إلى Authentication ثم Settings ثم Authorized domains.",
+    authPopupBlocked: "اسمح بالنوافذ المنبثقة لهذا الموقع، ثم جرّب تسجيل الدخول بجوجل مرة أخرى.",
+    authPopupClosed: "أُغلقت نافذة جوجل قبل اكتمال تسجيل الدخول. جرّب مرة أخرى.",
     firestoreRulesError: "تم تسجيل الدخول بجوجل، لكن Firestore منع مزامنة الملاحظات. انشر قواعد الأمان من Firestore ثم Rules.",
-    cloudMediaLocalOnly: "Ù‡Ø°Ø§ Ø§Ù„Ù…Ù„Ù Ù…Ø­ÙÙˆØ¸ Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø§Ù„Ø£ØµÙ„ÙŠ. Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù…Ù„ÙØ§Øª ØªØ­ØªØ§Ø¬ ØªØ®Ø²ÙŠÙ†Ù‹Ø§ Ø³Ø­Ø§Ø¨ÙŠÙ‹Ø§.",
-    searchPlaceholder: "Ø§Ø¨Ø­Ø« ÙÙŠ Ø§Ù„Ø¹Ù†ÙˆØ§Ù† Ø£Ùˆ Ø§Ù„Ù…Ø­ØªÙˆÙ‰...",
-    searchNotes: "Ø§Ù„Ø¨Ø­Ø« ÙÙŠ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª",
+    cloudMediaLocalOnly: "هذا الملف محفوظ على الجهاز الأصلي. مزامنة الملفات تحتاج تخزينًا سحابيًا.",
+    searchPlaceholder: "ابحث في العنوان أو المحتوى...",
+    searchNotes: "البحث في الملاحظات",
     searchRecent: "الملاحظات الأخيرة",
     searchResults: "نتائج البحث",
-    searchNoResults: "Ù…ÙÙŠØ´ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù‡Ù†Ø§.",
-    renameCategory: "Ø¥Ø¹Ø§Ø¯Ø© ØªØ³Ù…ÙŠØ© Ø§Ù„ØªØµÙ†ÙŠÙ",
-    deleteCategory: "Ø­Ø°Ù Ø§Ù„ØªØµÙ†ÙŠÙ",
-    categoryOptions: "Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„ØªØµÙ†ÙŠÙ",
+    searchNoResults: "مفيش ملاحظات هنا.",
+    renameCategory: "إعادة تسمية التصنيف",
+    deleteCategory: "حذف التصنيف",
+    categoryOptions: "خيارات التصنيف",
     allNotesTitle: "كل الملاحظات",
-    allNotesSubtitle: "Ø§ÙƒØªØ¨ Ø£ÙÙƒØ§Ø±Ùƒ ÙˆØ±ØªÙ‘Ø¨Ù‡Ø§ ÙÙŠ Ù…Ø³Ø§Ø­Ø© Ù‡Ø§Ø¯Ø¦Ø© ÙˆØ¨Ø³ÙŠØ·Ø©.",
+    allNotesSubtitle: "اكتب أفكارك ورتّبها في مساحة هادئة وبسيطة.",
     starredNotesTitle: "الملاحظات المميزة بنجمة",
-    starredNotesSubtitle: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ ÙˆØ£ÙÙƒØ§Ø±Ùƒ Ø§Ù„Ù…ÙØ¶Ù„Ø© Ø§Ù„ØªÙŠ Ø§Ø®ØªØ±Øª ØªÙ…ÙŠÙŠØ²Ù‡Ø§.",
-    noNotesTitle: "Ø¥ÙŠÙ‡ Ø§Ù„Ù„ÙŠ ØªØ­Ø¨ ØªØ­ØªÙØ¸ Ø¨ÙŠÙ‡ØŸ",
-    noNotesDesc: "Ø£ÙÙƒØ§Ø±Ùƒ ÙˆØµÙˆØ±Ùƒ ÙˆØªØ³Ø¬ÙŠÙ„Ø§ØªÙƒ Ø¨ØªÙØ¶Ù„ Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¯Ù‡.",
-    emptySearchTitle: "Ù…ÙÙŠØ´ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø©",
-    emptySearchDesc: "Ø¬Ø±Ù‘Ø¨ ÙƒÙ„Ù…Ø© Ø¨Ø­Ø« Ù…Ø®ØªÙ„ÙØ© Ø£Ùˆ Ø§ÙƒØªØ¨ Ù…Ù„Ø§Ø­Ø¸Ø© Ø¬Ø¯ÙŠØ¯Ø©.",
-    createFirstNote: "Ø¥Ø¶Ø§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø© Ø¬Ø¯ÙŠØ¯Ø©",
+    starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
+    noNotesTitle: "إيه اللي تحب تحتفظ بيه؟",
+    noNotesDesc: "أفكارك وصورك وتسجيلاتك بتفضل محفوظة على الجهاز ده.",
+    emptySearchTitle: "مفيش ملاحظات مطابقة",
+    emptySearchDesc: "جرّب كلمة بحث مختلفة أو اكتب ملاحظة جديدة.",
+    createFirstNote: "إضافة ملاحظة جديدة",
     library: "المكتبة",
-    librarySubtitle: "Ø§Ù„ØµÙˆØ± ÙˆØ§Ù„Ù…Ù„ÙØ§Øª Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© Ø¯Ø§Ø®Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ.",
+    librarySubtitle: "الصور والملفات المحفوظة داخل ملاحظاتك.",
     recent: "الأخيرة",
     recentEmpty: "ملاحظاتك الأخيرة هتظهر هنا.",
     showMore: "عرض المزيد",
     showLess: "عرض أقل",
     mediaAll: "الكل",
     images: "الصور",
-    videos: "Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª",
+    videos: "الفيديوهات",
     audio: "الصوتيات",
-    files: "Ø§Ù„Ù…Ù„ÙØ§Øª",
-    mediaEmpty: "Ø§Ù„ÙˆØ³Ø§Ø¦Ø· Ø§Ù„Ù„ÙŠ ØªØ¶ÙŠÙÙ‡Ø§ Ù„Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù‡ØªØ¸Ù‡Ø± Ù‡Ù†Ø§.",
-    localGuest: "Ø¶ÙŠÙ Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø²",
-    localStorageOnly: "Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¯Ù‡",
+    files: "الملفات",
+    mediaEmpty: "الوسائط اللي تضيفها لملاحظاتك هتظهر هنا.",
+    localGuest: "ضيف على الجهاز",
+    localStorageOnly: "محفوظة على الجهاز ده",
     localAccount: "حساب محلي",
     cloudAccount: "حساب متصل",
-    profile: "Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ",
+    profile: "الملف الشخصي",
     settings: "الإعدادات",
     settingsSubtitle: "خصص Codev Note بالطريقة اللي تناسبك.",
     settingsAppearance: "المظهر",
@@ -282,55 +282,55 @@ const TRANSLATIONS = {
     settingsData: "بياناتك",
     cloudSyncStatusLabel: "حالة المزامنة",
     settingsLocalTitle: "التخزين المحلي",
-    settingsLocalDesc: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø¨ØªÙØ¶Ù„ Ù…Ø­ÙÙˆØ¸Ø© ÙÙŠ Ø§Ù„Ù…ØªØµÙØ­ Ø­ØªÙ‰ Ù…Ù† ØºÙŠØ± Ø¥Ù†ØªØ±Ù†Øª.",
+    settingsLocalDesc: "ملاحظاتك بتفضل محفوظة في المتصفح حتى من غير إنترنت.",
     noteTitlePlaceholder: "عنوان الملاحظة...",
-    category: "Ø§Ù„ØªØµÙ†ÙŠÙ",
+    category: "التصنيف",
     color: "اللون",
     noteColor: "لون الملاحظة",
-    backgroundTheme: "Ø§Ù„Ø®Ù„ÙÙŠØ©",
-    noteContentPlaceholder: "Ø§Ø¨Ø¯Ø£ Ø¨ÙƒØªØ§Ø¨Ø© Ù…Ù„Ø§Ø­Ø¸ØªÙƒ ÙˆØ£ÙÙƒØ§Ø±Ùƒ Ù‡Ù†Ø§...",
+    backgroundTheme: "الخلفية",
+    noteContentPlaceholder: "ابدأ بكتابة ملاحظتك وأفكارك هنا...",
     cancel: "إلغاء",
-    saveNote: "Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
-    changeDisplayName: "ØªØºÙŠÙŠØ± Ø§Ù„Ø§Ø³Ù… ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
-    profileNameLabel: "Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ø¸Ø§Ù‡Ø± ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
-    saveDisplayName: "Ø­ÙØ¸ Ø§Ù„Ø§Ø³Ù…",
-    changePhoto: "ØªØºÙŠÙŠØ± Ø§Ù„ØµÙˆØ±Ø© ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
+    saveNote: "حفظ الملاحظة",
+    changeDisplayName: "تغيير الاسم في الموقع",
+    profileNameLabel: "الاسم الظاهر في الموقع",
+    saveDisplayName: "حفظ الاسم",
+    changePhoto: "تغيير الصورة في الموقع",
     profileNameSaved: "تم تحديث الاسم الظاهر.",
     profilePhotoSaved: "تم تحديث الصورة داخل الموقع.",
     edit: "تعديل",
     copy: "نسخ المحتوى",
-    downloadTxt: "ØªØ­Ù…ÙŠÙ„ ÙƒÙ…Ù„Ù Ù†ØµÙŠ (.txt)",
-    delete: "Ø­Ø°Ù",
-    confirmDelete: "Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù…Ù† Ø±ØºØ¨ØªÙƒ ÙÙŠ Ø­Ø°Ù Ù‡Ø°Ù‡ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©ØŸ",
+    downloadTxt: "تحميل كملف نصي (.txt)",
+    delete: "حذف",
+    confirmDelete: "هل أنت متأكد من رغبتك في حذف هذه الملاحظة؟",
     copiedSuccess: "تم نسخ محتوى الملاحظة بنجاح!",
-    savedSuccess: "ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­!",
-    deletedSuccess: "ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    savedSuccess: "تم حفظ الملاحظة بنجاح!",
+    deletedSuccess: "تم حذف الملاحظة",
     undo: "تراجع",
     restoredSuccess: "تمت استعادة الملاحظات بنجاح!",
-    invalidBackupFile: "Ù…Ù„Ù Ø§Ù„Ù†Ø³Ø® Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠ ØºÙŠØ± ØµØ§Ù„Ø­.",
-    chars: "Ø­Ø±Ù",
+    invalidBackupFile: "ملف النسخ الاحتياطي غير صالح.",
+    chars: "حرف",
     words: "كلمة",
-    storedCount: "Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø­ÙÙˆØ¸Ø© Ù…Ø­Ù„ÙŠÙ‹Ø§",
-    emptyCategory: "Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ù„Ø§Ø­Ø¸Ø§Øª ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ØªØµÙ†ÙŠÙ",
+    storedCount: "ملاحظات محفوظة محليًا",
+    emptyCategory: "لا توجد ملاحظات في هذا التصنيف",
     addCategoryPrompt: "مجلد جديد",
     editCategoryPrompt: "تعديل المجلد",
     folderNameLabel: "اسم المجلد:",
     folderPlaceholder: "أدخل اسم المجلد...",
-    save: "Ø­ÙØ¸",
-    confirmDeleteCategory: "Ù‡Ù„ ØªØ±ÙŠØ¯ Ø¨Ø§Ù„ØªØ£ÙƒÙŠØ¯ Ø­Ø°Ù Ø§Ù„Ù…Ø¬Ù„Ø¯ '{cat}'ØŸ Ø³ÙŠØªÙ… Ù†Ù‚Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙ‡ Ø¥Ù„Ù‰ Ø¹Ø§Ù… (General).",
-    categoryExists: "Ù‡Ø°Ø§ Ø§Ù„Ù…Ø¬Ù„Ø¯ Ù…ÙˆØ¬ÙˆØ¯ Ø¨Ø§Ù„ÙØ¹Ù„!",
-    categoryNameEmpty: "Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø£Ù† ÙŠÙƒÙˆÙ† Ø§Ø³Ù… Ø§Ù„Ù…Ø¬Ù„Ø¯ ÙØ§Ø±ØºØ§Ù‹.",
+    save: "حفظ",
+    confirmDeleteCategory: "هل تريد بالتأكيد حذف المجلد '{cat}'؟ سيتم نقل ملاحظاته إلى عام (General).",
+    categoryExists: "هذا المجلد موجود بالفعل!",
+    categoryNameEmpty: "لا يمكن أن يكون اسم المجلد فارغاً.",
     passwordLabel: "كلمة المرور",
     passwordPlaceholder: "اختياري...",
     lockedNoteTitle: "ملاحظة محمية بكلمة سر",
     lockedNoteDesc: "أدخل كلمة المرور لعرض وتعديل هذه الملاحظة.",
     unlockPlaceholder: "أدخل كلمة المرور...",
-    unlockBtn: "ÙØªØ­ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    unlockBtn: "فتح الملاحظة",
     wrongPassword: "كلمة المرور غير صحيحة! حاول مجدداً.",
-    noteUnlocked: "ØªÙ… ÙØªØ­ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­!",
+    noteUnlocked: "تم فتح الملاحظة بنجاح!",
     lockedFolder: "كلمات المرور",
     lockedNotesTitle: "الملاحظات المحمية بكلمة سر",
-    lockedNotesSubtitle: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø§Ù„Ø®Ø§ØµØ© ÙˆØ§Ù„Ù…Ø´ÙØ±Ø© Ø¨ÙƒÙ„Ù…Ø§Øª Ù…Ø±ÙˆØ± Ø´Ø®ØµÙŠØ©.",
+    lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
     lockedNoteHiddenTitle: "ملاحظة مغلقة ومحمية",
     clickToUnlock: "اضغط لإدخال كلمة السر وعرض الملاحظة",
     protectedBadge: "محمية",
@@ -342,33 +342,33 @@ const TRANSLATIONS = {
     authTitle: "تسجيل الدخول إلى ملاحظاتي",
     authTitleSignUp: "إنشاء حساب جديد",
     authSubtitle: "اختر طريقة تسجيل الدخول أو إنشاء الحساب.",
-    authMethodsTitle: "Ø§Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    authMethodsTitle: "استخدم الهاتف أو البريد الإلكتروني",
     authMethodsSubtitle: "اختر طريقة تسجيل الدخول المناسبة لك.",
-    authEmailAccountHint: "Ø¥Ø°Ø§ Ø£Ù†Ø´Ø£Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø¹Ø¨Ø± GoogleØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù‡ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù„Ø¨Ø±ÙŠØ¯ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø­Ø³Ø§Ø¨Ùƒ.",
+    authEmailAccountHint: "إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
     signInGoogle: "المتابعة باستخدام Google",
-    phoneEmailChoice: "Ø§Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    phoneEmailChoice: "استخدم الهاتف أو البريد الإلكتروني",
     authOr: "أو",
     authBack: "رجوع",
     authEmailTab: "البريد الإلكتروني",
-    authPhoneTab: "Ø§Ù„Ù‡Ø§ØªÙ",
+    authPhoneTab: "الهاتف",
     authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20. هنبعت لك رسالة نصية عليها كود التحقق.",
-    authPhoneAccountHint: "Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ù†ÙØ³ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Google Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø°Ù„Ùƒ Ø§Ù„Ø­Ø³Ø§Ø¨ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø§Ø±Ø¨Ø· Ø±Ù‚Ù…Ùƒ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ.",
-    authPhoneLabel: "Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ",
+    authPhoneAccountHint: "لمزامنة نفس ملاحظات Google أو البريد، سجّل الدخول بذلك الحساب أولًا ثم اربط رقمك من قائمة الملف الشخصي.",
+    authPhoneLabel: "رقم الهاتف",
     authSendCode: "إرسال رمز التحقق",
     authCodeLabel: "رمز التحقق",
     authVerifyCode: "تحقق وتابع",
-    authPhoneInvalid: "Ø§ÙƒØªØ¨ Ø±Ù‚Ù… Ù‡Ø§ØªÙ ØµØ­ÙŠØ­Ù‹Ø§ Ø¨Ø§Ù„ØµÙŠØºØ© Ø§Ù„Ø¯ÙˆÙ„ÙŠØ©ØŒ Ù…Ø«Ù„ â€Ž+201012345678.",
+    authPhoneInvalid: "اكتب رقم هاتف صحيحًا بالصيغة الدولية، مثل ‎+201012345678.",
     authCodeSent: "تم إرسال رمز التحقق برسالة SMS.",
-    authEmailVerificationSent: "Ø£Ø±Ø³Ù„Ù†Ø§ Ø±Ø§Ø¨Ø· ØªØ£ÙƒÙŠØ¯ Ø¥Ù„Ù‰ {email}. Ø§ÙØªØ­Ù‡ Ø«Ù… Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø±Ø§Ø¬Ø¹ Ù…Ø¬Ù„Ø¯ Ø§Ù„Ø±Ø³Ø§Ø¦Ù„ ØºÙŠØ± Ø§Ù„Ù…Ø±ØºÙˆØ¨ ÙÙŠÙ‡Ø§ Ø¥Ù† Ù„Ù… ØªØ¬Ø¯Ù‡.",
+    authEmailVerificationSent: "أرسلنا رابط تأكيد إلى {email}. افتحه ثم سجّل الدخول. راجع مجلد الرسائل غير المرغوب فيها إن لم تجده.",
     authEmailNotVerified: "أكد بريدك الإلكتروني قبل تسجيل الدخول. أرسلنا رابطًا جديدًا إلى {email}.",
     authCodeInvalid: "اكتب رمز التحقق الذي وصلك.",
     authPhoneRateLimited: "محاولات تحقق كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
-    phoneAuthNotEnabled: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ù‡Ø§ØªÙ Ù…Ø¹Ø·Ù‘Ù„ ÙÙŠ Firebase. ÙØ¹Ù‘Ù„ Authentication Ø«Ù… Sign-in method Ø«Ù… PhoneØŒ ÙˆØ§Ø³Ù…Ø­ Ø¨Ø±Ø³Ø§Ø¦Ù„ SMS Ù„Ø¨Ù„Ø¯Ùƒ.",
-    phoneAlreadyLinked: "Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ù…Ø±ØªØ¨Ø· Ø¨Ø§Ù„ÙØ¹Ù„ Ø¨Ø­Ø³Ø§Ø¨.",
-    phoneLinkHint: "ØªØ­Ù‚Ù‚ Ù…Ù† Ø±Ù‚Ù…Ùƒ Ù„Ø¥Ø¶Ø§ÙØªÙ‡ ÙƒØ·Ø±ÙŠÙ‚Ø© Ø£Ø®Ø±Ù‰ Ù„ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
-    phoneUser: "Ù…Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ",
-    linkPhone: "Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù‡Ø§ØªÙ Ù„ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„",
-    phoneLinked: "ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù‡Ø§ØªÙ Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    phoneAuthNotEnabled: "تسجيل الهاتف معطّل في Firebase. فعّل Authentication ثم Sign-in method ثم Phone، واسمح برسائل SMS لبلدك.",
+    phoneAlreadyLinked: "رقم الهاتف مرتبط بالفعل بحساب.",
+    phoneLinkHint: "تحقق من رقمك لإضافته كطريقة أخرى لتسجيل الدخول إلى هذا الحساب.",
+    phoneUser: "مستخدم الهاتف",
+    linkPhone: "إضافة الهاتف لتسجيل الدخول",
+    phoneLinked: "تمت إضافة الهاتف إلى هذا الحساب.",
     authResendCode: "إعادة إرسال رمز التحقق",
     orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
     nameLabel: "الاسم الكامل",
@@ -376,7 +376,7 @@ const TRANSLATIONS = {
     submitSignIn: "دخول",
     submitSignUp: "إنشاء الحساب",
     noAccount: "ليس لديك حساب؟",
-    haveAccount: "Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ Ø¨Ø§Ù„ÙØ¹Ù„ØŸ",
+    haveAccount: "لديك حساب بالفعل؟",
     createAccount: "إنشاء حساب",
     loginPrompt: "تسجيل الدخول",
     authSuccessToast: "أهلاً بك يا {name}! تتم الآن مزامنة ملاحظاتك بين أجهزتك.",
@@ -385,41 +385,41 @@ const TRANSLATIONS = {
     googleSignInSub: "اختيار حساب للمتابعة إلى ملاحظاتي",
     googleEmailLabel: "البريد الإلكتروني",
     googleNameLabel: "الاسم الكامل",
-    googleConsent: "Ù„Ù„Ù…ØªØ§Ø¨Ø¹Ø©ØŒ Ø³ØªØ´Ø§Ø±Ùƒ Google Ø§Ø³Ù…Ùƒ ÙˆØ¹Ù†ÙˆØ§Ù† Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ÙˆÙ„ØºØªÙƒ Ø§Ù„Ù…ÙØ¶Ù„Ø© ÙˆØµÙˆØ±Ø© Ù…Ù„ÙÙƒ Ø§Ù„Ø´Ø®ØµÙŠ Ù…Ø¹ Codev Note.",
+    googleConsent: "للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني ولغتك المفضلة وصورة ملفك الشخصي مع Codev Note.",
     cancelBtn: "إلغاء",
     googleContinueBtn: "متابعة",
     errInvalidEmail: "يرجى إدخال بريد إلكتروني صالح.",
-    errShortPassword: "ÙŠØ¬Ø¨ Ø£Ù† ØªØªÙƒÙˆÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ù† 6 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„.",
+    errShortPassword: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
     errNameRequired: "يرجى كتابة اسمك الكامل.",
-    errEmailExists: "ÙŠÙˆØ¬Ø¯ Ø­Ø³Ø§Ø¨ Ù…Ø³Ø¬Ù„ Ø¨Ù‡Ø°Ø§ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ø¨Ø§Ù„ÙØ¹Ù„.",
-    errInvalidCredentials: "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø£Ùˆ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± ØµØ­ÙŠØ­ÙŠÙ†ØŒ Ø£Ùˆ Ø£Ù† Ø§Ù„Ø­Ø³Ø§Ø¨ ÙŠØ³ØªØ®Ø¯Ù… Google ÙÙ‚Ø·. Ø¥Ø°Ø§ Ø£Ù†Ø´Ø£Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø¹Ø¨Ø± GoogleØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù‡ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù„Ø¨Ø±ÙŠØ¯ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø­Ø³Ø§Ø¨Ùƒ.",
-    authLinkEmail: "Ø¥Ø¶Ø§ÙØ© Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ±",
-    authLinkEmailHint: "Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø§Ù„ÙŠØ› Ø³ØªØ¸Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø±ØªØ¨Ø·Ø© Ø¨Ø§Ù„Ø­Ø³Ø§Ø¨ Ù†ÙØ³Ù‡.",
-    authLinkEmailSuccess: "ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
-    authEmailAlreadyLinked: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø§Ù„Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ø¶Ø§Ù Ø¨Ø§Ù„ÙØ¹Ù„ Ù„Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    errEmailExists: "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.",
+    errInvalidCredentials: "البريد أو كلمة المرور غير صحيحين، أو أن الحساب يستخدم Google فقط. إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
+    authLinkEmail: "إضافة بريد وكلمة مرور",
+    authLinkEmailHint: "أضف كلمة مرور لهذا الحساب الحالي؛ ستظل ملاحظاتك مرتبطة بالحساب نفسه.",
+    authLinkEmailSuccess: "تمت إضافة البريد وكلمة المرور إلى هذا الحساب.",
+    authEmailAlreadyLinked: "تسجيل الدخول بالبريد وكلمة المرور مضاف بالفعل لهذا الحساب.",
     authLinkEmailConflict: "هذا البريد مرتبط بحساب آخر. سجّل الدخول إلى ذلك الحساب أولًا؛ لا يمكن دمج الحسابات تلقائيًا.",
     googleProvider: "حساب Google",
     emailProvider: "حساب محلي",
-    phoneProvider: "Ø§Ù„Ù‡Ø§ØªÙ",
+    phoneProvider: "الهاتف",
     langName: "العربية",
     cloudSync: "مزامنة السحابة",
     syncModalTitle: "مزامنة السحابة وربط الأجهزة",
-    syncModalSubtitle: "Ø§Ø­ØªÙØ¸ Ø¨Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…ØªØ²Ø§Ù…Ù†Ø© Ø¨Ø³Ù„Ø§Ø³Ø© Ø¨ÙŠÙ† Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ ÙˆØ§Ù„Ù„Ø§Ø¨ØªÙˆØ¨ ÙˆÙƒØ§ÙØ© Ø£Ø¬Ù‡Ø²ØªÙƒ.",
+    syncModalSubtitle: "احتفظ بملاحظاتك متزامنة بسلاسة بين الموبايل واللابتوب وكافة أجهزتك.",
     yourSyncCode: "رمز ربط جهازك:",
-    syncCodeHint: "Ø£Ø¯Ø®Ù„ Ù‡Ø°Ø§ Ø§Ù„Ø±Ù…Ø² Ø¹Ù„Ù‰ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ Ø£Ùˆ Ø£ÙŠ Ø¬Ù‡Ø§Ø² Ø¢Ø®Ø± Ù„Ø±Ø¨Ø· Ø§Ù„Ø£Ø¬Ù‡Ø²Ø© ÙÙˆØ±Ø§Ù‹.",
-    syncQrHint: "Ø§Ù…Ø³Ø­ Ø§Ù„ÙƒÙˆØ¯ Ø¨ÙƒØ§Ù…ÙŠØ±Ø§ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ Ù„ÙØªØ­ ÙˆÙ…Ø²Ø§Ù…Ù†Ø© ÙƒØ§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ ÙÙˆØ±Ø§Ù‹!",
+    syncCodeHint: "أدخل هذا الرمز على الموبايل أو أي جهاز آخر لربط الأجهزة فوراً.",
+    syncQrHint: "امسح الكود بكاميرا الموبايل لفتح ومزامنة كافة ملاحظاتك فوراً!",
     orLinkOther: "أو اربط مع جهاز آخر",
     enterCodeFromOther: "أدخل رمز المزامنة من جهازك الآخر:",
     linkBtn: "ربط ومزامنة",
-    syncNow: "Ù…Ø²Ø§Ù…Ù†Ø© ÙÙˆØ±ÙŠØ©",
+    syncNow: "مزامنة فورية",
     addPhoto: "صورة",
     recordVoice: "صوت",
-    addVideo: "ÙÙŠØ¯ÙŠÙˆ",
-    attachFile: "Ù…Ù„Ù",
+    addVideo: "فيديو",
+    attachFile: "ملف",
     done: "تم",
     download: "تحميل",
     syncSuccess: "تمت المزامنة مع السحابة بنجاح!",
-    syncLinked: "ØªÙ… Ø±Ø¨Ø· Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¨Ù†Ø¬Ø§Ø­ ÙˆÙ…Ø²Ø§Ù…Ù†Ø© ÙƒØ§ÙØ© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª!",
+    syncLinked: "تم ربط الجهاز بنجاح ومزامنة كافة الملاحظات!",
     syncError: "حدث خطأ أثناء المزامنة، يرجى المحاولة لاحقاً.",
   }
 
@@ -457,9 +457,12 @@ class NoteApp {
     this.lastCloudSyncError = null;
     this.currentLanguage = localStorage.getItem("note_lang") || "en";
     this.currentTheme = localStorage.getItem("note_theme") || "dark";
-    this.currentFilter = "all"; // 'all', 'starred', or category name
+    const savedFilter = localStorage.getItem("note_current_filter") || "all";
+    this.currentFilter = (["all", "starred", "locked", "library"].includes(savedFilter) || this.categories.includes(savedFilter))
+      ? savedFilter
+      : "all";
     this.searchQuery = "";
-    this.mediaFilter = "all";
+    this.mediaFilter = localStorage.getItem("note_media_filter") || "all";
     this.editingNoteId = null;
     this.selectedColor = "default";
     this.isPinned = false;
@@ -538,7 +541,14 @@ class NoteApp {
     this.applyLanguage(this.currentLanguage);
     this.updateAuthUI();
     
+    if (localStorage.getItem("note_sidebar_collapsed") === "true" && window.innerWidth > 860) {
+      document.body.classList.add("sidebar-collapsed");
+    }
+    this.restoreSectionCollapseState();
+    this.initSidebarResize();
+    this.syncSavedFilterUI();
     this.render();
+    this.restoreEditorDraft();
   }
 
   // Auth Storage Helpers
@@ -997,7 +1007,7 @@ class NoteApp {
         this.libraryBtn.setAttribute("aria-pressed", "false");
         btn.classList.add("active");
         this.currentFilter = btn.dataset.filter;
-        this.render();
+    this.render();
         if (window.innerWidth <= 860) this.toggleSidebar(false);
       });
     });
@@ -1021,11 +1031,13 @@ class NoteApp {
       const expanded = this.toggleCategoriesBtn.getAttribute("aria-expanded") === "true";
       this.toggleCategoriesBtn.setAttribute("aria-expanded", String(!expanded));
       this.categoriesNav.hidden = expanded;
+      localStorage.setItem("note_categories_collapsed", String(expanded));
     });
     (this.toggleRecentBtn?.closest(".recent-section-title") || this.toggleRecentBtn)?.addEventListener("click", () => {
       const expanded = this.toggleRecentBtn.getAttribute("aria-expanded") === "true";
       this.toggleRecentBtn.setAttribute("aria-expanded", String(!expanded));
       this.recentNotesNav.hidden = expanded;
+      localStorage.setItem("note_recent_collapsed", String(expanded));
     });
     this.categoryPickerTrigger.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -1103,12 +1115,17 @@ class NoteApp {
     this.modalStarBtn.addEventListener("click", () => {
       this.isStarred = !this.isStarred;
       this.updateModalBadges();
+      this.saveEditorDraft();
     });
 
     this.modalPinBtn.addEventListener("click", () => {
       this.isPinned = !this.isPinned;
       this.updateModalBadges();
+      this.saveEditorDraft();
     });
+
+    this.noteTitleInput?.addEventListener("input", () => this.saveEditorDraft());
+    this.notePasswordInput?.addEventListener("input", () => this.saveEditorDraft());
 
     // Color picker
     this.colorDots.forEach(dot => {
@@ -2147,6 +2164,7 @@ class NoteApp {
     this.sidebarResizeHandle.addEventListener("pointerup", finish);
     this.sidebarResizeHandle.addEventListener("pointercancel", finish);
     window.addEventListener("resize", updateHandlePosition);
+    this.sidebar.addEventListener("transitionend", updateHandlePosition);
   }
 
   toggleSidebar(open) {
@@ -2156,6 +2174,7 @@ class NoteApp {
       this.sidebarOverlay.classList.toggle("active", open);
     } else {
       document.body.classList.toggle("sidebar-collapsed", !open);
+      localStorage.setItem("note_sidebar_collapsed", String(!open));
       this.sidebar.classList.remove("open");
       this.sidebarOverlay.classList.remove("active");
       if (this.sidebarResizeHandle) {
@@ -2620,7 +2639,7 @@ class NoteApp {
         }
         this.saveCategories();
         this.saveNotes();
-        this.render();
+    this.render();
         this.updateModalCategories();
         this.closeFolderModal();
         this.showToast(`Folder renamed to "${rawVal}"`);
@@ -2860,6 +2879,8 @@ class NoteApp {
   }
 
   renderNotes() {
+    localStorage.setItem("note_current_filter", this.currentFilter);
+    localStorage.setItem("note_media_filter", this.mediaFilter);
     const libraryMode = this.currentFilter === "library";
     document.body.classList.toggle("library-active", libraryMode);
     if (libraryMode) {
@@ -3123,7 +3144,7 @@ class NoteApp {
     if (note) {
       note.starred = !note.starred;
       this.saveNotes();
-      this.render();
+    this.render();
     }
   }
 
@@ -3165,7 +3186,7 @@ class NoteApp {
       this.lastDeletedCategory = null;
       this.saveCategories();
       this.saveNotes();
-      this.render();
+    this.render();
       this.updateModalCategories();
       this.hideToast();
       this.showToast(this.t("restoredSuccess"), false);
@@ -3185,7 +3206,7 @@ class NoteApp {
 
       this.lastDeletedNote = null;
       this.saveNotes();
-      this.render();
+    this.render();
       this.hideToast();
       this.showToast(this.t("restoredSuccess"), false);
     }
@@ -3282,6 +3303,7 @@ class NoteApp {
     this.updateModalBadges();
     this.updateTextStats();
     this.editorModal.classList.add("active");
+    this.saveEditorDraft();
     setTimeout(() => this.noteTitleInput.focus(), 100);
   }
 
@@ -3294,6 +3316,7 @@ class NoteApp {
       card.removeAttribute("data-bg");
       card.classList.add("has-custom-editor-bg");
       card.style.setProperty("background", this.customBgData, "important");
+      this.saveEditorDraft();
       return;
     }
     if (this.selectedBg === "custom" && this.customBgData) {
@@ -3304,6 +3327,7 @@ class NoteApp {
         `linear-gradient(rgba(16, 20, 25, 0.62), rgba(16, 20, 25, 0.76)), url(${JSON.stringify(this.customBgData)}) center / cover no-repeat`,
         "important"
       );
+      this.saveEditorDraft();
       return;
     }
 
@@ -3314,6 +3338,7 @@ class NoteApp {
     } else {
       card.removeAttribute("data-bg");
     }
+    this.saveEditorDraft();
   }
 
   updateModalBadges() {
@@ -3330,6 +3355,7 @@ class NoteApp {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     this.charCount.textContent = `${charCount} ${this.t("chars")}`;
     this.wordCount.textContent = `${words} ${this.t("words")}`;
+    this.saveEditorDraft();
   }
 
   closeEditor() {
@@ -3345,6 +3371,103 @@ class NoteApp {
     this.editorModal.classList.remove("active");
     this.editingNoteId = null;
     this.currentAttachments = [];
+    this.clearEditorDraft();
+  }
+
+  restoreSectionCollapseState() {
+    const catCollapsed = localStorage.getItem("note_categories_collapsed") === "true";
+    if (this.toggleCategoriesBtn && this.categoriesNav) {
+      this.toggleCategoriesBtn.setAttribute("aria-expanded", String(!catCollapsed));
+      this.categoriesNav.hidden = catCollapsed;
+    }
+    const recentCollapsed = localStorage.getItem("note_recent_collapsed") === "true";
+    if (this.toggleRecentBtn && this.recentNotesNav) {
+      this.toggleRecentBtn.setAttribute("aria-expanded", String(!recentCollapsed));
+      this.recentNotesNav.hidden = recentCollapsed;
+    }
+  }
+
+  syncSavedFilterUI() {
+    document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
+    if (this.currentFilter === "library") {
+      this.libraryBtn?.classList.add("active");
+      this.libraryBtn?.setAttribute("aria-pressed", "true");
+    } else {
+      this.libraryBtn?.classList.remove("active");
+      this.libraryBtn?.setAttribute("aria-pressed", "false");
+      if (["all", "starred", "locked"].includes(this.currentFilter)) {
+        document.querySelector(`.sidebar-nav .nav-item[data-filter="${this.currentFilter}"]`)?.classList.add("active");
+      }
+    }
+    this.libraryFilters?.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mediaFilter === this.mediaFilter);
+    });
+  }
+
+  saveEditorDraft() {
+    if (!this.editorModal?.classList.contains("active")) return;
+    try {
+      const draft = {
+        editingNoteId: this.editingNoteId || null,
+        title: this.noteTitleInput?.value || "",
+        content: this.noteContentInput?.value || "",
+        category: this.noteCategorySelect?.value || "",
+        color: this.selectedColor || "default",
+        bgImage: this.selectedBg || "none",
+        bgCustom: this.customBgData || null,
+        starred: Boolean(this.isStarred),
+        pinned: Boolean(this.isPinned),
+        password: this.notePasswordInput?.value || "",
+        attachments: Array.isArray(this.currentAttachments) ? this.currentAttachments : []
+      };
+      localStorage.setItem("note_editor_draft", JSON.stringify(draft));
+    } catch {}
+  }
+
+  clearEditorDraft() {
+    localStorage.removeItem("note_editor_draft");
+  }
+
+  restoreEditorDraft() {
+    try {
+      const raw = localStorage.getItem("note_editor_draft");
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+      this.openEditor(draft.editingNoteId || null);
+      this.noteTitleInput.value = draft.title || "";
+      this.noteContentInput.value = draft.content || "";
+      if (draft.category && this.categories.includes(draft.category)) {
+        this.noteCategorySelect.value = draft.category;
+        this.renderCategoryPicker();
+      }
+      this.selectedColor = draft.color || "default";
+      this.selectedBg = draft.bgImage || "none";
+      this.customBgData = draft.bgCustom || null;
+      this.isStarred = Boolean(draft.starred);
+      this.isPinned = Boolean(draft.pinned);
+      this.notePasswordInput.value = draft.password || "";
+      this.currentAttachments = Array.isArray(draft.attachments) ? draft.attachments : [];
+      this.colorDots.forEach(dot => dot.classList.toggle("active", dot.dataset.color === this.selectedColor));
+      this.bgDots?.forEach(dot => dot.classList.toggle("active", dot.dataset.bg === this.selectedBg));
+      if (this.bgCustomUploadBtn) this.bgCustomUploadBtn.classList.toggle("active", this.selectedBg === "custom");
+      if (this.bgSolidColorBtn) {
+        const isSolid = this.selectedBg === "solid" && this.customBgData;
+        this.bgSolidColorBtn.classList.toggle("active", Boolean(isSolid));
+        const thumb = this.bgSolidColorBtn.querySelector(".bg-thumb");
+        if (thumb) thumb.style.background = isSolid ? this.customBgData : "";
+        if (isSolid && this.bgSolidColorInput) this.bgSolidColorInput.value = this.customBgData;
+      }
+      const hasPwd = Boolean(draft.password);
+      this.editorPwdBanner?.classList.toggle("active", hasPwd);
+      this.togglePasswordBarBtn?.classList.toggle("active", hasPwd);
+      this.renderEditorAttachments();
+      this.updateEditorPreview();
+      this.updateModalBadges();
+      this.updateTextStats();
+    } catch {
+      this.clearEditorDraft();
+    }
   }
 
   saveCurrentNote() {
@@ -3448,7 +3571,7 @@ class NoteApp {
       } else {
         // Edit action
         note._unlocked = true;
-        this.render();
+    this.render();
         this.showToast(this.t("noteUnlocked"));
         this.openEditor(targetNoteId);
       }
@@ -3483,7 +3606,7 @@ class NoteApp {
         if (Array.isArray(imported)) {
           this.notes = imported;
           this.saveNotes();
-          this.render();
+    this.render();
           this.showToast(this.t("restoredSuccess"));
         } else {
           this.showToast(this.t("invalidBackupFile"));
@@ -4259,7 +4382,7 @@ class NoteApp {
       this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
       this.persistDeletedNoteTombstones();
       this.saveNotes(false);
-      this.render();
+    this.render();
     }
 
     if (!meta.fromCache) {
@@ -4300,7 +4423,7 @@ class NoteApp {
     if (categoriesChanged) {
       this.categorySnapshot = JSON.stringify(this.categories);
       this.saveCategories(false);
-      this.render();
+    this.render();
       this.updateModalCategories?.();
     }
 
@@ -4393,7 +4516,7 @@ class NoteApp {
 
       this.pendingCloudNoteIds.clear();
       this.pendingCloudSettings = false;
-      this.render();
+    this.render();
       this.isCloudConnected = true;
       this.lastCloudSyncError = null;
       this.updateSyncUI();
