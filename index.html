@@ -1,16 +1,16 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
-  <title>Codev Note — Notes, simply organized</title>
+  <title>Codev Note â€” Notes, simply organized</title>
   <!-- Google Fonts & Font Awesome for icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -44,16 +44,38 @@
           <img src="logo.svg" alt="Codev Note logo" class="brand-logo-img" />
           <span class="brand-title" data-i18n="appName">Codev Note</span>
         </a>
-        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" title="Close sidebar">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="sidebar-header-actions">
+          <button type="button" class="icon-btn sidebar-search-btn" id="openSearchBtn" title="Search notes" aria-label="Search notes">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+          <button class="icon-btn sidebar-toggle-btn" id="closeSidebarBtn" title="Collapse sidebar" aria-label="Collapse sidebar">
+            <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Quick Action: New Note -->
       <div class="sidebar-action">
-        <button class="btn btn-primary btn-block" id="newNoteBtn">
-          <i class="fa-solid fa-plus"></i>
+        <button class="btn btn-block new-note-action" id="newNoteBtn">
+          <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+          </svg>
           <span data-i18n="newNote">New Note</span>
+        </button>
+        <button class="nav-item library-nav-item" id="libraryBtn" type="button" aria-pressed="false">
+          <svg class="library-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect>
+            <circle cx="8.75" cy="9" r="1.4" fill="currentColor" stroke="none"></circle>
+            <path d="M4.5 16.5l4.4-4.2a1.4 1.4 0 0 1 1.95 0l2.4 2.3a1.4 1.4 0 0 0 1.95 0l1.6-1.5a1.4 1.4 0 0 1 1.95 0l1.75 1.7"></path>
+
+
+
+
+
+
+          </svg>
+          <span data-i18n="library">Library</span>
         </button>
       </div>
 
@@ -77,7 +99,12 @@
         </button>
 
         <div class="nav-section-title-wrap">
-          <div class="nav-section-title" data-i18n="categories">Categories</div>
+          <div class="category-title-group">
+            <div class="nav-section-title"><span data-i18n="categories">Categories</span></div>
+            <button type="button" class="category-collapse-btn" id="toggleCategoriesBtn" aria-expanded="true" aria-controls="categoriesNav" aria-label="Collapse categories" title="Collapse categories">
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
           <button class="add-cat-btn" id="addCategoryBtn" title="Add Folder / Category">
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -85,131 +112,103 @@
         <div class="categories-list" id="categoriesNav">
           <!-- Rendered dynamically -->
         </div>
-
-        <div class="nav-section-title" data-i18n="actions">Actions</div>
-        <button class="nav-item" id="exportDataBtn">
-          <i class="fa-solid fa-download"></i>
-          <span data-i18n="exportBackup">Backup Notes (JSON)</span>
-        </button>
-        <label class="nav-item file-upload-label" for="importDataInput">
-          <i class="fa-solid fa-upload"></i>
-          <span data-i18n="importBackup">Restore Notes</span>
-          <input type="file" id="importDataInput" accept=".json" style="display:none;" />
-        </label>
+        <div class="nav-section-title recent-section-title"><span data-i18n="recent">Recents</span><button type="button" class="category-collapse-btn" id="toggleRecentBtn" aria-expanded="true" aria-controls="recentNotesNav" aria-label="Toggle recent notes" title="Toggle recent notes"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></div>
+        <div class="recent-notes-list" id="recentNotesNav"></div>
       </nav>
 
-      <!-- Sidebar Footer Links & Portfolio -->
+      <!-- Account menu -->
       <div class="sidebar-footer">
-        <a href="https://hamza-gamal.github.io" target="_blank" rel="noopener noreferrer" class="portfolio-link" id="portfolioBtn">
-          <i class="fa-solid fa-globe"></i>
-          <span data-i18n="mainWebsite">Hamza Portfolio</span>
-          <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
-        </a>
-        <div class="badge-privacy">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span data-i18n="privacyBadge">Notes are saved on this device</span>
+        <div class="user-auth-wrap">
+          <button id="authBtn" class="account-trigger" type="button" title="Account" aria-haspopup="menu" aria-expanded="false">
+            <span class="account-trigger-avatar" id="accountTriggerAvatar"><i class="fa-solid fa-user"></i></span>
+            <span class="account-trigger-copy">
+              <strong id="accountTriggerName" data-i18n="localGuest">Local guest</strong>
+              <small id="accountTriggerStatus" data-i18n="localStorageOnly">Saved on this device</small>
+            </span>
+          </button>
+          <div id="userProfileDropdown" class="user-profile-dropdown" style="display:none" role="menu">
+            <div class="user-dropdown-header">
+              <div class="user-dropdown-avatar" id="dropdownAvatar"><i class="fa-solid fa-user"></i></div>
+              <div class="user-dropdown-info">
+                <div class="user-dropdown-name" id="dropdownName">Local guest</div>
+                <div class="user-dropdown-email" id="dropdownEmail">Saved on this device</div>
+                <span class="user-dropdown-badge" id="dropdownBadge">Local</span>
+              </div>
+            </div>
+            <div class="user-dropdown-divider"></div>
+            <button type="button" id="changeNameBtn" class="user-dropdown-item" style="display:none">
+              <i class="fa-regular fa-id-card"></i><span data-i18n="profile">Profile</span>
+            </button>
+            <div class="profile-name-editor" id="profileNameEditor" style="display:none">
+              <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
+              <input id="profileNameInput" type="text" maxlength="60" autocomplete="name" />
+              <div class="profile-name-actions">
+                <button type="button" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
+                <button type="button" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save name</button>
+              </div>
+            </div>
+            <button type="button" id="changeAvatarBtn" class="user-dropdown-item" style="display:none">
+              <i class="fa-solid fa-camera"></i><span data-i18n="changePhoto">Change photo</span>
+            </button>
+            <button type="button" id="settingsOpenBtn" class="user-dropdown-item">
+              <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
+            </button>
+            <button type="button" id="dropdownSignInBtn" class="user-dropdown-item">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i><span data-i18n="signIn">Sign In</span>
+            </button>
+            <button type="button" id="linkPhoneBtn" class="user-dropdown-item" style="display:none">
+              <i class="fa-solid fa-mobile-screen-button"></i><span data-i18n="linkPhone">Add phone sign-in</span>
+            </button>
+            <button type="button" id="linkEmailBtn" class="user-dropdown-item" style="display:none">
+              <i class="fa-solid fa-envelope"></i><span data-i18n="linkEmail">Add email and password</span>
+            </button>
+            <input type="file" id="userAvatarFileInput" accept="image/*" style="display:none" />
+            <div class="user-dropdown-divider"></div>
+            <button type="button" id="dropdownSignOutBtn" class="user-dropdown-item danger" style="display:none">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i><span data-i18n="signOut">Sign Out</span>
+            </button>
+          </div>
         </div>
       </div>
+    </aside>
+    <button type="button" class="sidebar-resize-handle" id="sidebarResizeHandle" aria-label="Resize sidebar" title="Drag to resize sidebar"></button>
+    <aside class="sidebar-rail" id="sidebarRail" aria-label="Quick navigation">
+      <button type="button" class="rail-brand" id="railToggleBtn" title="Open sidebar" aria-label="Open sidebar">
+        <img src="logo.svg" alt="Codev Note" />
+        <i class="fa-solid fa-angle-right rail-open-icon" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="rail-action" id="railNewNoteBtn" title="New note" aria-label="New note">
+        <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+          <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+        </svg>
+      </button>
+      <button type="button" class="rail-action" id="railSearchBtn" title="Search notes" aria-label="Search notes">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+      <button type="button" class="rail-action" id="railAllNotesBtn" title="All Notes" aria-label="All Notes">
+        <i class="fa-solid fa-layer-group"></i>
+      </button>
+      <button type="button" class="rail-action" id="railRecentBtn" title="Recent notes" aria-label="Recent notes">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </button>
+      <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
+        <svg class="library-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect>
+          <circle cx="8.75" cy="9" r="1.4" fill="currentColor" stroke="none"></circle>
+          <path d="M4.5 16.5l4.4-4.2a1.4 1.4 0 0 1 1.95 0l2.4 2.3a1.4 1.4 0 0 0 1.95 0l1.6-1.5a1.4 1.4 0 0 1 1.95 0l1.75 1.7"></path>
+        </svg>
+      </button>
+      <button type="button" class="rail-auth" id="railAuthBtn" title="Account" aria-label="Account">
+        <i class="fa-solid fa-user"></i>
+      </button>
     </aside>
 
     <!-- Main Workspace -->
     <main class="main-content">
       <!-- Top Bar -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="icon-btn mobile-menu-btn" id="toggleSidebarBtn" title="Toggle menu">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" id="searchInput" placeholder="Search notes..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
-            <button class="clear-search-btn" id="clearSearchBtn" title="Clear">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="topbar-right">
-          <!-- Language Selector -->
-          <div class="dropdown-wrapper">
-            <button class="topbar-btn" id="langSelectorBtn" title="Change Language">
-              <i class="fa-solid fa-language"></i>
-              <span id="currentLangLabel">English</span>
-              <i class="fa-solid fa-chevron-down caret-icon"></i>
-            </button>
-            <div class="dropdown-menu" id="langMenu">
-              <button class="dropdown-item active" data-lang="en">
-                <span>🇺🇸 English</span>
-              </button>
-              <button class="dropdown-item" data-lang="ar">
-                <span>🇪🇬 العربية</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Theme Toggle -->
-          <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode">
-            <i class="fa-solid fa-sun" id="themeIcon"></i>
-          </button>
-
-          <!-- Quick Home Link -->
-          <a href="https://hamza-gamal.github.io" target="_blank" rel="noopener noreferrer" class="icon-btn home-btn" title="Main Portfolio">
-            <i class="fa-solid fa-house"></i>
-          </a>
-
-          <!-- Sign In / User Profile Pill -->
-          <div class="user-auth-wrap">
-            <button id="authBtn" class="topbar-btn auth-btn" title="Sign In / تسجيل الدخول">
-              <i class="fa-solid fa-user"></i>
-              <span id="authBtnText" data-i18n="signIn">Sign In</span>
-            </button>
-
-            <!-- User Profile Dropdown Menu -->
-            <div id="userProfileDropdown" class="user-profile-dropdown" style="display: none;">
-              <div class="user-dropdown-header">
-                <div class="user-dropdown-avatar" id="dropdownAvatar">
-                  <img id="dropdownAvatarImg" src="avatar.png" alt="Avatar" />
-                </div>
-                <div class="user-dropdown-info">
-                  <div class="user-dropdown-name" id="dropdownName">Hamza Gamal</div>
-                  <div class="user-dropdown-email" id="dropdownEmail">thehamzagamal@gmail.com</div>
-                  <span class="user-dropdown-badge" id="dropdownBadge">Google Account</span>
-                  <span class="user-dropdown-sync-status" id="dropdownSyncStatus" role="status" aria-live="polite"></span>
-                </div>
-              </div>
-              <div class="user-dropdown-divider"></div>
-              <button type="button" id="changeNameBtn" class="user-dropdown-item">
-                <i class="fa-solid fa-pen"></i>
-                <span data-i18n="changeDisplayName">Change name in the app</span>
-              </button>
-              <div class="profile-name-editor" id="profileNameEditor" style="display: none;">
-                <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
-                <input id="profileNameInput" type="text" maxlength="60" autocomplete="name" />
-                <div class="profile-name-actions">
-                  <button type="button" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
-                  <button type="button" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save name</button>
-                </div>
-              </div>
-              <button type="button" id="changeAvatarBtn" class="user-dropdown-item">
-                <i class="fa-solid fa-camera"></i>
-                <span data-i18n="changePhoto">Change photo in the app</span>
-              </button>
-              <button type="button" id="linkPhoneBtn" class="user-dropdown-item" style="display: none;">
-                <i class="fa-solid fa-mobile-screen-button"></i>
-                <span data-i18n="linkPhone">Add phone sign-in</span>
-              </button>
-              <button type="button" id="linkEmailBtn" class="user-dropdown-item" style="display: none;">
-                <i class="fa-solid fa-envelope"></i>
-                <span data-i18n="linkEmail">Add email and password</span>
-              </button>
-              <input type="file" id="userAvatarFileInput" accept="image/*" style="display:none;" />
-              <button type="button" id="dropdownSignOutBtn" class="user-dropdown-item danger">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                <span data-i18n="signOut">Sign Out</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      <header class="topbar" aria-hidden="true">
+        <button class="icon-btn mobile-menu-btn" id="toggleSidebarBtn" tabindex="-1"></button>
       </header>
 
       <!-- Content Container: Notes Grid & Editor Area -->
@@ -228,6 +227,27 @@
           </div>
         </div>
 
+        <section class="media-library" id="mediaLibrary" hidden>
+          <div class="library-header">
+            <div>
+              <h2 data-i18n="library">Library</h2>
+              <p data-i18n="librarySubtitle">Photos and files saved in your notes.</p>
+            </div>
+            <div class="library-filters" role="group" aria-label="Filter library">
+              <button type="button" class="library-filter active" data-media-filter="all" data-i18n="mediaAll">All</button>
+              <button type="button" class="library-filter" data-media-filter="image" data-i18n="images">Images</button>
+              <button type="button" class="library-filter" data-media-filter="video" data-i18n="videos">Videos</button>
+              <button type="button" class="library-filter" data-media-filter="audio" data-i18n="audio">Audio</button>
+              <button type="button" class="library-filter" data-media-filter="file" data-i18n="files">Files</button>
+            </div>
+          </div>
+          <div class="media-library-grid" id="mediaLibraryGrid"></div>
+          <div class="library-empty" id="mediaLibraryEmpty" hidden>
+            <i class="fa-regular fa-images" aria-hidden="true"></i>
+            <p data-i18n="mediaEmpty">Media you add to notes will appear here.</p>
+          </div>
+        </section>
+
         <!-- Notes Grid -->
         <div class="notes-grid" id="notesGrid">
           <!-- Dynamic note cards will be injected here -->
@@ -235,18 +255,118 @@
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" style="display: none;">
-          <div class="empty-icon-wrapper">
-            <i class="fa-regular fa-note-sticky"></i>
+          <div class="empty-icon-wrapper" aria-hidden="true">
+            <svg class="square-pen-icon" viewBox="0 0 24 24">
+              <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+            </svg>
           </div>
           <h3 data-i18n="noNotesTitle">No notes found</h3>
           <p data-i18n="noNotesDesc">Create your first note now. Sign in to sync it across your devices.</p>
           <button class="btn btn-primary" id="emptyNewNoteBtn">
-            <i class="fa-solid fa-plus"></i>
+            <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+            </svg>
             <span data-i18n="createFirstNote">Create a Note</span>
           </button>
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle" aria-hidden="true">
+    <section class="search-modal-card">
+      <h2 class="visually-hidden" id="searchModalTitle" data-i18n="searchNotes">Search notes</h2>
+      <div class="search-modal-input-wrap">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="searchInput" placeholder="Search notes by title or content..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+        <button type="button" class="search-modal-close" id="closeSearchBtn" title="Close search" aria-label="Close search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="search-modal-section-title" id="searchResultsTitle" data-i18n="searchRecent">Recent notes</div>
+      <div class="search-modal-results" id="searchResults" role="listbox" aria-label="Notes"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card settings-modal-card">
+      <header class="settings-modal-header">
+        <div>
+          <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+          <p data-i18n="settingsSubtitle">Make Codev Note work the way you like.</p>
+        </div>
+        <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+      <div class="settings-content">
+        <section class="settings-group">
+          <h3 data-i18n="settingsAppearance">Appearance</h3>
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="settingsTheme">Theme</strong>
+              <p data-i18n="settingsThemeDesc">Choose a comfortable look for your workspace.</p>
+            </div>
+            <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle dark or light mode">
+              <i class="fa-solid fa-sun" id="themeIcon"></i>
+            </button>
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3 data-i18n="settingsLanguage">Language</h3>
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="settingsLanguage">Language</strong>
+              <p data-i18n="settingsLanguageDesc">Choose English or Arabic. Layout direction updates automatically.</p>
+            </div>
+            <div class="dropdown-wrapper">
+              <button class="topbar-btn" id="langSelectorBtn" type="button" title="Change language">
+                <i class="fa-solid fa-language"></i>
+                <span id="currentLangLabel">English</span>
+                <i class="fa-solid fa-chevron-down caret-icon"></i>
+              </button>
+              <div class="dropdown-menu" id="langMenu">
+                <button class="dropdown-item active" data-lang="en" type="button"><span>ðŸ‡ºðŸ‡¸ English</span></button>
+                <button class="dropdown-item" data-lang="ar" type="button"><span>ðŸ‡ªðŸ‡¬ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3 data-i18n="settingsData">Your data</h3>
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="settingsLocalTitle">Local storage</strong>
+              <p data-i18n="settingsLocalDesc">Your notes stay saved in this browser, even when you are offline.</p>
+            </div>
+            <i class="fa-solid fa-shield-halved settings-status-icon" aria-hidden="true"></i>
+          </div>
+          <div class="settings-row settings-sync-row">
+            <div>
+              <strong data-i18n="cloudSyncStatusLabel">Sync status</strong>
+              <p class="settings-sync-status" id="settingsSyncStatus" role="status" aria-live="polite"></p>
+            </div>
+            <i class="fa-solid fa-cloud settings-status-icon" aria-hidden="true"></i>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-secondary" id="exportDataBtn">
+              <i class="fa-solid fa-download"></i><span data-i18n="exportBackup">Backup Notes (JSON)</span>
+            </button>
+            <label class="btn btn-secondary settings-import-btn" for="importDataInput">
+              <i class="fa-solid fa-upload"></i><span data-i18n="importBackup">Restore Notes</span>
+              <input type="file" id="importDataInput" accept=".json" />
+            </label>
+          </div>
+        </section>
+        <a href="https://hamza-gamal.github.io" target="_blank" rel="noopener noreferrer" class="settings-portfolio-link">
+          <i class="fa-solid fa-globe" aria-hidden="true"></i>
+          <span data-i18n="mainWebsite">Hamza Portfolio</span>
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- Note Editor Modal -->
@@ -259,17 +379,17 @@
         
         <div class="editor-header-actions">
           <!-- Star Button -->
-          <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / المفضلة">
+          <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / Ø§Ù„Ù…ÙØ¶Ù„Ø©">
             <i class="fa-regular fa-star" id="modalStarIcon"></i>
           </button>
           
           <!-- Pin Button -->
-          <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / تثبيت">
+          <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / ØªØ«Ø¨ÙŠØª">
             <i class="fa-solid fa-thumbtack" id="modalPinIcon"></i>
           </button>
           
           <!-- Close Button -->
-          <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
+          <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / Ø¥ØºÙ„Ø§Ù‚">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -329,7 +449,7 @@
       <!-- Floating Popover for Colors & Keep Background Themes -->
       <div class="palette-popover" id="palettePopover" style="display: none;">
         <div class="palette-popover-section">
-          <div class="palette-popover-title" data-i18n="noteColor">لون الملاحظة</div>
+          <div class="palette-popover-title" data-i18n="noteColor">Ù„ÙˆÙ† Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©</div>
           <div class="palette-color-row" id="colorPalette">
             <button type="button" class="color-dot active" data-color="default" style="background: var(--card-bg);" title="Default"></button>
             <button type="button" class="color-dot" data-color="rose" style="background: #f43f5e;" title="Rose"></button>
@@ -341,17 +461,19 @@
           </div>
         </div>
         <div class="palette-popover-section">
-          <div class="palette-popover-title" data-i18n="backgroundTheme">الخلفية</div>
+          <div class="palette-popover-title" data-i18n="backgroundTheme">Ø§Ù„Ø®Ù„ÙÙŠØ©</div>
           <div class="palette-bg-row" id="bgPalette">
-            <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / بدون خلفية" aria-label="No background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="groceries" title="Groceries / مشتريات" aria-label="Groceries background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="food" title="Food / أكل" aria-label="Food background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى" aria-label="Music background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="study" title="Study / دراسة" aria-label="Study background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="travel" title="Travel / سفر" aria-label="Travel background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="celebration" title="Celebration / مناسبة" aria-label="Celebration background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill" data-bg="night" title="Night / ليل" aria-label="Night background"><span class="bg-thumb"></span></button>
-            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / ارفع صورة" aria-label="Upload a background photo"><i class="fa-solid fa-image"></i><i class="fa-solid fa-arrow-up-from-bracket bg-upload-mark"></i></button>
+            <button type="button" class="bg-pill bg-none active" data-bg="none" title="No background / Ø¨Ø¯ÙˆÙ† Ø®Ù„ÙÙŠØ©" aria-label="No background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="business" title="Business / Ø£Ø¹Ù…Ø§Ù„" aria-label="Business background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="food" title="Cooking / Ø·Ø¨Ø® ÙˆØ£ÙƒÙ„" aria-label="Cooking background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="programming" title="Programming / Ø¨Ø±Ù…Ø¬Ø©" aria-label="Programming background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="study" title="Study / Ø¯Ø±Ø§Ø³Ø©" aria-label="Study background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill bg-solid-btn" id="bgSolidColorBtn" title="Solid color / Ù„ÙˆÙ† Ø³Ø§Ø¯Ø©" aria-label="Solid color background"><span class="bg-thumb"></span><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+            <input type="color" id="bgSolidColorInput" value="#1e293b" style="display:none;" aria-label="Pick solid background color" />
+            <button type="button" class="bg-pill" data-bg="road" title="Road / Ø·Ø±ÙŠÙ‚" aria-label="Road background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="gaming" title="Gaming / Ø£Ù„Ø¹Ø§Ø¨" aria-label="Gaming background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill" data-bg="music" title="Music / Ù…ÙˆØ³ÙŠÙ‚Ù‰" aria-label="Music background"><span class="bg-thumb"></span></button>
+            <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / Ø§Ø±ÙØ¹ ØµÙˆØ±Ø©" aria-label="Upload a background photo"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></button>
             <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
           </div>
         </div>
@@ -362,29 +484,29 @@
         <!-- Tools on the Left -->
         <div class="editor-bottom-tools">
           <!-- Palette Toggle Button -->
-          <button type="button" class="editor-tool-btn" id="paletteTriggerBtn" title="Color &amp; Background Theme / اللون والخلفية" aria-controls="palettePopover" aria-expanded="false">
+          <button type="button" class="editor-tool-btn" id="paletteTriggerBtn" title="Color &amp; Background Theme / Ø§Ù„Ù„ÙˆÙ† ÙˆØ§Ù„Ø®Ù„ÙÙŠØ©" aria-controls="palettePopover" aria-expanded="false">
             <i class="fa-solid fa-palette"></i>
           </button>
 
           <!-- WhatsApp Voice Recording -->
-          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / تسجيل صوتي (واتساب)">
+          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / ØªØ³Ø¬ÙŠÙ„ ØµÙˆØªÙŠ (ÙˆØ§ØªØ³Ø§Ø¨)">
             <i class="fa-solid fa-microphone"></i>
           </button>
 
           <!-- Add Image -->
-          <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / إضافة صورة" aria-label="Add photo">
+          <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / Ø¥Ø¶Ø§ÙØ© ØµÙˆØ±Ø©" aria-label="Add photo">
             <i class="fa-solid fa-image"></i>
           </button>
           <input type="file" id="mediaImageInput" accept="image/*" multiple style="display:none;" />
 
           <!-- Attach File -->
-          <button type="button" class="editor-tool-btn" id="addFileBtn" title="Add image, video, or any file / إضافة صورة أو فيديو أو أي ملف" aria-label="Add image, video, or any file">
+          <button type="button" class="editor-tool-btn" id="addFileBtn" title="Add image, video, or any file / Ø¥Ø¶Ø§ÙØ© ØµÙˆØ±Ø© Ø£Ùˆ ÙÙŠØ¯ÙŠÙˆ Ø£Ùˆ Ø£ÙŠ Ù…Ù„Ù" aria-label="Add image, video, or any file">
             <i class="fa-solid fa-paperclip"></i>
           </button>
           <input type="file" id="mediaFileInput" accept="video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
 
           <!-- Password Lock Toggle -->
-          <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / قفل برقم سري">
+          <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / Ù‚ÙÙ„ Ø¨Ø±Ù‚Ù… Ø³Ø±ÙŠ">
             <i class="fa-solid fa-lock"></i>
           </button>
         </div>
@@ -392,7 +514,7 @@
         <!-- Stats & Actions on the Right -->
         <div class="editor-footer-right">
           <div class="editor-stats">
-            <span id="charCount">0 characters</span> • <span id="wordCount">0 words</span>
+            <span id="charCount">0 characters</span> â€¢ <span id="wordCount">0 words</span>
           </div>
           <div class="modal-footer-btns editor-action-btns">
             <button type="button" class="btn btn-secondary editor-cancel-btn" id="modalCancelBtn" data-i18n="cancel">Cancel</button>
@@ -599,9 +721,9 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=5"></script>
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
-<!-- بدوس علىContinue with Google
-و مش بيخليني حتى اختار الإيميل 
-- خلي خلفيه جوجل لونها اسود -->
+<!-- Ø¨Ø¯ÙˆØ³ Ø¹Ù„Ù‰Continue with Google
+Ùˆ Ù…Ø´ Ø¨ÙŠØ®Ù„ÙŠÙ†ÙŠ Ø­ØªÙ‰ Ø§Ø®ØªØ§Ø± Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ 
+- Ø®Ù„ÙŠ Ø®Ù„ÙÙŠÙ‡ Ø¬ÙˆØ¬Ù„ Ù„ÙˆÙ†Ù‡Ø§ Ø§Ø³ÙˆØ¯ -->

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * OFFLINE NOTES APPLICATION
  * Pure Vanilla JavaScript (Offline-first, LocalStorage, Multi-language, Dark/Light mode)
  * Developer: Hamza Gamal (https://hamza-gamal.github.io)
@@ -8,7 +8,7 @@
 const TRANSLATIONS = {
   en: {
     appName: "Codev Note",
-    appTitle: "Codev Note — Notes, simply organized",
+    appTitle: "Codev Note â€” Notes, simply organized",
     newNote: "New Note",
     views: "Views",
     allNotes: "All Notes",
@@ -22,6 +22,7 @@ const TRANSLATIONS = {
     cloudSavedBadge: "Synced with your Google account",
     cloudSyncing: "Syncing with your Google account...",
     cloudSyncFailed: "Cloud sync failed. Your notes are still saved on this device.",
+    cloudSyncUnavailable: "Cloud sync is unavailable in this browser context. Your notes are still saved locally.",
     cloudSyncTimeout: "Cloud sync timed out. Check your connection and try again.",
     cloudSdkUnavailable: "Firebase did not load. Reload this page while online to resume syncing.",
     authDomainError: "Google sign-in is blocked for this website. Add hamza-gamal.github.io in Firebase Authentication > Settings > Authorized domains.",
@@ -30,13 +31,50 @@ const TRANSLATIONS = {
     firestoreRulesError: "Google sign-in worked, but Firestore blocked note sync. Publish the per-user rules in Firestore > Rules.",
     cloudMediaLocalOnly: "This attachment is saved on the original device. File sync needs cloud storage.",
     searchPlaceholder: "Search notes by title or content...",
+    searchNotes: "Search notes",
+    searchRecent: "Recent notes",
+    searchResults: "Search results",
+    searchNoResults: "No notes found.",
+    renameCategory: "Rename category",
+    deleteCategory: "Delete category",
+    categoryOptions: "Category options",
     allNotesTitle: "All Notes",
     allNotesSubtitle: "A calm, simple space for your thoughts.",
     starredNotesTitle: "Starred Notes",
     starredNotesSubtitle: "Your pinned favorite thoughts and tasks.",
-    noNotesTitle: "No notes found",
-    noNotesDesc: "Create your first note now. Sign in to sync it across your devices.",
+    noNotesTitle: "What would you like to keep?",
+    noNotesDesc: "Your thoughts, photos, and recordings stay saved on this device.",
+    emptySearchTitle: "No matching notes",
+    emptySearchDesc: "Try a different search, or create a new note.",
     createFirstNote: "Create a Note",
+    library: "Library",
+    librarySubtitle: "Photos and files saved in your notes.",
+    recent: "Recents",
+    recentEmpty: "Your recent notes will show up here.",
+    showMore: "Show more",
+    showLess: "Show less",
+    mediaAll: "All",
+    images: "Images",
+    videos: "Videos",
+    audio: "Audio",
+    files: "Files",
+    mediaEmpty: "Media you add to notes will appear here.",
+    localGuest: "Local guest",
+    localStorageOnly: "Saved on this device",
+    localAccount: "Local account",
+    cloudAccount: "Connected account",
+    profile: "Profile",
+    settings: "Settings",
+    settingsSubtitle: "Make Codev Note work the way you like.",
+    settingsAppearance: "Appearance",
+    settingsTheme: "Theme",
+    settingsThemeDesc: "Choose a comfortable look for your workspace.",
+    settingsLanguage: "Language",
+    settingsLanguageDesc: "Choose English or Arabic. Layout direction updates automatically.",
+    settingsData: "Your data",
+    cloudSyncStatusLabel: "Sync status",
+    settingsLocalTitle: "Local storage",
+    settingsLocalDesc: "Your notes stay saved in this browser, even when you are offline.",
     noteTitlePlaceholder: "Note Title...",
     category: "Category",
     color: "Color",
@@ -64,7 +102,7 @@ const TRANSLATIONS = {
     invalidBackupFile: "Invalid backup file format.",
     chars: "characters",
     words: "words",
-    storedCount: "notes saved",
+    storedCount: "notes stored locally",
     emptyCategory: "No notes in this category",
     addCategoryPrompt: "New Folder",
     editCategoryPrompt: "Edit Folder",
@@ -178,174 +216,213 @@ const TRANSLATIONS = {
   },
   ar: {
     appName: "Codev Note",
-    appTitle: "Codev Note — ملاحظاتك بترتيب",
-    newNote: "ملاحظة جديدة",
-    views: "طرق العرض",
-    allNotes: "كل الملاحظات",
-    starredNotes: "المميزة بنجمة",
-    categories: "التصنيفات",
-    actions: "الإجراءات",
-    exportBackup: "نسخ احتياطي (JSON)",
-    importBackup: "استعادة الملاحظات",
-    mainWebsite: "موقع حمزة الرئيسي",
-    privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
-    cloudSavedBadge: "مزامنة مع حساب Google",
-    cloudSyncing: "جارٍ مزامنة الملاحظات مع حساب Google...",
-    cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
-    cloudSyncTimeout: "انتهت مهلة المزامنة. تحقق من الاتصال وحاول مرة أخرى.",
-    cloudSdkUnavailable: "تعذر تحميل Firebase. أعد تحميل الصفحة مع اتصال الإنترنت لاستئناف المزامنة.",
-    authDomainError: "Firebase لم يسمح بتسجيل الدخول من هذا الموقع. أضف hamza-gamal.github.io إلى Authentication ثم Settings ثم Authorized domains.",
-    authPopupBlocked: "اسمح بالنوافذ المنبثقة لهذا الموقع، ثم جرّب تسجيل الدخول بجوجل مرة أخرى.",
-    authPopupClosed: "أُغلقت نافذة جوجل قبل اكتمال تسجيل الدخول. جرّب مرة أخرى.",
-    firestoreRulesError: "تم تسجيل الدخول بجوجل، لكن Firestore منع مزامنة الملاحظات. انشر قواعد الأمان من Firestore ثم Rules.",
-    cloudMediaLocalOnly: "هذا الملف محفوظ على الجهاز الأصلي. مزامنة الملفات تحتاج تخزينًا سحابيًا.",
-    searchPlaceholder: "ابحث في العنوان أو المحتوى...",
-    allNotesTitle: "كل الملاحظات",
-    allNotesSubtitle: "اكتب أفكارك ورتّبها في مساحة هادئة وبسيطة.",
-    starredNotesTitle: "الملاحظات المميزة بنجمة",
-    starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
-    noNotesTitle: "لا توجد ملاحظات",
-    noNotesDesc: "أنشئ ملاحظتك الأولى الآن، وسجّل الدخول لمزامنتها بين أجهزتك.",
-    createFirstNote: "إضافة ملاحظة جديدة",
-    noteTitlePlaceholder: "عنوان الملاحظة...",
-    category: "التصنيف",
-    color: "اللون",
-    noteColor: "لون الملاحظة",
-    backgroundTheme: "الخلفية",
-    noteContentPlaceholder: "ابدأ بكتابة ملاحظتك وأفكارك هنا...",
-    cancel: "إلغاء",
-    saveNote: "حفظ الملاحظة",
-    changeDisplayName: "تغيير الاسم في الموقع",
-    profileNameLabel: "الاسم الظاهر في الموقع",
-    saveDisplayName: "حفظ الاسم",
-    changePhoto: "تغيير الصورة في الموقع",
-    profileNameSaved: "تم تحديث الاسم الظاهر.",
-    profilePhotoSaved: "تم تحديث الصورة داخل الموقع.",
-    edit: "تعديل",
-    copy: "نسخ المحتوى",
-    downloadTxt: "تحميل كملف نصي (.txt)",
-    delete: "حذف",
-    confirmDelete: "هل أنت متأكد من رغبتك في حذف هذه الملاحظة؟",
-    copiedSuccess: "تم نسخ محتوى الملاحظة بنجاح!",
-    savedSuccess: "تم حفظ الملاحظة بنجاح!",
-    deletedSuccess: "تم حذف الملاحظة",
-    undo: "تراجع",
-    restoredSuccess: "تمت استعادة الملاحظات بنجاح!",
-    invalidBackupFile: "ملف النسخ الاحتياطي غير صالح.",
-    chars: "حرف",
-    words: "كلمة",
-    storedCount: "ملاحظات محفوظة",
-    emptyCategory: "لا توجد ملاحظات في هذا التصنيف",
-    addCategoryPrompt: "مجلد جديد",
-    editCategoryPrompt: "تعديل المجلد",
-    folderNameLabel: "اسم المجلد:",
-    folderPlaceholder: "أدخل اسم المجلد...",
-    save: "حفظ",
-    confirmDeleteCategory: "هل تريد بالتأكيد حذف المجلد '{cat}'؟ سيتم نقل ملاحظاته إلى عام (General).",
-    categoryExists: "هذا المجلد موجود بالفعل!",
-    categoryNameEmpty: "لا يمكن أن يكون اسم المجلد فارغاً.",
-    passwordLabel: "كلمة المرور",
-    passwordPlaceholder: "اختياري...",
-    lockedNoteTitle: "ملاحظة محمية بكلمة سر",
-    lockedNoteDesc: "أدخل كلمة المرور لعرض وتعديل هذه الملاحظة.",
-    unlockPlaceholder: "أدخل كلمة المرور...",
-    unlockBtn: "فتح الملاحظة",
-    wrongPassword: "كلمة المرور غير صحيحة! حاول مجدداً.",
-    noteUnlocked: "تم فتح الملاحظة بنجاح!",
-    lockedFolder: "كلمات المرور",
-    lockedNotesTitle: "الملاحظات المحمية بكلمة سر",
-    lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
-    lockedNoteHiddenTitle: "ملاحظة مغلقة ومحمية",
-    clickToUnlock: "اضغط لإدخال كلمة السر وعرض الملاحظة",
-    protectedBadge: "محمية",
-    signIn: "تسجيل الدخول",
-    signOut: "تسجيل الخروج",
-    signedInAs: "تم تسجيل الدخول كـ",
-    signedOutSuccess: "تم تسجيل الخروج بنجاح",
-    signedInSuccess: "تم تسجيل الدخول بنجاح!",
-    authTitle: "تسجيل الدخول إلى ملاحظاتي",
-    authTitleSignUp: "إنشاء حساب جديد",
-    authSubtitle: "اختر طريقة تسجيل الدخول أو إنشاء الحساب.",
-    authMethodsTitle: "استخدم الهاتف أو البريد الإلكتروني",
-    authMethodsSubtitle: "اختر طريقة تسجيل الدخول المناسبة لك.",
-    authEmailAccountHint: "إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
-    signInGoogle: "المتابعة باستخدام Google",
-    phoneEmailChoice: "استخدم الهاتف أو البريد الإلكتروني",
-    authOr: "أو",
-    authBack: "رجوع",
-    authEmailTab: "البريد الإلكتروني",
-    authPhoneTab: "الهاتف",
-    authPhoneHint: "اكتب رقمك مع رمز الدولة، مثل ‎+20. هنبعت لك رسالة نصية عليها كود التحقق.",
-    authPhoneAccountHint: "لمزامنة نفس ملاحظات Google أو البريد، سجّل الدخول بذلك الحساب أولًا ثم اربط رقمك من قائمة الملف الشخصي.",
-    authPhoneLabel: "رقم الهاتف",
-    authSendCode: "إرسال رمز التحقق",
-    authCodeLabel: "رمز التحقق",
-    authVerifyCode: "تحقق وتابع",
-    authPhoneInvalid: "اكتب رقم هاتف صحيحًا بالصيغة الدولية، مثل ‎+201012345678.",
-    authCodeSent: "تم إرسال رمز التحقق برسالة SMS.",
-    authEmailVerificationSent: "أرسلنا رابط تأكيد إلى {email}. افتحه ثم سجّل الدخول. راجع مجلد الرسائل غير المرغوب فيها إن لم تجده.",
-    authEmailNotVerified: "أكد بريدك الإلكتروني قبل تسجيل الدخول. أرسلنا رابطًا جديدًا إلى {email}.",
-    authCodeInvalid: "اكتب رمز التحقق الذي وصلك.",
-    authPhoneRateLimited: "محاولات تحقق كثيرة. انتظر قليلًا قبل طلب رمز جديد.",
-    phoneAuthNotEnabled: "تسجيل الهاتف معطّل في Firebase. فعّل Authentication ثم Sign-in method ثم Phone، واسمح برسائل SMS لبلدك.",
-    phoneAlreadyLinked: "رقم الهاتف مرتبط بالفعل بحساب.",
-    phoneLinkHint: "تحقق من رقمك لإضافته كطريقة أخرى لتسجيل الدخول إلى هذا الحساب.",
-    phoneUser: "مستخدم الهاتف",
-    linkPhone: "إضافة الهاتف لتسجيل الدخول",
-    phoneLinked: "تمت إضافة الهاتف إلى هذا الحساب.",
-    authResendCode: "إعادة إرسال رمز التحقق",
-    orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
-    nameLabel: "الاسم الكامل",
-    emailLabel: "البريد الإلكتروني",
-    submitSignIn: "دخول",
-    submitSignUp: "إنشاء الحساب",
-    noAccount: "ليس لديك حساب؟",
-    haveAccount: "لديك حساب بالفعل؟",
-    createAccount: "إنشاء حساب",
-    loginPrompt: "تسجيل الدخول",
-    authSuccessToast: "أهلاً بك يا {name}! تتم الآن مزامنة ملاحظاتك بين أجهزتك.",
-    authSignedOutToast: "تم تسجيل الخروج بنجاح",
-    googleSignInHeading: "تسجيل الدخول باستخدام Google",
-    googleSignInSub: "اختيار حساب للمتابعة إلى ملاحظاتي",
-    googleEmailLabel: "البريد الإلكتروني",
-    googleNameLabel: "الاسم الكامل",
-    googleConsent: "للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني ولغتك المفضلة وصورة ملفك الشخصي مع Codev Note.",
-    cancelBtn: "إلغاء",
-    googleContinueBtn: "متابعة",
-    errInvalidEmail: "يرجى إدخال بريد إلكتروني صالح.",
-    errShortPassword: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
-    errNameRequired: "يرجى كتابة اسمك الكامل.",
-    errEmailExists: "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.",
-    errInvalidCredentials: "البريد أو كلمة المرور غير صحيحين، أو أن الحساب يستخدم Google فقط. إذا أنشأت الحساب عبر Google، سجّل الدخول به أولًا ثم أضف كلمة مرور للبريد من قائمة حسابك.",
-    authLinkEmail: "إضافة بريد وكلمة مرور",
-    authLinkEmailHint: "أضف كلمة مرور لهذا الحساب الحالي؛ ستظل ملاحظاتك مرتبطة بالحساب نفسه.",
-    authLinkEmailSuccess: "تمت إضافة البريد وكلمة المرور إلى هذا الحساب.",
-    authEmailAlreadyLinked: "تسجيل الدخول بالبريد وكلمة المرور مضاف بالفعل لهذا الحساب.",
-    authLinkEmailConflict: "هذا البريد مرتبط بحساب آخر. سجّل الدخول إلى ذلك الحساب أولًا؛ لا يمكن دمج الحسابات تلقائيًا.",
-    googleProvider: "حساب Google",
-    emailProvider: "حساب محلي",
-    phoneProvider: "الهاتف",
-    langName: "العربية",
-    cloudSync: "مزامنة السحابة",
-    syncModalTitle: "مزامنة السحابة وربط الأجهزة",
-    syncModalSubtitle: "احتفظ بملاحظاتك متزامنة بسلاسة بين الموبايل واللابتوب وكافة أجهزتك.",
-    yourSyncCode: "رمز ربط جهازك:",
-    syncCodeHint: "أدخل هذا الرمز على الموبايل أو أي جهاز آخر لربط الأجهزة فوراً.",
-    syncQrHint: "امسح الكود بكاميرا الموبايل لفتح ومزامنة كافة ملاحظاتك فوراً!",
-    orLinkOther: "أو اربط مع جهاز آخر",
-    enterCodeFromOther: "أدخل رمز المزامنة من جهازك الآخر:",
-    linkBtn: "ربط ومزامنة",
-    syncNow: "مزامنة فورية",
-    addPhoto: "صورة",
-    recordVoice: "صوت",
-    addVideo: "فيديو",
-    attachFile: "ملف",
-    done: "تم",
-    download: "تحميل",
-    syncSuccess: "تمت المزامنة مع السحابة بنجاح!",
-    syncLinked: "تم ربط الجهاز بنجاح ومزامنة كافة الملاحظات!",
-    syncError: "حدث خطأ أثناء المزامنة، يرجى المحاولة لاحقاً.",
+    appTitle: "Codev Note â€” Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø¨ØªØ±ØªÙŠØ¨",
+    newNote: "Ù…Ù„Ø§Ø­Ø¸Ø© Ø¬Ø¯ÙŠØ¯Ø©",
+    views: "Ø·Ø±Ù‚ Ø§Ù„Ø¹Ø±Ø¶",
+    allNotes: "ÙƒÙ„ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª",
+    starredNotes: "Ø§Ù„Ù…Ù…ÙŠØ²Ø© Ø¨Ù†Ø¬Ù…Ø©",
+    categories: "Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª",
+    actions: "Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª",
+    exportBackup: "Ù†Ø³Ø® Ø§Ø­ØªÙŠØ§Ø·ÙŠ (JSON)",
+    importBackup: "Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª",
+    mainWebsite: "Ù…ÙˆÙ‚Ø¹ Ø­Ù…Ø²Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠ",
+    privacyBadge: "Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø¬Ù‡Ø§Ø²",
+    cloudSavedBadge: "Ù…Ø²Ø§Ù…Ù†Ø© Ù…Ø¹ Ø­Ø³Ø§Ø¨ Google",
+    cloudSyncing: "Ø¬Ø§Ø±Ù Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø¹ Ø­Ø³Ø§Ø¨ Google...",
+    cloudSyncFailed: "ÙØ´Ù„Øª Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ©. Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø§ Ø²Ø§Ù„Øª Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø¬Ù‡Ø§Ø².",
+    cloudSyncUnavailable: "Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ© ØºÙŠØ± Ù…ØªØ§Ø­Ø© ÙÙŠ Ø¨ÙŠØ¦Ø© Ø§Ù„Ù…ØªØµÙØ­ Ø§Ù„Ø­Ø§Ù„ÙŠØ©. Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø§ Ø²Ø§Ù„Øª Ù…Ø­ÙÙˆØ¸Ø© Ù…Ø­Ù„ÙŠÙ‹Ø§.",
+    cloudSyncTimeout: "Ø§Ù†ØªÙ‡Øª Ù…Ù‡Ù„Ø© Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø©. ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„Ø§ØªØµØ§Ù„ ÙˆØ­Ø§ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.",
+    cloudSdkUnavailable: "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Firebase. Ø£Ø¹Ø¯ ØªØ­Ù…ÙŠÙ„ Ø§Ù„ØµÙØ­Ø© Ù…Ø¹ Ø§ØªØµØ§Ù„ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª Ù„Ø§Ø³ØªØ¦Ù†Ø§Ù Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø©.",
+    authDomainError: "Firebase Ù„Ù… ÙŠØ³Ù…Ø­ Ø¨ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…Ù† Ù‡Ø°Ø§ Ø§Ù„Ù…ÙˆÙ‚Ø¹. Ø£Ø¶Ù hamza-gamal.github.io Ø¥Ù„Ù‰ Authentication Ø«Ù… Settings Ø«Ù… Authorized domains.",
+    authPopupBlocked: "Ø§Ø³Ù…Ø­ Ø¨Ø§Ù„Ù†ÙˆØ§ÙØ° Ø§Ù„Ù…Ù†Ø¨Ø«Ù‚Ø© Ù„Ù‡Ø°Ø§ Ø§Ù„Ù…ÙˆÙ‚Ø¹ØŒ Ø«Ù… Ø¬Ø±Ù‘Ø¨ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø¬ÙˆØ¬Ù„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.",
+    authPopupClosed: "Ø£ÙØºÙ„Ù‚Øª Ù†Ø§ÙØ°Ø© Ø¬ÙˆØ¬Ù„ Ù‚Ø¨Ù„ Ø§ÙƒØªÙ…Ø§Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø¬Ø±Ù‘Ø¨ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.",
+    firestoreRulesError: "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø¬ÙˆØ¬Ù„ØŒ Ù„ÙƒÙ† Firestore Ù…Ù†Ø¹ Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª. Ø§Ù†Ø´Ø± Ù‚ÙˆØ§Ø¹Ø¯ Ø§Ù„Ø£Ù…Ø§Ù† Ù…Ù† Firestore Ø«Ù… Rules.",
+    cloudMediaLocalOnly: "Ù‡Ø°Ø§ Ø§Ù„Ù…Ù„Ù Ù…Ø­ÙÙˆØ¸ Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø§Ù„Ø£ØµÙ„ÙŠ. Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù…Ù„ÙØ§Øª ØªØ­ØªØ§Ø¬ ØªØ®Ø²ÙŠÙ†Ù‹Ø§ Ø³Ø­Ø§Ø¨ÙŠÙ‹Ø§.",
+    searchPlaceholder: "Ø§Ø¨Ø­Ø« ÙÙŠ Ø§Ù„Ø¹Ù†ÙˆØ§Ù† Ø£Ùˆ Ø§Ù„Ù…Ø­ØªÙˆÙ‰...",
+    searchNotes: "Ø§Ù„Ø¨Ø­Ø« ÙÙŠ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª",
+    searchRecent: "Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ø£Ø®ÙŠØ±Ø©",
+    searchResults: "Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø¨Ø­Ø«",
+    searchNoResults: "Ù…ÙÙŠØ´ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù‡Ù†Ø§.",
+    renameCategory: "Ø¥Ø¹Ø§Ø¯Ø© ØªØ³Ù…ÙŠØ© Ø§Ù„ØªØµÙ†ÙŠÙ",
+    deleteCategory: "Ø­Ø°Ù Ø§Ù„ØªØµÙ†ÙŠÙ",
+    categoryOptions: "Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„ØªØµÙ†ÙŠÙ",
+    allNotesTitle: "ÙƒÙ„ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª",
+    allNotesSubtitle: "Ø§ÙƒØªØ¨ Ø£ÙÙƒØ§Ø±Ùƒ ÙˆØ±ØªÙ‘Ø¨Ù‡Ø§ ÙÙŠ Ù…Ø³Ø§Ø­Ø© Ù‡Ø§Ø¯Ø¦Ø© ÙˆØ¨Ø³ÙŠØ·Ø©.",
+    starredNotesTitle: "Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ù…Ù…ÙŠØ²Ø© Ø¨Ù†Ø¬Ù…Ø©",
+    starredNotesSubtitle: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ ÙˆØ£ÙÙƒØ§Ø±Ùƒ Ø§Ù„Ù…ÙØ¶Ù„Ø© Ø§Ù„ØªÙŠ Ø§Ø®ØªØ±Øª ØªÙ…ÙŠÙŠØ²Ù‡Ø§.",
+    noNotesTitle: "Ø¥ÙŠÙ‡ Ø§Ù„Ù„ÙŠ ØªØ­Ø¨ ØªØ­ØªÙØ¸ Ø¨ÙŠÙ‡ØŸ",
+    noNotesDesc: "Ø£ÙÙƒØ§Ø±Ùƒ ÙˆØµÙˆØ±Ùƒ ÙˆØªØ³Ø¬ÙŠÙ„Ø§ØªÙƒ Ø¨ØªÙØ¶Ù„ Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¯Ù‡.",
+    emptySearchTitle: "Ù…ÙÙŠØ´ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø©",
+    emptySearchDesc: "Ø¬Ø±Ù‘Ø¨ ÙƒÙ„Ù…Ø© Ø¨Ø­Ø« Ù…Ø®ØªÙ„ÙØ© Ø£Ùˆ Ø§ÙƒØªØ¨ Ù…Ù„Ø§Ø­Ø¸Ø© Ø¬Ø¯ÙŠØ¯Ø©.",
+    createFirstNote: "Ø¥Ø¶Ø§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø© Ø¬Ø¯ÙŠØ¯Ø©",
+    library: "Ø§Ù„Ù…ÙƒØªØ¨Ø©",
+    librarySubtitle: "Ø§Ù„ØµÙˆØ± ÙˆØ§Ù„Ù…Ù„ÙØ§Øª Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© Ø¯Ø§Ø®Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ.",
+    recent: "Ø§Ù„Ø£Ø®ÙŠØ±Ø©",
+    recentEmpty: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø§Ù„Ø£Ø®ÙŠØ±Ø© Ù‡ØªØ¸Ù‡Ø± Ù‡Ù†Ø§.",
+    showMore: "Ø¹Ø±Ø¶ Ø§Ù„Ù…Ø²ÙŠØ¯",
+    showLess: "Ø¹Ø±Ø¶ Ø£Ù‚Ù„",
+    mediaAll: "Ø§Ù„ÙƒÙ„",
+    images: "Ø§Ù„ØµÙˆØ±",
+    videos: "Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª",
+    audio: "Ø§Ù„ØµÙˆØªÙŠØ§Øª",
+    files: "Ø§Ù„Ù…Ù„ÙØ§Øª",
+    mediaEmpty: "Ø§Ù„ÙˆØ³Ø§Ø¦Ø· Ø§Ù„Ù„ÙŠ ØªØ¶ÙŠÙÙ‡Ø§ Ù„Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù‡ØªØ¸Ù‡Ø± Ù‡Ù†Ø§.",
+    localGuest: "Ø¶ÙŠÙ Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø²",
+    localStorageOnly: "Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¯Ù‡",
+    localAccount: "Ø­Ø³Ø§Ø¨ Ù…Ø­Ù„ÙŠ",
+    cloudAccount: "Ø­Ø³Ø§Ø¨ Ù…ØªØµÙ„",
+    profile: "Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ",
+    settings: "Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª",
+    settingsSubtitle: "Ø®ØµØµ Codev Note Ø¨Ø§Ù„Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ù„ÙŠ ØªÙ†Ø§Ø³Ø¨Ùƒ.",
+    settingsAppearance: "Ø§Ù„Ù…Ø¸Ù‡Ø±",
+    settingsTheme: "Ø§Ù„Ø³Ù…Ø©",
+    settingsThemeDesc: "Ø§Ø®ØªØ§Ø± Ø§Ù„Ù…Ø¸Ù‡Ø± Ø§Ù„Ù…Ø±ÙŠØ­ Ù„Ù…Ø³Ø§Ø­Ø© Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ.",
+    settingsLanguage: "Ø§Ù„Ù„ØºØ©",
+    settingsLanguageDesc: "Ø§Ø®ØªØ§Ø± Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© Ø£Ùˆ Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©ØŒ ÙˆØ§ØªØ¬Ø§Ù‡ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© Ù‡ÙŠØªØºÙŠØ± ØªÙ„Ù‚Ø§Ø¦ÙŠÙ‹Ø§.",
+    settingsData: "Ø¨ÙŠØ§Ù†Ø§ØªÙƒ",
+    cloudSyncStatusLabel: "Ø­Ø§Ù„Ø© Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø©",
+    settingsLocalTitle: "Ø§Ù„ØªØ®Ø²ÙŠÙ† Ø§Ù„Ù…Ø­Ù„ÙŠ",
+    settingsLocalDesc: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø¨ØªÙØ¶Ù„ Ù…Ø­ÙÙˆØ¸Ø© ÙÙŠ Ø§Ù„Ù…ØªØµÙØ­ Ø­ØªÙ‰ Ù…Ù† ØºÙŠØ± Ø¥Ù†ØªØ±Ù†Øª.",
+    noteTitlePlaceholder: "Ø¹Ù†ÙˆØ§Ù† Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©...",
+    category: "Ø§Ù„ØªØµÙ†ÙŠÙ",
+    color: "Ø§Ù„Ù„ÙˆÙ†",
+    noteColor: "Ù„ÙˆÙ† Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    backgroundTheme: "Ø§Ù„Ø®Ù„ÙÙŠØ©",
+    noteContentPlaceholder: "Ø§Ø¨Ø¯Ø£ Ø¨ÙƒØªØ§Ø¨Ø© Ù…Ù„Ø§Ø­Ø¸ØªÙƒ ÙˆØ£ÙÙƒØ§Ø±Ùƒ Ù‡Ù†Ø§...",
+    cancel: "Ø¥Ù„ØºØ§Ø¡",
+    saveNote: "Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    changeDisplayName: "ØªØºÙŠÙŠØ± Ø§Ù„Ø§Ø³Ù… ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
+    profileNameLabel: "Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ø¸Ø§Ù‡Ø± ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
+    saveDisplayName: "Ø­ÙØ¸ Ø§Ù„Ø§Ø³Ù…",
+    changePhoto: "ØªØºÙŠÙŠØ± Ø§Ù„ØµÙˆØ±Ø© ÙÙŠ Ø§Ù„Ù…ÙˆÙ‚Ø¹",
+    profileNameSaved: "ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ø¸Ø§Ù‡Ø±.",
+    profilePhotoSaved: "ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„ØµÙˆØ±Ø© Ø¯Ø§Ø®Ù„ Ø§Ù„Ù…ÙˆÙ‚Ø¹.",
+    edit: "ØªØ¹Ø¯ÙŠÙ„",
+    copy: "Ù†Ø³Ø® Ø§Ù„Ù…Ø­ØªÙˆÙ‰",
+    downloadTxt: "ØªØ­Ù…ÙŠÙ„ ÙƒÙ…Ù„Ù Ù†ØµÙŠ (.txt)",
+    delete: "Ø­Ø°Ù",
+    confirmDelete: "Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù…Ù† Ø±ØºØ¨ØªÙƒ ÙÙŠ Ø­Ø°Ù Ù‡Ø°Ù‡ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©ØŸ",
+    copiedSuccess: "ØªÙ… Ù†Ø³Ø® Ù…Ø­ØªÙˆÙ‰ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­!",
+    savedSuccess: "ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­!",
+    deletedSuccess: "ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    undo: "ØªØ±Ø§Ø¬Ø¹",
+    restoredSuccess: "ØªÙ…Øª Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø¨Ù†Ø¬Ø§Ø­!",
+    invalidBackupFile: "Ù…Ù„Ù Ø§Ù„Ù†Ø³Ø® Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠ ØºÙŠØ± ØµØ§Ù„Ø­.",
+    chars: "Ø­Ø±Ù",
+    words: "ÙƒÙ„Ù…Ø©",
+    storedCount: "Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù…Ø­ÙÙˆØ¸Ø© Ù…Ø­Ù„ÙŠÙ‹Ø§",
+    emptyCategory: "Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ù„Ø§Ø­Ø¸Ø§Øª ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ØªØµÙ†ÙŠÙ",
+    addCategoryPrompt: "Ù…Ø¬Ù„Ø¯ Ø¬Ø¯ÙŠØ¯",
+    editCategoryPrompt: "ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ø¬Ù„Ø¯",
+    folderNameLabel: "Ø§Ø³Ù… Ø§Ù„Ù…Ø¬Ù„Ø¯:",
+    folderPlaceholder: "Ø£Ø¯Ø®Ù„ Ø§Ø³Ù… Ø§Ù„Ù…Ø¬Ù„Ø¯...",
+    save: "Ø­ÙØ¸",
+    confirmDeleteCategory: "Ù‡Ù„ ØªØ±ÙŠØ¯ Ø¨Ø§Ù„ØªØ£ÙƒÙŠØ¯ Ø­Ø°Ù Ø§Ù„Ù…Ø¬Ù„Ø¯ '{cat}'ØŸ Ø³ÙŠØªÙ… Ù†Ù‚Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙ‡ Ø¥Ù„Ù‰ Ø¹Ø§Ù… (General).",
+    categoryExists: "Ù‡Ø°Ø§ Ø§Ù„Ù…Ø¬Ù„Ø¯ Ù…ÙˆØ¬ÙˆØ¯ Ø¨Ø§Ù„ÙØ¹Ù„!",
+    categoryNameEmpty: "Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø£Ù† ÙŠÙƒÙˆÙ† Ø§Ø³Ù… Ø§Ù„Ù…Ø¬Ù„Ø¯ ÙØ§Ø±ØºØ§Ù‹.",
+    passwordLabel: "ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±",
+    passwordPlaceholder: "Ø§Ø®ØªÙŠØ§Ø±ÙŠ...",
+    lockedNoteTitle: "Ù…Ù„Ø§Ø­Ø¸Ø© Ù…Ø­Ù…ÙŠØ© Ø¨ÙƒÙ„Ù…Ø© Ø³Ø±",
+    lockedNoteDesc: "Ø£Ø¯Ø®Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù„Ø¹Ø±Ø¶ ÙˆØªØ¹Ø¯ÙŠÙ„ Ù‡Ø°Ù‡ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©.",
+    unlockPlaceholder: "Ø£Ø¯Ø®Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±...",
+    unlockBtn: "ÙØªØ­ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    wrongPassword: "ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± ØµØ­ÙŠØ­Ø©! Ø­Ø§ÙˆÙ„ Ù…Ø¬Ø¯Ø¯Ø§Ù‹.",
+    noteUnlocked: "ØªÙ… ÙØªØ­ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­!",
+    lockedFolder: "ÙƒÙ„Ù…Ø§Øª Ø§Ù„Ù…Ø±ÙˆØ±",
+    lockedNotesTitle: "Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ù…Ø­Ù…ÙŠØ© Ø¨ÙƒÙ„Ù…Ø© Ø³Ø±",
+    lockedNotesSubtitle: "Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø§Ù„Ø®Ø§ØµØ© ÙˆØ§Ù„Ù…Ø´ÙØ±Ø© Ø¨ÙƒÙ„Ù…Ø§Øª Ù…Ø±ÙˆØ± Ø´Ø®ØµÙŠØ©.",
+    lockedNoteHiddenTitle: "Ù…Ù„Ø§Ø­Ø¸Ø© Ù…ØºÙ„Ù‚Ø© ÙˆÙ…Ø­Ù…ÙŠØ©",
+    clickToUnlock: "Ø§Ø¶ØºØ· Ù„Ø¥Ø¯Ø®Ø§Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ø³Ø± ÙˆØ¹Ø±Ø¶ Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø©",
+    protectedBadge: "Ù…Ø­Ù…ÙŠØ©",
+    signIn: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„",
+    signOut: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬",
+    signedInAs: "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ ÙƒÙ€",
+    signedOutSuccess: "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ Ø¨Ù†Ø¬Ø§Ø­",
+    signedInSuccess: "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù†Ø¬Ø§Ø­!",
+    authTitle: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙŠ",
+    authTitleSignUp: "Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙŠØ¯",
+    authSubtitle: "Ø§Ø®ØªØ± Ø·Ø±ÙŠÙ‚Ø© ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø£Ùˆ Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    authMethodsTitle: "Ø§Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    authMethodsSubtitle: "Ø§Ø®ØªØ± Ø·Ø±ÙŠÙ‚Ø© ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø§Ù„Ù…Ù†Ø§Ø³Ø¨Ø© Ù„Ùƒ.",
+    authEmailAccountHint: "Ø¥Ø°Ø§ Ø£Ù†Ø´Ø£Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø¹Ø¨Ø± GoogleØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù‡ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù„Ø¨Ø±ÙŠØ¯ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø­Ø³Ø§Ø¨Ùƒ.",
+    signInGoogle: "Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø© Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Google",
+    phoneEmailChoice: "Ø§Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    authOr: "Ø£Ùˆ",
+    authBack: "Ø±Ø¬ÙˆØ¹",
+    authEmailTab: "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    authPhoneTab: "Ø§Ù„Ù‡Ø§ØªÙ",
+    authPhoneHint: "Ø§ÙƒØªØ¨ Ø±Ù‚Ù…Ùƒ Ù…Ø¹ Ø±Ù…Ø² Ø§Ù„Ø¯ÙˆÙ„Ø©ØŒ Ù…Ø«Ù„ â€Ž+20. Ù‡Ù†Ø¨Ø¹Øª Ù„Ùƒ Ø±Ø³Ø§Ù„Ø© Ù†ØµÙŠØ© Ø¹Ù„ÙŠÙ‡Ø§ ÙƒÙˆØ¯ Ø§Ù„ØªØ­Ù‚Ù‚.",
+    authPhoneAccountHint: "Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ù†ÙØ³ Ù…Ù„Ø§Ø­Ø¸Ø§Øª Google Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø°Ù„Ùƒ Ø§Ù„Ø­Ø³Ø§Ø¨ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø§Ø±Ø¨Ø· Ø±Ù‚Ù…Ùƒ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ.",
+    authPhoneLabel: "Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ",
+    authSendCode: "Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚",
+    authCodeLabel: "Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚",
+    authVerifyCode: "ØªØ­Ù‚Ù‚ ÙˆØªØ§Ø¨Ø¹",
+    authPhoneInvalid: "Ø§ÙƒØªØ¨ Ø±Ù‚Ù… Ù‡Ø§ØªÙ ØµØ­ÙŠØ­Ù‹Ø§ Ø¨Ø§Ù„ØµÙŠØºØ© Ø§Ù„Ø¯ÙˆÙ„ÙŠØ©ØŒ Ù…Ø«Ù„ â€Ž+201012345678.",
+    authCodeSent: "ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚ Ø¨Ø±Ø³Ø§Ù„Ø© SMS.",
+    authEmailVerificationSent: "Ø£Ø±Ø³Ù„Ù†Ø§ Ø±Ø§Ø¨Ø· ØªØ£ÙƒÙŠØ¯ Ø¥Ù„Ù‰ {email}. Ø§ÙØªØ­Ù‡ Ø«Ù… Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø±Ø§Ø¬Ø¹ Ù…Ø¬Ù„Ø¯ Ø§Ù„Ø±Ø³Ø§Ø¦Ù„ ØºÙŠØ± Ø§Ù„Ù…Ø±ØºÙˆØ¨ ÙÙŠÙ‡Ø§ Ø¥Ù† Ù„Ù… ØªØ¬Ø¯Ù‡.",
+    authEmailNotVerified: "Ø£ÙƒØ¯ Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ù‚Ø¨Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø£Ø±Ø³Ù„Ù†Ø§ Ø±Ø§Ø¨Ø·Ù‹Ø§ Ø¬Ø¯ÙŠØ¯Ù‹Ø§ Ø¥Ù„Ù‰ {email}.",
+    authCodeInvalid: "Ø§ÙƒØªØ¨ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚ Ø§Ù„Ø°ÙŠ ÙˆØµÙ„Ùƒ.",
+    authPhoneRateLimited: "Ù…Ø­Ø§ÙˆÙ„Ø§Øª ØªØ­Ù‚Ù‚ ÙƒØ«ÙŠØ±Ø©. Ø§Ù†ØªØ¸Ø± Ù‚Ù„ÙŠÙ„Ù‹Ø§ Ù‚Ø¨Ù„ Ø·Ù„Ø¨ Ø±Ù…Ø² Ø¬Ø¯ÙŠØ¯.",
+    phoneAuthNotEnabled: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ù‡Ø§ØªÙ Ù…Ø¹Ø·Ù‘Ù„ ÙÙŠ Firebase. ÙØ¹Ù‘Ù„ Authentication Ø«Ù… Sign-in method Ø«Ù… PhoneØŒ ÙˆØ§Ø³Ù…Ø­ Ø¨Ø±Ø³Ø§Ø¦Ù„ SMS Ù„Ø¨Ù„Ø¯Ùƒ.",
+    phoneAlreadyLinked: "Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ù…Ø±ØªØ¨Ø· Ø¨Ø§Ù„ÙØ¹Ù„ Ø¨Ø­Ø³Ø§Ø¨.",
+    phoneLinkHint: "ØªØ­Ù‚Ù‚ Ù…Ù† Ø±Ù‚Ù…Ùƒ Ù„Ø¥Ø¶Ø§ÙØªÙ‡ ÙƒØ·Ø±ÙŠÙ‚Ø© Ø£Ø®Ø±Ù‰ Ù„ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    phoneUser: "Ù…Ø³ØªØ®Ø¯Ù… Ø§Ù„Ù‡Ø§ØªÙ",
+    linkPhone: "Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù‡Ø§ØªÙ Ù„ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„",
+    phoneLinked: "ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù‡Ø§ØªÙ Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    authResendCode: "Ø¥Ø¹Ø§Ø¯Ø© Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚",
+    orEmail: "Ø£Ùˆ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    nameLabel: "Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„",
+    emailLabel: "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    submitSignIn: "Ø¯Ø®ÙˆÙ„",
+    submitSignUp: "Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø³Ø§Ø¨",
+    noAccount: "Ù„ÙŠØ³ Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ØŸ",
+    haveAccount: "Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ Ø¨Ø§Ù„ÙØ¹Ù„ØŸ",
+    createAccount: "Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨",
+    loginPrompt: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„",
+    authSuccessToast: "Ø£Ù‡Ù„Ø§Ù‹ Ø¨Ùƒ ÙŠØ§ {name}! ØªØªÙ… Ø§Ù„Ø¢Ù† Ù…Ø²Ø§Ù…Ù†Ø© Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ø¨ÙŠÙ† Ø£Ø¬Ù‡Ø²ØªÙƒ.",
+    authSignedOutToast: "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ Ø¨Ù†Ø¬Ø§Ø­",
+    googleSignInHeading: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Google",
+    googleSignInSub: "Ø§Ø®ØªÙŠØ§Ø± Ø­Ø³Ø§Ø¨ Ù„Ù„Ù…ØªØ§Ø¨Ø¹Ø© Ø¥Ù„Ù‰ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙŠ",
+    googleEmailLabel: "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ",
+    googleNameLabel: "Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„",
+    googleConsent: "Ù„Ù„Ù…ØªØ§Ø¨Ø¹Ø©ØŒ Ø³ØªØ´Ø§Ø±Ùƒ Google Ø§Ø³Ù…Ùƒ ÙˆØ¹Ù†ÙˆØ§Ù† Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ÙˆÙ„ØºØªÙƒ Ø§Ù„Ù…ÙØ¶Ù„Ø© ÙˆØµÙˆØ±Ø© Ù…Ù„ÙÙƒ Ø§Ù„Ø´Ø®ØµÙŠ Ù…Ø¹ Codev Note.",
+    cancelBtn: "Ø¥Ù„ØºØ§Ø¡",
+    googleContinueBtn: "Ù…ØªØ§Ø¨Ø¹Ø©",
+    errInvalidEmail: "ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø¨Ø±ÙŠØ¯ Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ØµØ§Ù„Ø­.",
+    errShortPassword: "ÙŠØ¬Ø¨ Ø£Ù† ØªØªÙƒÙˆÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ù† 6 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„.",
+    errNameRequired: "ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø§Ø³Ù…Ùƒ Ø§Ù„ÙƒØ§Ù…Ù„.",
+    errEmailExists: "ÙŠÙˆØ¬Ø¯ Ø­Ø³Ø§Ø¨ Ù…Ø³Ø¬Ù„ Ø¨Ù‡Ø°Ø§ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ø¨Ø§Ù„ÙØ¹Ù„.",
+    errInvalidCredentials: "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø£Ùˆ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± ØµØ­ÙŠØ­ÙŠÙ†ØŒ Ø£Ùˆ Ø£Ù† Ø§Ù„Ø­Ø³Ø§Ø¨ ÙŠØ³ØªØ®Ø¯Ù… Google ÙÙ‚Ø·. Ø¥Ø°Ø§ Ø£Ù†Ø´Ø£Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø¹Ø¨Ø± GoogleØŒ Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù‡ Ø£ÙˆÙ„Ù‹Ø§ Ø«Ù… Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù„Ø¨Ø±ÙŠØ¯ Ù…Ù† Ù‚Ø§Ø¦Ù…Ø© Ø­Ø³Ø§Ø¨Ùƒ.",
+    authLinkEmail: "Ø¥Ø¶Ø§ÙØ© Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ±",
+    authLinkEmailHint: "Ø£Ø¶Ù ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ù„Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø§Ù„ÙŠØ› Ø³ØªØ¸Ù„ Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…Ø±ØªØ¨Ø·Ø© Ø¨Ø§Ù„Ø­Ø³Ø§Ø¨ Ù†ÙØ³Ù‡.",
+    authLinkEmailSuccess: "ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¥Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    authEmailAlreadyLinked: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø§Ù„Ø¨Ø±ÙŠØ¯ ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ø¶Ø§Ù Ø¨Ø§Ù„ÙØ¹Ù„ Ù„Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨.",
+    authLinkEmailConflict: "Ù‡Ø°Ø§ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ù…Ø±ØªØ¨Ø· Ø¨Ø­Ø³Ø§Ø¨ Ø¢Ø®Ø±. Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ø°Ù„Ùƒ Ø§Ù„Ø­Ø³Ø§Ø¨ Ø£ÙˆÙ„Ù‹Ø§Ø› Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø¯Ù…Ø¬ Ø§Ù„Ø­Ø³Ø§Ø¨Ø§Øª ØªÙ„Ù‚Ø§Ø¦ÙŠÙ‹Ø§.",
+    googleProvider: "Ø­Ø³Ø§Ø¨ Google",
+    emailProvider: "Ø­Ø³Ø§Ø¨ Ù…Ø­Ù„ÙŠ",
+    phoneProvider: "Ø§Ù„Ù‡Ø§ØªÙ",
+    langName: "Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©",
+    cloudSync: "Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨Ø©",
+    syncModalTitle: "Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ø³Ø­Ø§Ø¨Ø© ÙˆØ±Ø¨Ø· Ø§Ù„Ø£Ø¬Ù‡Ø²Ø©",
+    syncModalSubtitle: "Ø§Ø­ØªÙØ¸ Ø¨Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ Ù…ØªØ²Ø§Ù…Ù†Ø© Ø¨Ø³Ù„Ø§Ø³Ø© Ø¨ÙŠÙ† Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ ÙˆØ§Ù„Ù„Ø§Ø¨ØªÙˆØ¨ ÙˆÙƒØ§ÙØ© Ø£Ø¬Ù‡Ø²ØªÙƒ.",
+    yourSyncCode: "Ø±Ù…Ø² Ø±Ø¨Ø· Ø¬Ù‡Ø§Ø²Ùƒ:",
+    syncCodeHint: "Ø£Ø¯Ø®Ù„ Ù‡Ø°Ø§ Ø§Ù„Ø±Ù…Ø² Ø¹Ù„Ù‰ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ Ø£Ùˆ Ø£ÙŠ Ø¬Ù‡Ø§Ø² Ø¢Ø®Ø± Ù„Ø±Ø¨Ø· Ø§Ù„Ø£Ø¬Ù‡Ø²Ø© ÙÙˆØ±Ø§Ù‹.",
+    syncQrHint: "Ø§Ù…Ø³Ø­ Ø§Ù„ÙƒÙˆØ¯ Ø¨ÙƒØ§Ù…ÙŠØ±Ø§ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ Ù„ÙØªØ­ ÙˆÙ…Ø²Ø§Ù…Ù†Ø© ÙƒØ§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø§ØªÙƒ ÙÙˆØ±Ø§Ù‹!",
+    orLinkOther: "Ø£Ùˆ Ø§Ø±Ø¨Ø· Ù…Ø¹ Ø¬Ù‡Ø§Ø² Ø¢Ø®Ø±",
+    enterCodeFromOther: "Ø£Ø¯Ø®Ù„ Ø±Ù…Ø² Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ù…Ù† Ø¬Ù‡Ø§Ø²Ùƒ Ø§Ù„Ø¢Ø®Ø±:",
+    linkBtn: "Ø±Ø¨Ø· ÙˆÙ…Ø²Ø§Ù…Ù†Ø©",
+    syncNow: "Ù…Ø²Ø§Ù…Ù†Ø© ÙÙˆØ±ÙŠØ©",
+    addPhoto: "ØµÙˆØ±Ø©",
+    recordVoice: "ØµÙˆØª",
+    addVideo: "ÙÙŠØ¯ÙŠÙˆ",
+    attachFile: "Ù…Ù„Ù",
+    done: "ØªÙ…",
+    download: "ØªØ­Ù…ÙŠÙ„",
+    syncSuccess: "ØªÙ…Øª Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ù…Ø¹ Ø§Ù„Ø³Ø­Ø§Ø¨Ø© Ø¨Ù†Ø¬Ø§Ø­!",
+    syncLinked: "ØªÙ… Ø±Ø¨Ø· Ø§Ù„Ø¬Ù‡Ø§Ø² Ø¨Ù†Ø¬Ø§Ø­ ÙˆÙ…Ø²Ø§Ù…Ù†Ø© ÙƒØ§ÙØ© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø§Øª!",
+    syncError: "Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø©ØŒ ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù„Ø§Ø­Ù‚Ø§Ù‹.",
   }
+
 };
 
 // --- Storage & State Management ---
@@ -356,6 +433,7 @@ class NoteApp {
     this.notes = this.loadNotes();
     this.localNotesOwnerUid = localStorage.getItem("codev_notes_owner_uid") || null;
     this.categories = this.loadCategories(this.localNotesOwnerUid);
+    this.categoriesExpanded = false;
     this.deletedNoteTombstones = this.loadDeletedNoteTombstones(this.localNotesOwnerUid);
     this.categoriesUpdatedAt = Number(localStorage.getItem(
       this.localNotesOwnerUid ? `codev_categories_updated_at_${this.localNotesOwnerUid}` : "codev_categories_updated_at"
@@ -381,6 +459,7 @@ class NoteApp {
     this.currentTheme = localStorage.getItem("note_theme") || "dark";
     this.currentFilter = "all"; // 'all', 'starred', or category name
     this.searchQuery = "";
+    this.mediaFilter = "all";
     this.editingNoteId = null;
     this.selectedColor = "default";
     this.isPinned = false;
@@ -634,21 +713,38 @@ class NoteApp {
   initElements() {
     // Sidebar & Navigation
     this.sidebar = document.getElementById("sidebar");
+    this.sidebarResizeHandle = document.getElementById("sidebarResizeHandle");
     this.sidebarOverlay = document.getElementById("sidebarOverlay");
+    this.openSearchBtn = document.getElementById("openSearchBtn");
+    this.searchModal = document.getElementById("searchModal");
+    this.closeSearchBtn = document.getElementById("closeSearchBtn");
+    this.searchResults = document.getElementById("searchResults");
+    this.searchResultsTitle = document.getElementById("searchResultsTitle");
     this.toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
     this.closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    this.sidebarRail = document.getElementById("sidebarRail");
+    this.railToggleBtn = document.getElementById("railToggleBtn");
+    this.railNewNoteBtn = document.getElementById("railNewNoteBtn");
+    this.railSearchBtn = document.getElementById("railSearchBtn");
+    this.railAllNotesBtn = document.getElementById("railAllNotesBtn");
+    this.railRecentBtn = document.getElementById("railRecentBtn");
+    this.railLibraryBtn = document.getElementById("railLibraryBtn");
+    this.railAuthBtn = document.getElementById("railAuthBtn");
     this.newNoteBtn = document.getElementById("newNoteBtn");
     this.emptyNewNoteBtn = document.getElementById("emptyNewNoteBtn");
+    this.libraryBtn = document.getElementById("libraryBtn");
+    this.recentNotesNav = document.getElementById("recentNotesNav");
     this.navItems = document.querySelectorAll(".nav-item[data-filter]");
     this.categoriesNav = document.getElementById("categoriesNav");
     this.addCategoryBtn = document.getElementById("addCategoryBtn");
+    this.toggleCategoriesBtn = document.getElementById("toggleCategoriesBtn");
+    this.toggleRecentBtn = document.getElementById("toggleRecentBtn");
     this.countAll = document.getElementById("countAll");
     this.countStarred = document.getElementById("countStarred");
     this.countLocked = document.getElementById("countLocked");
 
     // Topbar
     this.searchInput = document.getElementById("searchInput");
-    this.clearSearchBtn = document.getElementById("clearSearchBtn");
     this.themeToggleBtn = document.getElementById("themeToggleBtn");
     this.themeIcon = document.getElementById("themeIcon");
     this.langSelectorBtn = document.getElementById("langSelectorBtn");
@@ -656,11 +752,16 @@ class NoteApp {
     this.currentLangLabel = document.getElementById("currentLangLabel");
 
     // Main View
+    this.contentBody = document.querySelector(".content-body");
     this.currentViewTitle = document.getElementById("currentViewTitle");
     this.currentViewSubtitle = document.getElementById("currentViewSubtitle");
     this.storageStatsText = document.getElementById("storageStatsText");
     this.notesGrid = document.getElementById("notesGrid");
     this.emptyState = document.getElementById("emptyState");
+    this.mediaLibrary = document.getElementById("mediaLibrary");
+    this.mediaLibraryGrid = document.getElementById("mediaLibraryGrid");
+    this.mediaLibraryEmpty = document.getElementById("mediaLibraryEmpty");
+    this.libraryFilters = document.querySelectorAll(".library-filter[data-media-filter]");
 
     // Editor Modal
     this.editorModal = document.getElementById("editorModal");
@@ -724,9 +825,17 @@ class NoteApp {
     this.exportDataBtn = document.getElementById("exportDataBtn");
     this.importDataInput = document.getElementById("importDataInput");
 
+    // Settings
+    this.settingsModal = document.getElementById("settingsModal");
+    this.settingsOpenBtn = document.getElementById("settingsOpenBtn");
+    this.settingsCloseBtn = document.getElementById("settingsCloseBtn");
+
     // Auth Elements (Table-Style Luxury)
     this.authBtn = document.getElementById("authBtn");
-    this.authBtnText = document.getElementById("authBtnText");
+    this.accountTriggerAvatar = document.getElementById("accountTriggerAvatar");
+    this.accountTriggerName = document.getElementById("accountTriggerName");
+    this.accountTriggerStatus = document.getElementById("accountTriggerStatus");
+    this.dropdownSignInBtn = document.getElementById("dropdownSignInBtn");
     this.userProfileDropdown = document.getElementById("userProfileDropdown");
     this.dropdownAvatar = document.getElementById("dropdownAvatar");
     this.dropdownName = document.getElementById("dropdownName");
@@ -796,6 +905,8 @@ class NoteApp {
     this.cancelProfileNameBtn = document.getElementById("cancelProfileNameBtn");
     this.bgCustomUploadBtn = document.getElementById("bgCustomUploadBtn");
     this.bgCustomInput = document.getElementById("bgCustomInput");
+    this.bgSolidColorBtn = document.getElementById("bgSolidColorBtn");
+    this.bgSolidColorInput = document.getElementById("bgSolidColorInput");
 
     // Media & Voice Recorder Elements
     this.recordVoiceBtn = document.getElementById("recordVoiceBtn");
@@ -820,19 +931,69 @@ class NoteApp {
 
   // Bind Event Listeners
   initEvents() {
-    // Sidebar Toggling for mobile
-    this.toggleSidebarBtn.addEventListener("click", () => this.toggleSidebar(true));
+    // Sidebar navigation and quick actions
+    this.toggleSidebarBtn.addEventListener("click", () => {
+      const isOpen = window.innerWidth <= 860
+        ? this.sidebar.classList.contains("open")
+        : !document.body.classList.contains("sidebar-collapsed");
+      this.toggleSidebar(!isOpen);
+    });
     this.closeSidebarBtn.addEventListener("click", () => this.toggleSidebar(false));
+    this.initSidebarResize();
     this.sidebarOverlay.addEventListener("click", () => this.toggleSidebar(false));
+    this.railToggleBtn.addEventListener("click", () => this.toggleSidebar(true));
+    this.railNewNoteBtn.addEventListener("click", () => this.openEditor());
+    this.railSearchBtn.addEventListener("click", () => {
+      this.openSearch();
+    });
+    this.openSearchBtn.addEventListener("click", () => this.openSearch());
+    this.closeSearchBtn.addEventListener("click", () => this.closeSearch());
+    this.searchModal.addEventListener("click", event => {
+      if (event.target === this.searchModal) this.closeSearch();
+    });
+    this.railRecentBtn.addEventListener("click", () => {
+      this.toggleSidebar(true);
+      setTimeout(() => this.recentNotesNav.scrollIntoView({ block: "nearest" }), 180);
+    });
+    this.railAllNotesBtn?.addEventListener("click", () => {
+      document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelector('.sidebar-nav .nav-item[data-filter="all"]')?.classList.add("active");
+      this.libraryBtn.classList.remove("active");
+      this.libraryBtn.setAttribute("aria-pressed", "false");
+      this.currentFilter = "all";
+      this.renderNotes();
+    });
+    this.railLibraryBtn.addEventListener("click", () => this.openLibrary());
+    this.railAuthBtn.addEventListener("click", () => {
+      this.toggleSidebar(true);
+      setTimeout(() => this.authBtn.click(), 180);
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 860) this.sidebar.classList.remove("open");
+      this.sidebarOverlay.classList.remove("active");
+    });
 
     // Filter clicks
     this.navItems.forEach(btn => {
       btn.addEventListener("click", () => {
         this.navItems.forEach(b => b.classList.remove("active"));
+        this.libraryBtn.classList.remove("active");
+        this.libraryBtn.setAttribute("aria-pressed", "false");
         btn.classList.add("active");
         this.currentFilter = btn.dataset.filter;
         this.render();
         if (window.innerWidth <= 860) this.toggleSidebar(false);
+      });
+    });
+    this.libraryBtn.addEventListener("click", () => {
+      this.openLibrary();
+      if (window.innerWidth <= 860) this.toggleSidebar(false);
+    });
+    this.libraryFilters.forEach(button => {
+      button.addEventListener("click", () => {
+        this.mediaFilter = button.dataset.mediaFilter;
+        this.libraryFilters.forEach(filter => filter.classList.toggle("active", filter === button));
+        this.renderMediaLibrary();
       });
     });
 
@@ -840,6 +1001,16 @@ class NoteApp {
     this.newNoteBtn.addEventListener("click", () => this.openEditor());
     this.emptyNewNoteBtn.addEventListener("click", () => this.openEditor());
     this.addCategoryBtn.addEventListener("click", () => this.promptAddCategory());
+    (this.toggleCategoriesBtn?.closest(".category-title-group") || this.toggleCategoriesBtn)?.addEventListener("click", () => {
+      const expanded = this.toggleCategoriesBtn.getAttribute("aria-expanded") === "true";
+      this.toggleCategoriesBtn.setAttribute("aria-expanded", String(!expanded));
+      this.categoriesNav.hidden = expanded;
+    });
+    (this.toggleRecentBtn?.closest(".recent-section-title") || this.toggleRecentBtn)?.addEventListener("click", () => {
+      const expanded = this.toggleRecentBtn.getAttribute("aria-expanded") === "true";
+      this.toggleRecentBtn.setAttribute("aria-expanded", String(!expanded));
+      this.recentNotesNav.hidden = expanded;
+    });
     this.categoryPickerTrigger.addEventListener("click", (event) => {
       event.stopPropagation();
       const isOpen = this.categoryPicker.classList.toggle("open");
@@ -863,14 +1034,8 @@ class NoteApp {
     // Search
     this.searchInput.addEventListener("input", (e) => {
       this.searchQuery = e.target.value.trim().toLowerCase();
-      this.clearSearchBtn.style.display = this.searchQuery ? "block" : "none";
       this.renderNotes();
-    });
-    this.clearSearchBtn.addEventListener("click", () => {
-      this.searchInput.value = "";
-      this.searchQuery = "";
-      this.clearSearchBtn.style.display = "none";
-      this.renderNotes();
+      this.renderSearchResults();
     });
 
     // Theme Toggle
@@ -893,11 +1058,25 @@ class NoteApp {
       });
     });
 
+    this.settingsOpenBtn.addEventListener("click", () => {
+      this.userProfileDropdown.style.display = "none";
+      this.authBtn.setAttribute("aria-expanded", "false");
+      if (window.innerWidth <= 860) this.toggleSidebar(false);
+      this.settingsModal.classList.add("active");
+    });
+    this.settingsCloseBtn.addEventListener("click", () => this.settingsModal.classList.remove("active"));
+
     // Close menus on outside click
     window.addEventListener("click", () => {
       this.langMenu.classList.remove("show");
       this.closeContextMenu();
       this.closeCategoryPicker();
+      this.categoriesNav.querySelectorAll(".category-nav-item").forEach(item => {
+        item.classList.remove("category-menu-open");
+        item.querySelector(".cat-menu-toggle")?.setAttribute("aria-expanded", "false");
+        const menu = item.querySelector(".cat-actions-menu");
+        if (menu) menu.hidden = true;
+      });
     });
 
     // Editor Modal Controls
@@ -1030,6 +1209,13 @@ class NoteApp {
     if (this.authBtn) {
       this.authBtn.addEventListener("click", (e) => this.handleAuthBtnClick(e));
     }
+    if (this.dropdownSignInBtn) {
+      this.dropdownSignInBtn.addEventListener("click", () => {
+        this.userProfileDropdown.style.display = "none";
+        this.authBtn.setAttribute("aria-expanded", "false");
+        this.openAuthModal();
+      });
+    }
     if (this.dropdownSignOutBtn) {
       this.dropdownSignOutBtn.addEventListener("click", () => this.signOut());
     }
@@ -1101,6 +1287,7 @@ class NoteApp {
         dot.addEventListener("click", () => {
           this.bgDots.forEach(d => d.classList.remove("active"));
           if (this.bgCustomUploadBtn) this.bgCustomUploadBtn.classList.remove("active");
+          if (this.bgSolidColorBtn) this.bgSolidColorBtn.classList.remove("active");
           dot.classList.add("active");
           this.selectedBg = dot.dataset.bg;
           this.customBgData = null;
@@ -1172,6 +1359,7 @@ class NoteApp {
           this.customBgData = reader.result;
           this.bgDots.forEach(d => d.classList.remove("active"));
           this.bgCustomUploadBtn.classList.add("active");
+          if (this.bgSolidColorBtn) this.bgSolidColorBtn.classList.remove("active");
           this.updateEditorPreview();
         };
         reader.readAsDataURL(file);
@@ -1179,6 +1367,21 @@ class NoteApp {
     }
 
     // Media & Voice Recorder Events
+    if (this.bgSolidColorBtn && this.bgSolidColorInput) {
+      this.bgSolidColorBtn.addEventListener("click", () => this.bgSolidColorInput.click());
+      const applySolidColor = (color) => {
+        this.selectedBg = "solid";
+        this.customBgData = color;
+        this.bgDots.forEach(d => d.classList.remove("active"));
+        if (this.bgCustomUploadBtn) this.bgCustomUploadBtn.classList.remove("active");
+        this.bgSolidColorBtn.classList.add("active");
+        const thumb = this.bgSolidColorBtn.querySelector(".bg-thumb");
+        if (thumb) thumb.style.background = color;
+        this.updateEditorPreview();
+      };
+      this.bgSolidColorInput.addEventListener("input", (e) => applySolidColor(e.target.value));
+      this.bgSolidColorInput.addEventListener("change", (e) => applySolidColor(e.target.value));
+    }
     if (this.addImageBtn && this.mediaImageInput) {
       this.addImageBtn.addEventListener("click", () => this.mediaImageInput.click());
       this.mediaImageInput.addEventListener("change", (e) => this.handleMediaInputChange(e, "image"));
@@ -1225,9 +1428,13 @@ class NoteApp {
     window.addEventListener("click", (e) => {
       if (this.userProfileDropdown && !this.userProfileDropdown.contains(e.target) && !this.authBtn.contains(e.target)) {
         this.userProfileDropdown.style.display = "none";
+        this.authBtn.setAttribute("aria-expanded", "false");
       }
       if (e.target === this.authModal) {
         this.closeAuthModal();
+      }
+      if (e.target === this.settingsModal) {
+        this.settingsModal.classList.remove("active");
       }
       if (e.target === this.googleOAuthModal) {
         this.closeGoogleOAuthModal();
@@ -1241,7 +1448,10 @@ class NoteApp {
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        this.closeSearch();
         if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+        this.authBtn.setAttribute("aria-expanded", "false");
+        this.settingsModal.classList.remove("active");
         this.closeAuthModal();
         this.closeGoogleOAuthModal();
         this.closeCategoryPicker();
@@ -1249,7 +1459,7 @@ class NoteApp {
     });
   }
 
-  // ── Authentication Management (Table-Style Luxury) ──
+  // â”€â”€ Authentication Management (Table-Style Luxury) â”€â”€
   getAvatarGradient(name) {
     let hash = 0;
     const str = name && name.trim() ? name.trim() : "User";
@@ -1303,14 +1513,25 @@ class NoteApp {
 
   handleAuthBtnClick(e) {
     e.stopPropagation();
-    if (this.currentUser) {
-      if (this.userProfileDropdown) {
-        const isHidden = this.userProfileDropdown.style.display === "none" || !this.userProfileDropdown.style.display;
-        this.userProfileDropdown.style.display = isHidden ? "block" : "none";
-      }
-    } else {
-      this.openAuthModal();
-    }
+    if (!this.userProfileDropdown) return;
+    const isHidden = this.userProfileDropdown.style.display === "none" || !this.userProfileDropdown.style.display;
+    this.userProfileDropdown.style.display = isHidden ? "block" : "none";
+    this.authBtn.setAttribute("aria-expanded", String(isHidden));
+  }
+
+  openSearch() {
+    if (window.innerWidth <= 860) this.toggleSidebar(false);
+    this.searchModal.classList.add("active");
+    this.searchModal.setAttribute("aria-hidden", "false");
+    this.searchInput.value = this.searchQuery;
+    this.renderSearchResults();
+    requestAnimationFrame(() => this.searchInput.focus());
+  }
+
+  closeSearch() {
+    if (!this.searchModal?.classList.contains("active")) return;
+    this.searchModal.classList.remove("active");
+    this.searchModal.setAttribute("aria-hidden", "true");
   }
 
   openAuthModal() {
@@ -1552,6 +1773,7 @@ class NoteApp {
 
   firebaseErrorMessage(error) {
     const code = error?.code || "";
+    if (code === "auth/operation-not-supported-in-this-environment") return this.t("cloudSyncUnavailable");
     if (code === "cloud/sdk-unavailable") return this.t("cloudSdkUnavailable");
     if (code === "cloud/timeout") return this.t("cloudSyncTimeout");
     if (code === "auth/unauthorized-domain") return this.t("authDomainError");
@@ -1747,18 +1969,14 @@ class NoteApp {
     if (!this.authBtn) return;
 
     if (this.currentUser) {
-      const fullName = this.currentUser.name || "Hamza Gamal";
+      const fullName = this.currentUser.name || this.t("localGuest");
       const avatarSrc = this.currentUser.picture || "avatar.png";
+      this.accountTriggerName.textContent = fullName;
+      this.accountTriggerStatus.textContent = this.t("cloudAccount");
+      this.authBtn.title = fullName;
 
-      this.authBtn.innerHTML = `
-        <img src="${avatarSrc}" class="user-avatar-img" alt="Avatar" onerror="this.src='avatar.png'" />
-        <span>${this.escapeHtml(fullName)}</span>
-      `;
-      this.authBtn.title = this.currentUser.email;
-
-      if (this.dropdownAvatar) {
-        this.dropdownAvatar.innerHTML = `<img src="${avatarSrc}" class="dropdown-avatar-img" alt="Avatar" onerror="this.src='avatar.png'" />`;
-      }
+      this.renderAccountAvatar(this.accountTriggerAvatar, avatarSrc, fullName);
+      this.renderAccountAvatar(this.dropdownAvatar, avatarSrc, fullName);
       if (this.dropdownName) this.dropdownName.textContent = fullName;
       if (this.dropdownEmail) this.dropdownEmail.textContent = this.currentUser.email;
       if (this.dropdownBadge) {
@@ -1777,16 +1995,54 @@ class NoteApp {
         const hasPassword = providers.some(provider => provider.providerId === "password");
         this.linkEmailBtn.style.display = hasPassword ? "none" : "flex";
       }
+      this.changeNameBtn.style.display = "flex";
+      this.changeAvatarBtn.style.display = "flex";
+      this.dropdownSignInBtn.style.display = "none";
+      this.dropdownSignOutBtn.style.display = "flex";
     } else {
-      this.authBtn.innerHTML = `
-        <i class="fa-solid fa-user"></i>
-        <span id="authBtnText">${this.t("signIn")}</span>
-      `;
-      this.authBtn.title = this.t("signIn");
+      this.accountTriggerName.textContent = this.t("localGuest");
+      this.accountTriggerStatus.textContent = this.t("localStorageOnly");
+      this.authBtn.title = this.t("localGuest");
+      this.renderAccountAvatar(this.accountTriggerAvatar, null, this.t("localGuest"));
+      this.renderAccountAvatar(this.dropdownAvatar, null, this.t("localGuest"));
+      if (this.dropdownName) this.dropdownName.textContent = this.t("localGuest");
+      if (this.dropdownEmail) this.dropdownEmail.textContent = this.t("localStorageOnly");
+      if (this.dropdownBadge) this.dropdownBadge.textContent = this.t("localAccount");
       if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+      this.authBtn.setAttribute("aria-expanded", "false");
+      if (this.changeNameBtn) this.changeNameBtn.style.display = "none";
+      if (this.changeAvatarBtn) this.changeAvatarBtn.style.display = "none";
+      if (this.dropdownSignInBtn) this.dropdownSignInBtn.style.display = "flex";
+      if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.style.display = "none";
       if (this.linkPhoneBtn) this.linkPhoneBtn.style.display = "none";
       if (this.linkEmailBtn) this.linkEmailBtn.style.display = "none";
     }
+
+    if (this.railAuthBtn) {
+      if (this.currentUser) this.renderAccountAvatar(this.railAuthBtn, this.currentUser.picture || "avatar.png", this.currentUser.name || this.t("account"));
+      else this.renderAccountAvatar(this.railAuthBtn, null, this.t("localGuest"));
+    }
+  }
+
+  renderAccountAvatar(container, src, alt) {
+    if (!container) return;
+    container.innerHTML = "";
+    if (!src) {
+      const icon = document.createElement("i");
+      icon.className = "fa-solid fa-user";
+      icon.setAttribute("aria-hidden", "true");
+      container.appendChild(icon);
+      return;
+    }
+
+    const image = document.createElement("img");
+    image.src = src;
+    image.alt = alt;
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = "avatar.png";
+    };
+    container.appendChild(image);
   }
 
   async signOut() {
@@ -1805,16 +2061,92 @@ class NoteApp {
     this.showToast(this.t("authSignedOutToast"));
   }
 
-  toggleSidebar(open) {
-    if (open) {
-      this.sidebar.classList.add("open");
-      this.sidebarOverlay.classList.add("active");
-    } else {
-      this.sidebar.classList.remove("open");
-      this.sidebarOverlay.classList.remove("active");
-    }
+  initSidebarResize() {
+    if (!this.sidebarResizeHandle) return;
+    const saved = Number(localStorage.getItem("note_sidebar_width"));
+    const minimum = 248;
+    const collapseThreshold = 130;
+    const initialWidth = Number.isFinite(saved) && saved >= minimum ? saved : 260;
+    this.sidebar.style.width = `${initialWidth}px`;
+    const collapsedWidth = 54;
+    const getMaxWidth = () => Math.min(480, window.innerWidth * 0.6);
+    const updateHandlePosition = () => {
+      const edge = document.body.classList.contains("sidebar-collapsed")
+        ? collapsedWidth
+        : this.sidebar.getBoundingClientRect().width;
+      this.sidebarResizeHandle.style.insetInlineStart = `${edge}px`;
+    };
+    updateHandlePosition();
+    let startX = 0, startWidth = initialWidth, lastValidWidth = initialWidth, dragging = false, startedCollapsed = false;
+    const directionDelta = (event, origin) => document.documentElement.dir === "rtl"
+      ? origin - event.clientX
+      : event.clientX - origin;
+    this.sidebarResizeHandle.addEventListener("pointerdown", event => {
+      if (window.innerWidth <= 860) return;
+      startedCollapsed = document.body.classList.contains("sidebar-collapsed");
+      startX = event.clientX;
+      startWidth = startedCollapsed ? collapsedWidth : this.sidebar.getBoundingClientRect().width;
+      lastValidWidth = Math.max(minimum, parseFloat(this.sidebar.style.width) || initialWidth);
+      dragging = true;
+      this.sidebarResizeHandle.setPointerCapture(event.pointerId);
+      document.body.classList.add("sidebar-resizing");
+      event.preventDefault();
+    });
+    this.sidebarResizeHandle.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      const width = startWidth + directionDelta(event, startX);
+      const maxWidth = getMaxWidth();
+      if (startedCollapsed) {
+        if (width < collapseThreshold) return;
+        if (document.body.classList.contains("sidebar-collapsed")) this.toggleSidebar(true);
+        const clamped = Math.max(minimum, Math.min(width, maxWidth));
+        lastValidWidth = clamped;
+        this.sidebar.style.width = `${clamped}px`;
+        updateHandlePosition();
+        return;
+      }
+      if (width < collapseThreshold) {
+        dragging = false;
+        document.body.classList.remove("sidebar-resizing");
+        this.sidebar.style.width = `${lastValidWidth}px`;
+        this.toggleSidebar(false);
+        updateHandlePosition();
+        return;
+      }
+      const clamped = Math.max(minimum, Math.min(width, maxWidth));
+      lastValidWidth = clamped;
+      this.sidebar.style.width = `${clamped}px`;
+      updateHandlePosition();
+    });
+    const finish = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove("sidebar-resizing");
+      if (document.body.classList.contains("sidebar-collapsed")) return;
+      const width = Math.max(minimum, Math.round(this.sidebar.getBoundingClientRect().width));
+      this.sidebar.style.width = `${width}px`;
+      localStorage.setItem("note_sidebar_width", String(width));
+      updateHandlePosition();
+    };
+    this.sidebarResizeHandle.addEventListener("pointerup", finish);
+    this.sidebarResizeHandle.addEventListener("pointercancel", finish);
+    window.addEventListener("resize", updateHandlePosition);
   }
 
+  toggleSidebar(open) {
+    if (window.innerWidth <= 860) {
+      this.sidebar.classList.toggle("open", open);
+      this.sidebarOverlay.classList.toggle("active", open);
+    } else {
+      document.body.classList.toggle("sidebar-collapsed", !open);
+      this.sidebar.classList.remove("open");
+      this.sidebarOverlay.classList.remove("active");
+      if (this.sidebarResizeHandle) {
+        const edge = open ? this.sidebar.getBoundingClientRect().width : 54;
+        this.sidebarResizeHandle.style.insetInlineStart = `${edge}px`;
+      }
+    }
+  }
   // --- Themes ---
   applyTheme(theme) {
     this.currentTheme = theme;
@@ -1879,7 +2211,9 @@ class NoteApp {
   render() {
     this.renderCounts();
     this.renderCategoriesNav();
+    this.renderRecentNotes();
     this.renderNotes();
+    this.renderSearchResults();
   }
 
   renderCounts() {
@@ -1892,6 +2226,218 @@ class NoteApp {
       this.countLocked.textContent = locked;
     }
     this.storageStatsText.textContent = `${total} ${this.t("storedCount")}`;
+  }
+
+  getRecentNotesOrder() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("note_recent_order") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveRecentNotesOrder(ids) {
+    localStorage.setItem("note_recent_order", JSON.stringify(ids));
+  }
+
+  bindDragReorder(container, selector, onReorder) {
+    if (!container || container.dataset.dragReorderBound === "true") return;
+    container.dataset.dragReorderBound = "true";
+    let dragFromIndex = -1;
+
+    const clearMarkers = () => {
+      container.querySelectorAll(selector).forEach(el => {
+        el.classList.remove("drag-over-top", "drag-over-bottom", "is-dragging");
+      });
+    };
+
+    container.addEventListener("dragstart", (e) => {
+      const item = e.target.closest(selector);
+      if (!item || e.target.closest(".cat-menu-toggle, .cat-actions-menu")) {
+        e.preventDefault();
+        return;
+      }
+      dragFromIndex = Number(item.dataset.reorderIndex);
+      item.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(dragFromIndex));
+      }
+    });
+
+    container.addEventListener("dragover", (e) => {
+      if (dragFromIndex < 0) return;
+      const target = e.target.closest(selector);
+      if (!target) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const rect = target.getBoundingClientRect();
+      const placeAfter = e.clientY > rect.top + rect.height / 2;
+      container.querySelectorAll(selector).forEach(el => {
+        el.classList.remove("drag-over-top", "drag-over-bottom");
+      });
+      if (Number(target.dataset.reorderIndex) !== dragFromIndex) {
+        target.classList.add(placeAfter ? "drag-over-bottom" : "drag-over-top");
+      }
+    });
+
+    container.addEventListener("dragleave", (e) => {
+      const target = e.target.closest(selector);
+      if (target && !target.contains(e.relatedTarget)) {
+        target.classList.remove("drag-over-top", "drag-over-bottom");
+      }
+    });
+
+    container.addEventListener("drop", (e) => {
+      if (dragFromIndex < 0) return;
+      const target = e.target.closest(selector);
+      e.preventDefault();
+      if (!target) {
+        clearMarkers();
+        dragFromIndex = -1;
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      const placeAfter = e.clientY > rect.top + rect.height / 2;
+      let toIndex = Number(target.dataset.reorderIndex);
+      if (dragFromIndex < toIndex && !placeAfter) toIndex -= 1;
+      if (dragFromIndex > toIndex && placeAfter) toIndex += 1;
+      const fromIndex = dragFromIndex;
+      clearMarkers();
+      dragFromIndex = -1;
+      if (fromIndex !== toIndex && toIndex >= 0) {
+        onReorder(fromIndex, toIndex);
+      }
+    });
+
+    container.addEventListener("dragend", () => {
+      clearMarkers();
+      dragFromIndex = -1;
+    });
+  }
+
+  renderRecentNotes() {
+    if (!this.recentNotesNav) return;
+    this.recentNotesNav.innerHTML = "";
+
+    this.bindDragReorder(this.recentNotesNav, ".recent-note-item", (fromIndex, toIndex) => {
+      const ids = Array.from(this.recentNotesNav.querySelectorAll(".recent-note-item")).map(el => el.dataset.noteId);
+      const [moved] = ids.splice(fromIndex, 1);
+      if (!moved) return;
+      ids.splice(toIndex, 0, moved);
+      this.saveRecentNotesOrder(ids);
+      this.renderRecentNotes();
+    });
+    const recentOrder = this.getRecentNotesOrder();
+    const recentNotes = [...this.notes]
+      .sort((a, b) => this.timestampMillis(b.updatedAt || b.createdAt) - this.timestampMillis(a.updatedAt || a.createdAt))
+      .slice(0, 5)
+      .sort((a, b) => {
+        const ia = recentOrder.indexOf(a.id);
+        const ib = recentOrder.indexOf(b.id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return 1;
+        if (ib !== -1) return -1;
+        return this.timestampMillis(b.updatedAt || b.createdAt) - this.timestampMillis(a.updatedAt || a.createdAt);
+      });
+
+
+
+    if (recentNotes.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "recent-notes-empty";
+      empty.textContent = this.t("recentEmpty");
+      this.recentNotesNav.appendChild(empty);
+      return;
+    }
+
+    recentNotes.forEach((note, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recent-note-item";
+      button.draggable = true;
+      button.dataset.noteId = note.id;
+      button.dataset.reorderIndex = String(index);
+
+      button.title = note.password && !note._unlocked
+        ? this.t("lockedNoteHiddenTitle")
+        : (note.title || this.t("noteTitlePlaceholder"));
+
+      const title = document.createElement("span");
+      title.textContent = note.password && !note._unlocked
+        ? this.t("lockedNoteHiddenTitle")
+        : (note.title || this.t("noteTitlePlaceholder"));
+      button.append(title);
+      button.addEventListener("click", () => {
+        if (note.password && !note._unlocked) this.openUnlockModal(note.id);
+        else this.openEditor(note.id);
+        if (window.innerWidth <= 860) this.toggleSidebar(false);
+      });
+      this.recentNotesNav.appendChild(button);
+    });
+  }
+
+  renderSearchResults() {
+    if (!this.searchResults || !this.searchResultsTitle) return;
+    const query = this.searchQuery;
+    this.searchResultsTitle.textContent = query ? this.t("searchResults") : this.t("searchRecent");
+
+    const candidates = [...this.notes]
+
+      .filter(note => {
+        if (!query) return true;
+        if (note.password && !note._unlocked) return false;
+        return (note.title || "").toLowerCase().includes(query)
+          || (note.content || "").toLowerCase().includes(query);
+      })
+      .slice(0, 8);
+
+    this.searchResults.innerHTML = "";
+    if (candidates.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "search-results-empty";
+      empty.textContent = this.t("searchNoResults");
+      this.searchResults.appendChild(empty);
+      return;
+    }
+
+    candidates.forEach(note => {
+
+      button.type = "button";
+      button.className = "search-result-item";
+      button.setAttribute("role", "option");
+
+      const icon = document.createElement("i");
+      icon.className = note.password && !note._unlocked
+        ? "fa-solid fa-lock"
+        : "fa-regular fa-note-sticky";
+      icon.setAttribute("aria-hidden", "true");
+
+      const title = document.createElement("span");
+      title.className = "search-result-title";
+      title.textContent = note.password && !note._unlocked
+        ? this.t("lockedNoteHiddenTitle")
+        : (note.title || this.t("noteTitlePlaceholder"));
+      button.append(title);
+      button.addEventListener("click", () => {
+        this.closeSearch();
+        if (note.password && !note._unlocked) this.openUnlockModal(note.id);
+        else this.openEditor(note.id);
+      });
+      this.searchResults.appendChild(button);
+    });
+  }
+
+  openLibrary() {
+    this.currentFilter = "library";
+    this.navItems.forEach(button => button.classList.remove("active"));
+    this.libraryBtn.classList.add("active");
+    this.libraryBtn.setAttribute("aria-pressed", "true");
+    this.railLibraryBtn?.classList.add("active");
+    this.railAllNotesBtn?.classList.remove("active");
+    if (window.innerWidth > 860) this.toggleSidebar(false);
+    this.renderNotes();
   }
 
   // --- Folder Management with Custom Modal (No window.prompt) ---
@@ -2062,64 +2608,110 @@ class NoteApp {
   }
 
   renderCategoriesNav() {
-    const colorPalette = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899"];
-
     this.categoriesNav.innerHTML = "";
+    this.bindDragReorder(this.categoriesNav, ".category-nav-item", (fromIndex, toIndex) => {
+      const [moved] = this.categories.splice(fromIndex, 1);
+      if (!moved) return;
+      this.categories.splice(toIndex, 0, moved);
+      this.saveCategories();
+      this.renderCategoriesNav();
+      this.renderCategoryPicker();
+    });
 
-    this.categories.forEach((cat, index) => {
+    if (this.categories.length <= 5) this.categoriesExpanded = false;
+    const visibleCategories = this.categoriesExpanded
+      ? this.categories
+      : this.categories.slice(0, 5);
+
+    visibleCategories.forEach((cat, index) => {
       const count = this.notes.filter(n => n.category === cat).length;
       const btn = document.createElement("div");
       btn.className = `nav-item category-nav-item ${this.currentFilter === cat ? "active" : ""}`;
       btn.dataset.category = cat;
+      btn.draggable = true;
+      btn.dataset.reorderIndex = String(index);
 
-      const dotColor = colorPalette[index % colorPalette.length];
+
       btn.innerHTML = `
         <div class="category-nav-left" title="${this.escapeHtml(cat)}">
-          <span class="category-dot" style="background:${dotColor}"></span>
+          <i class="fa-regular fa-folder category-folder-icon" aria-hidden="true"></i>
           <span>${this.escapeHtml(cat)}</span>
         </div>
         <div class="category-nav-right">
-          <span class="counter">${count}</span>
-          <button class="cat-action-btn edit-cat" title="Rename Folder">
-            <i class="fa-solid fa-pen"></i>
-          </button>
-          <button class="cat-action-btn delete-cat" title="Delete Folder">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
+          <div class="category-nav-tools">
+            <span class="counter category-count">${count}</span>
+            <button type="button" class="cat-menu-toggle" title="${this.t("categoryOptions")}" aria-label="${this.t("categoryOptions")}" aria-expanded="false">
+              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="cat-actions-menu" hidden>
+            <button type="button" class="cat-action-btn edit-cat">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i><span>${this.t("renameCategory")}</span>
+            </button>
+            <button type="button" class="cat-action-btn delete-cat">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>${this.t("deleteCategory")}</span>
+            </button>
+          </div>
         </div>
       `;
 
       // Select category filter (clicking anywhere on the category row)
       btn.addEventListener("click", (e) => {
-        if (e.target.closest(".cat-action-btn")) return;
+        if (e.target.closest(".cat-menu-toggle, .cat-actions-menu")) return;
         document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
+        this.libraryBtn.classList.remove("active");
+        this.libraryBtn.setAttribute("aria-pressed", "false");
         btn.classList.add("active");
         this.currentFilter = cat;
         this.renderNotes();
         if (window.innerWidth <= 860) this.toggleSidebar(false);
       });
 
-      // Edit category
+      btn.querySelector(".cat-menu-toggle").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = btn.classList.toggle("category-menu-open");
+        btn.querySelector(".cat-menu-toggle").setAttribute("aria-expanded", String(isOpen));
+        btn.querySelector(".cat-actions-menu").hidden = !isOpen;
+      });
+
       btn.querySelector(".edit-cat").addEventListener("click", (e) => {
         e.stopPropagation();
+        btn.querySelector(".cat-actions-menu").hidden = true;
         this.renameCategory(cat);
       });
 
-      // Delete category
       btn.querySelector(".delete-cat").addEventListener("click", (e) => {
         e.stopPropagation();
+        btn.querySelector(".cat-actions-menu").hidden = true;
         this.deleteCategory(cat);
       });
 
       this.categoriesNav.appendChild(btn);
     });
+
+    if (this.categories.length > 5) {
+      const showMoreButton = document.createElement("button");
+      showMoreButton.type = "button";
+      showMoreButton.className = "category-show-more";
+      showMoreButton.setAttribute("aria-expanded", String(this.categoriesExpanded));
+      showMoreButton.textContent = this.t(this.categoriesExpanded ? "showLess" : "showMore");
+      showMoreButton.addEventListener("click", () => {
+        this.categoriesExpanded = !this.categoriesExpanded;
+        this.renderCategoriesNav();
+      });
+      this.categoriesNav.appendChild(showMoreButton);
+    }
   }
 
   getFilteredNotes() {
     let list = [...this.notes];
 
     // Filter by view/category
-    if (this.currentFilter === "starred") {
+    const libraryMode = this.currentFilter === "library";
+    document.body.classList.toggle("library-active", libraryMode);
+    if (libraryMode) {
+      list = [];
+    } else if (this.currentFilter === "starred") {
       list = list.filter(n => n.starred);
     } else if (this.currentFilter === "locked") {
       list = list.filter(n => Boolean(n.password));
@@ -2145,6 +2737,22 @@ class NoteApp {
   }
 
   renderNotes() {
+    const libraryMode = this.currentFilter === "library";
+    document.body.classList.toggle("library-active", libraryMode);
+    if (libraryMode) {
+      this.contentBody?.classList.remove("is-empty");
+      this.notesGrid.hidden = true;
+      this.emptyState.style.display = "none";
+      this.mediaLibrary.hidden = false;
+      this.renderMediaLibrary();
+      return;
+    }
+
+    this.mediaLibrary.hidden = true;
+    this.railLibraryBtn?.classList.remove("active");
+    this.railAllNotesBtn?.classList.toggle("active", this.currentFilter === "all");
+    this.notesGrid.hidden = false;
+
     // Update View Header title
     if (this.currentFilter === "starred") {
       this.currentViewTitle.textContent = this.t("starredNotesTitle");
@@ -2164,16 +2772,90 @@ class NoteApp {
 
     if (filtered.length === 0) {
       this.notesGrid.innerHTML = "";
+      this.contentBody?.classList.add("is-empty");
+      const title = this.emptyState.querySelector("h3");
+      const description = this.emptyState.querySelector("p");
+      if (title) title.textContent = this.searchQuery ? this.t("emptySearchTitle") : this.t("noNotesTitle");
+      if (description) description.textContent = this.searchQuery ? this.t("emptySearchDesc") : this.t("noNotesDesc");
       this.emptyState.style.display = "flex";
       return;
     }
 
+    this.contentBody?.classList.remove("is-empty");
     this.emptyState.style.display = "none";
     this.notesGrid.innerHTML = "";
 
     filtered.forEach(note => {
       const card = this.createNoteCard(note);
       this.notesGrid.appendChild(card);
+    });
+  }
+
+  renderMediaLibrary() {
+    if (!this.mediaLibraryGrid || !this.mediaLibraryEmpty) return;
+    this.mediaLibraryGrid.innerHTML = "";
+
+    const mediaItems = this.notes
+      .filter(note => !note.password || note._unlocked)
+      .flatMap(note => (note.attachments || []).map(attachment => ({ note, attachment })))
+      .filter(({ note, attachment }) => {
+        const type = ["image", "video", "audio"].includes(attachment.type) ? attachment.type : "file";
+        const matchesType = this.mediaFilter === "all" || this.mediaFilter === type;
+        const query = this.searchQuery;
+        const matchesSearch = !query
+          || (attachment.name || "").toLowerCase().includes(query)
+          || (note.title || "").toLowerCase().includes(query);
+        return matchesType && matchesSearch;
+      })
+      .sort((a, b) => this.timestampMillis(b.note.updatedAt || b.note.createdAt) - this.timestampMillis(a.note.updatedAt || a.note.createdAt));
+
+    this.mediaLibraryEmpty.hidden = mediaItems.length > 0;
+    if (mediaItems.length === 0) return;
+
+    mediaItems.forEach(({ note, attachment }) => {
+      const card = document.createElement("article");
+      card.className = "library-media-card";
+
+      const preview = document.createElement("button");
+      preview.type = "button";
+      preview.className = "library-media-preview";
+      preview.setAttribute("aria-label", attachment.name || this.t("library"));
+
+      if (attachment.type === "image" && attachment.dataUrl) {
+        const image = document.createElement("img");
+        image.src = attachment.dataUrl;
+        image.alt = attachment.name || "";
+        image.loading = "lazy";
+        preview.appendChild(image);
+      } else {
+        const icon = document.createElement("i");
+        icon.className = attachment.type === "video"
+          ? "fa-solid fa-film"
+          : attachment.type === "audio"
+            ? "fa-solid fa-music"
+            : attachment.type === "image"
+              ? "fa-regular fa-image"
+              : "fa-regular fa-file-lines";
+        icon.setAttribute("aria-hidden", "true");
+        preview.appendChild(icon);
+      }
+
+      preview.addEventListener("click", async () => {
+        const source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+        this.openLightbox(source, attachment.type, attachment.name);
+      });
+
+      const details = document.createElement("div");
+      details.className = "library-media-details";
+      const filename = document.createElement("span");
+      filename.className = "library-media-name";
+      filename.textContent = attachment.name || this.t("files");
+      const noteTitle = document.createElement("span");
+      noteTitle.className = "library-media-note";
+      noteTitle.textContent = note.title || this.t("noteTitlePlaceholder");
+      details.append(filename, noteTitle);
+      card.append(preview, details);
+      this.mediaLibraryGrid.appendChild(card);
     });
   }
 
@@ -2185,9 +2867,12 @@ class NoteApp {
 
     // Apply Google Keep-style Background Theme
     if (note.bgImage && note.bgImage !== "none") {
-      if (note.bgImage === "custom" && note.bgCustom) {
+      if (note.bgImage === "solid" && note.bgCustom) {
         card.classList.add("has-custom-bg");
-        card.style.backgroundImage = `url("${note.bgCustom}")`;
+        card.style.setProperty("background", note.bgCustom, "important");
+      } else if (note.bgImage === "custom" && note.bgCustom) {
+        card.classList.add("has-custom-bg");
+        card.style.backgroundImage = `linear-gradient(0deg, rgba(5, 6, 8, .82), rgba(5, 6, 8, .48)), url("${note.bgCustom}")`;
       } else {
         card.setAttribute("data-bg", note.bgImage);
       }
@@ -2431,7 +3116,7 @@ class NoteApp {
     } else {
       this.noteTitleInput.value = "";
       this.noteContentInput.value = "";
-      this.noteCategorySelect.value = this.currentFilter !== "all" && this.currentFilter !== "starred" ? this.currentFilter : (this.categories[0] || "General");
+      this.noteCategorySelect.value = this.categories.includes(this.currentFilter) ? this.currentFilter : (this.categories[0] || "General");
       this.selectedColor = "default";
       this.isStarred = false;
       this.isPinned = false;
@@ -2449,6 +3134,13 @@ class NoteApp {
     }
     if (this.bgCustomUploadBtn) {
       this.bgCustomUploadBtn.classList.toggle("active", this.selectedBg === "custom");
+      if (this.bgSolidColorBtn) {
+        const isSolid = this.selectedBg === "solid" && this.customBgData;
+        this.bgSolidColorBtn.classList.toggle("active", Boolean(isSolid));
+        const thumb = this.bgSolidColorBtn.querySelector(".bg-thumb");
+        if (thumb) thumb.style.background = isSolid ? this.customBgData : "";
+        if (isSolid && this.bgSolidColorInput) this.bgSolidColorInput.value = this.customBgData;
+      }
     }
     const noteHasPassword = Boolean(noteId && this.notePasswordInput?.value);
     this.editorPwdBanner?.classList.toggle("active", noteHasPassword);
@@ -2474,12 +3166,18 @@ class NoteApp {
     if (!card) return;
     card.dataset.color = this.selectedColor || "default";
 
+    if (this.selectedBg === "solid" && this.customBgData) {
+      card.removeAttribute("data-bg");
+      card.classList.add("has-custom-editor-bg");
+      card.style.setProperty("background", this.customBgData, "important");
+      return;
+    }
     if (this.selectedBg === "custom" && this.customBgData) {
       card.removeAttribute("data-bg");
       card.classList.add("has-custom-editor-bg");
       card.style.setProperty(
         "background",
-        `linear-gradient(rgba(16, 20, 25, 0.58), rgba(16, 20, 25, 0.72)), url(${JSON.stringify(this.customBgData)}) center / cover no-repeat`,
+        `linear-gradient(rgba(16, 20, 25, 0.62), rgba(16, 20, 25, 0.76)), url(${JSON.stringify(this.customBgData)}) center / cover no-repeat`,
         "important"
       );
       return;
@@ -2716,13 +3414,13 @@ class NoteApp {
     return div.innerHTML;
   }
 
-// ══════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // FEATURE 1: SMART LISTS & AUTO-BULLETS
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   setupAutoFormatting() {
     if (!this.noteContentInput) return;
 
-    // Convert "- " or "* " at line start to "• "
+    // Convert "- " or "* " at line start to "â€¢ "
     this.noteContentInput.addEventListener("input", () => {
       const ta = this.noteContentInput;
       const val = ta.value;
@@ -2733,7 +3431,7 @@ class NoteApp {
       if (currentLineSoFar === "- " || currentLineSoFar === "* ") {
         const beforeLine = val.substring(0, lineStart);
         const afterCursor = val.substring(selStart);
-        ta.value = beforeLine + "• " + afterCursor;
+        ta.value = beforeLine + "â€¢ " + afterCursor;
         const newPos = lineStart + 2;
         ta.setSelectionRange(newPos, newPos);
         this.updateTextStats();
@@ -2755,21 +3453,21 @@ class NoteApp {
         const beforeCursor = val.substring(lineStart, selStart);
 
         // Bullet check
-        const bulletMatch = beforeCursor.match(/^(\s*)•\s*(.*)$/);
+        const bulletMatch = beforeCursor.match(/^(\s*)â€¢\s*(.*)$/);
         if (bulletMatch) {
           e.preventDefault();
           const indent = bulletMatch[1];
           const textAfter = bulletMatch[2].trim();
 
           // If bullet has no text, remove it and end list
-          if (!textAfter && beforeCursor.trim() === "•") {
+          if (!textAfter && beforeCursor.trim() === "â€¢") {
             const beforeLine = val.substring(0, lineStart);
             const afterCursor = val.substring(selStart);
             ta.value = beforeLine + afterCursor;
             ta.setSelectionRange(lineStart, lineStart);
           } else {
             // Continue bullet
-            const insertion = "\n" + indent + "• ";
+            const insertion = "\n" + indent + "â€¢ ";
             const before = val.substring(0, selStart);
             const after = val.substring(selStart);
             ta.value = before + insertion + after;
@@ -2819,9 +3517,12 @@ class NoteApp {
       if (!trimmed) {
         return '<div style="height: 6px;"></div>';
       }
+      if (/^-{3,}$/.test(trimmed)) {
+        return '<hr class="note-content-divider" />';
+      }
       // Bullet item
-      if (/^•\s+/.test(trimmed)) {
-        const text = this.escapeHtml(trimmed.replace(/^•\s+/, ""));
+      if (/^â€¢\s+/.test(trimmed)) {
+        const text = this.escapeHtml(trimmed.replace(/^â€¢\s+/, ""));
         return `<div class="list-bullet-item"><span class="list-bullet-dot"></span><span>${text}</span></div>`;
       }
       // Numbered item
@@ -2836,9 +3537,9 @@ class NoteApp {
     return formatted.join("");
   }
 
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // FEATURE 2: MEDIA ATTACHMENTS & WHATSAPP-STYLE VOICE RECORDER (INDEXEDDB)
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   initMediaDB() {
     return new Promise((resolve) => {
       if (!window.indexedDB) {
@@ -3198,12 +3899,12 @@ class NoteApp {
     }
   }
 
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // FEATURE 3: AUTOMATIC ACCOUNT-KEYED CLOUD SYNC (NO MANUAL MODALS)
-  // ══════════════════════════════════════════════════════════════
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // FEATURE 3: DETERMINISTIC MASTER CLOUD SYNC ACROSS ALL DEVICES
-  // ══════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   async autoSyncAccount() {
     const bridge = window.CodevFirebase;
     if (!bridge) {
@@ -3752,6 +4453,7 @@ class NoteApp {
     this.isCloudConnected = false;
     this.lastCloudSyncError = error;
     this.updateSyncUI();
+    if (error?.code === "auth/operation-not-supported-in-this-environment") return;
     const now = Date.now();
     if (now - this.lastCloudSyncErrorAt > 30000) {
       this.lastCloudSyncErrorAt = now;
@@ -3779,12 +4481,10 @@ class NoteApp {
         : this.lastCloudSyncError
           ? this.firebaseErrorMessage(this.lastCloudSyncError)
           : this.t("privacyBadge");
-    const badge = document.querySelector('[data-i18n="privacyBadge"]');
-    if (badge) badge.textContent = statusText;
-    const accountStatus = document.getElementById("dropdownSyncStatus");
-    if (accountStatus) {
-      accountStatus.textContent = statusText;
-      accountStatus.dataset.state = this.isCloudSyncing
+    const syncStatus = document.getElementById("settingsSyncStatus");
+    if (syncStatus) {
+      syncStatus.textContent = statusText;
+      syncStatus.dataset.state = this.isCloudSyncing
         ? "syncing"
         : this.isCloudConnected
           ? "connected"
