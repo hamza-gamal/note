@@ -211,6 +211,13 @@ const TRANSLATIONS = {
     done: "Done",
     download: "Download",
     syncSuccess: "Synced with cloud successfully!",
+    profileSubtitle: "Manage your account details.",
+    emailLabel: "Email",
+    chatModeTitle: "Chat Mode",
+    chatModeDesc: "View each category as a continuous conversation with yourself.",
+    chatPlaceholder: "Write a note...",
+    chatAddTitle: "Add title",
+    chatAddLock: "Password",
     syncLinked: "Device linked! All notes synced.",
     syncError: "Sync error. Please try again.",
   },
@@ -419,6 +426,13 @@ const TRANSLATIONS = {
     done: "تم",
     download: "تحميل",
     syncSuccess: "تمت المزامنة مع السحابة بنجاح!",
+    profileSubtitle: "إدارة بيانات حسابك.",
+    emailLabel: "البريد الإلكتروني",
+    chatModeTitle: "وضع المحادثة",
+    chatModeDesc: "اعرض كل تصنيف كمحادثة متواصلة مع نفسك مثل شات جي بي تي.",
+    chatPlaceholder: "اكتب ملاحظة...",
+    chatAddTitle: "إضافة عنوان",
+    chatAddLock: "كلمة مرور",
     syncLinked: "تم ربط الجهاز بنجاح ومزامنة كافة الملاحظات!",
     syncError: "حدث خطأ أثناء المزامنة، يرجى المحاولة لاحقاً.",
   }
@@ -457,6 +471,11 @@ class NoteApp {
     this.lastCloudSyncError = null;
     this.currentLanguage = localStorage.getItem("note_lang") || "en";
     this.currentTheme = localStorage.getItem("note_theme") || "dark";
+    this.chatMode = localStorage.getItem("note_chat_mode") === "true";
+    this.chatPendingAttachments = [];
+    this.chatCategoryOverride = null;
+    this.chatMediaRecorder = null;
+    this.chatAudioChunks = [];
     const savedFilter = localStorage.getItem("note_current_filter") || "all";
     this.currentFilter = (["all", "starred", "locked", "library"].includes(savedFilter) || this.categories.includes(savedFilter))
       ? savedFilter
@@ -497,7 +516,11 @@ class NoteApp {
     });
     this.initMediaDB();
     this.setupAutoFormatting();
+    if (localStorage.getItem("note_sidebar_collapsed") === "true" && window.innerWidth > 860) {
+      document.body.classList.add("sidebar-collapsed");
+    }
     this.initEvents();
+    window.addEventListener("beforeunload", () => this.saveEditorDraft());
     window.addEventListener("codev:firebase-auth", event => {
       this.handleFirebaseAuthState(event.detail).catch(error => this.handleCloudSyncError(error));
     });
@@ -541,11 +564,7 @@ class NoteApp {
     this.applyLanguage(this.currentLanguage);
     this.updateAuthUI();
     
-    if (localStorage.getItem("note_sidebar_collapsed") === "true" && window.innerWidth > 860) {
-      document.body.classList.add("sidebar-collapsed");
-    }
     this.restoreSectionCollapseState();
-    this.initSidebarResize();
     this.syncSavedFilterUI();
     this.render();
     this.restoreEditorDraft();
@@ -615,6 +634,16 @@ class NoteApp {
       return data ? JSON.parse(data) : ["Personal", "Work", "Ideas", "Important", "Study"];
     } catch (e) {
       return ["Personal", "Work", "Ideas", "Important", "Study"];
+    }
+  }
+
+  touchCategory(catName) {
+    if (!catName) return;
+    const idx = this.categories.indexOf(catName);
+    if (idx > 0) {
+      this.categories.splice(idx, 1);
+      this.categories.unshift(catName);
+      this.saveCategories();
     }
   }
 
@@ -787,6 +816,7 @@ class NoteApp {
     this.modalStarBtn = document.getElementById("modalStarBtn");
     this.modalStarIcon = document.getElementById("modalStarIcon");
     this.modalPinBtn = document.getElementById("modalPinBtn");
+    this.modalDeleteBtn = document.getElementById("modalDeleteBtn");
     this.modalPinIcon = document.getElementById("modalPinIcon");
     this.modalCloseBtn = document.getElementById("modalCloseBtn");
     this.modalCancelBtn = document.getElementById("modalCancelBtn");
@@ -908,7 +938,41 @@ class NoteApp {
     this.bgPalette = document.getElementById("bgPalette");
     this.bgDots = document.querySelectorAll(".bg-pill[data-bg]");
     this.togglePasswordBarBtn = document.getElementById("togglePasswordBarBtn");
+    this.profileModal = document.getElementById("profileModal");
+    this.profileModalCloseBtn = document.getElementById("profileModalCloseBtn");
+    this.profileModalAvatar = document.getElementById("profileModalAvatar");
+    this.profileModalDisplayName = document.getElementById("profileModalDisplayName");
+    this.profileModalEmail = document.getElementById("profileModalEmail");
     this.changeAvatarBtn = document.getElementById("changeAvatarBtn");
+    this.chatWorkspace = document.getElementById("chatWorkspace");
+    this.chatMessages = document.getElementById("chatMessages");
+    this.chatComposerForm = document.getElementById("chatComposerForm");
+    this.chatInput = document.getElementById("chatInput");
+    this.chatModeToggle = document.getElementById("chatModeToggle");
+    this.chatAttachBtn = document.getElementById("chatAttachBtn");
+    this.chatAttachMenu = document.getElementById("chatAttachMenu");
+    this.chatAddPhotoBtn = document.getElementById("chatAddPhotoBtn");
+    this.chatAddFileBtn = document.getElementById("chatAddFileBtn");
+    this.chatToggleTitleBtn = document.getElementById("chatToggleTitleBtn");
+    this.chatMediaInput = document.getElementById("chatMediaInput");
+    this.chatTitleWrap = document.getElementById("chatTitleWrap");
+    this.chatTitleInput = document.getElementById("chatTitleInput");
+    this.chatTitleCloseBtn = document.getElementById("chatTitleCloseBtn");
+    this.chatAttachmentsPreview = document.getElementById("chatAttachmentsPreview");
+    this.chatTargetBadge = document.getElementById("chatTargetBadge");
+    this.chatCategoryWrap = document.getElementById("chatCategoryWrap");
+    this.chatCategoryMenu = document.getElementById("chatCategoryMenu");
+    this.chatToggleLockBtn = document.getElementById("chatToggleLockBtn");
+    this.chatPasswordWrap = document.getElementById("chatPasswordWrap");
+    this.chatPasswordInput = document.getElementById("chatPasswordInput");
+    this.chatPasswordCloseBtn = document.getElementById("chatPasswordCloseBtn");
+    this.chatVoiceBtn = document.getElementById("chatVoiceBtn");
+    this.chatComposerRow = document.querySelector(".chat-composer-row");
+    this.chatRecordingBar = document.getElementById("chatRecordingBar");
+    this.chatVoiceWave = document.getElementById("chatVoiceWave");
+    this.chatVoiceCancelBtn = document.getElementById("chatVoiceCancelBtn");
+    this.chatVoiceStopBtn = document.getElementById("chatVoiceStopBtn");
+    this.chatVoiceSendBtn = document.getElementById("chatVoiceSendBtn");
     this.userAvatarFileInput = document.getElementById("userAvatarFileInput");
     this.changeNameBtn = document.getElementById("changeNameBtn");
     this.profileNameEditor = document.getElementById("profileNameEditor");
@@ -987,13 +1051,128 @@ class NoteApp {
       this.libraryBtn.classList.remove("active");
       this.libraryBtn.setAttribute("aria-pressed", "false");
       this.currentFilter = "all";
+      this.chatCategoryOverride = null;
       this.renderNotes();
     });
     this.railLibraryBtn.addEventListener("click", () => this.openLibrary());
-    this.railAuthBtn.addEventListener("click", () => {
-      this.toggleSidebar(true);
-      setTimeout(() => this.authBtn.click(), 180);
+    this.railAuthBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.closeRailPopover();
+      if (!this.userProfileDropdown) return;
+      const isOpen = this.userProfileDropdown.style.display === "block";
+      if (isOpen) {
+        this.userProfileDropdown.style.display = "none";
+        this.userProfileDropdown.classList.remove("rail-anchored");
+        this.authBtn?.setAttribute("aria-expanded", "false");
+      } else {
+        this.userProfileDropdown.classList.add("rail-anchored");
+        this.userProfileDropdown.style.display = "block";
+        this.authBtn?.setAttribute("aria-expanded", "true");
+      }
     });
+    document.addEventListener("click", (e) => {
+      if (this.userProfileDropdown?.classList.contains("rail-anchored")
+        && this.userProfileDropdown.style.display === "block"
+        && !this.userProfileDropdown.contains(e.target)
+        && !e.target.closest("#railAuthBtn")) {
+        this.userProfileDropdown.style.display = "none";
+        this.userProfileDropdown.classList.remove("rail-anchored");
+        this.authBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
+    if (this.chatModeToggle) {
+      this.chatModeToggle.checked = this.chatMode;
+      this.chatModeToggle.addEventListener("change", () => {
+        this.chatMode = this.chatModeToggle.checked;
+        localStorage.setItem("note_chat_mode", String(this.chatMode));
+        this.renderNotes();
+      });
+    }
+    this.chatComposerForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.sendChatMessage();
+    });
+    this.chatInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        this.sendChatMessage();
+      }
+    });
+    this.chatInput?.addEventListener("input", () => {
+      this.chatInput.style.height = "auto";
+      this.chatInput.style.height = `${Math.min(this.chatInput.scrollHeight, 160)}px`;
+    });
+    this.chatAttachBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!this.chatAttachMenu) return;
+      const open = this.chatAttachMenu.hidden;
+      if (open && this.chatCategoryMenu) this.chatCategoryMenu.hidden = true;
+      this.chatAttachMenu.hidden = !open;
+      this.chatAttachBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (this.chatAttachMenu && !this.chatAttachMenu.hidden && !e.target.closest(".chat-attach-wrap")) {
+        this.chatAttachMenu.hidden = true;
+        this.chatAttachBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
+    this.chatAddPhotoBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      if (this.chatMediaInput) {
+        this.chatMediaInput.accept = "image/*";
+        this.chatMediaInput.click();
+      }
+    });
+    this.chatAddFileBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      if (this.chatMediaInput) {
+        this.chatMediaInput.accept = "image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip";
+        this.chatMediaInput.click();
+      }
+    });
+    this.chatToggleTitleBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      if (this.chatTitleWrap) {
+        this.chatTitleWrap.hidden = false;
+        this.chatTitleInput?.focus();
+      }
+    });
+    this.chatTitleCloseBtn?.addEventListener("click", () => {
+      if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
+      if (this.chatTitleInput) this.chatTitleInput.value = "";
+    });
+    this.chatMediaInput?.addEventListener("change", (e) => this.handleChatMediaInput(e));
+    this.chatToggleLockBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      if (this.chatPasswordWrap) {
+        this.chatPasswordWrap.hidden = false;
+        this.chatPasswordInput?.focus();
+      }
+    });
+    this.chatPasswordCloseBtn?.addEventListener("click", () => {
+      if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
+      if (this.chatPasswordInput) this.chatPasswordInput.value = "";
+    });
+    this.chatTargetBadge?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!this.chatCategoryMenu) return;
+      const open = this.chatCategoryMenu.hidden;
+      if (open && this.chatAttachMenu) {
+        this.chatAttachMenu.hidden = true;
+        this.chatAttachBtn?.setAttribute("aria-expanded", "false");
+      }
+      if (open) this.renderChatCategoryMenu();
+      this.chatCategoryMenu.hidden = !open;
+    });
+    document.addEventListener("click", (e) => {
+      if (this.chatCategoryMenu && !this.chatCategoryMenu.hidden && !e.target.closest("#chatCategoryWrap")) {
+        this.chatCategoryMenu.hidden = true;
+      }
+    });
+    this.chatVoiceBtn?.addEventListener("click", () => this.toggleChatVoiceRecording());
+    this.chatVoiceCancelBtn?.addEventListener("click", () => this.finishChatVoiceRecording("cancel"));
+    this.chatVoiceStopBtn?.addEventListener("click", () => this.finishChatVoiceRecording("attach"));
+    this.chatVoiceSendBtn?.addEventListener("click", () => this.finishChatVoiceRecording("send"));
     window.addEventListener("resize", () => {
       if (window.innerWidth > 860) this.sidebar.classList.remove("open");
       this.sidebarOverlay.classList.remove("active");
@@ -1007,6 +1186,7 @@ class NoteApp {
         this.libraryBtn.setAttribute("aria-pressed", "false");
         btn.classList.add("active");
         this.currentFilter = btn.dataset.filter;
+        this.chatCategoryOverride = null;
     this.render();
         if (window.innerWidth <= 860) this.toggleSidebar(false);
       });
@@ -1072,18 +1252,10 @@ class NoteApp {
       this.applyTheme(nextTheme);
     });
 
-    // Language Dropdown
-    this.langSelectorBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.langMenu.classList.toggle("show");
-    });
-
-    document.querySelectorAll(".dropdown-item[data-lang]").forEach(item => {
-      item.addEventListener("click", () => {
-        const lang = item.dataset.lang;
-        this.applyLanguage(lang);
-        this.langMenu.classList.remove("show");
-      });
+    // Language direct toggle (English <-> Arabic)
+    this.langSelectorBtn.addEventListener("click", () => {
+      const nextLang = this.currentLanguage === "en" ? "ar" : "en";
+      this.applyLanguage(nextLang);
     });
 
     this.settingsOpenBtn.addEventListener("click", () => {
@@ -1096,7 +1268,7 @@ class NoteApp {
 
     // Close menus on outside click
     window.addEventListener("click", () => {
-      this.langMenu.classList.remove("show");
+      this.langMenu?.classList.remove("show");
       this.closeContextMenu();
       this.closeCategoryPicker();
       this.categoriesNav.querySelectorAll(".category-nav-item").forEach(item => {
@@ -1122,6 +1294,12 @@ class NoteApp {
       this.isPinned = !this.isPinned;
       this.updateModalBadges();
       this.saveEditorDraft();
+    });
+    this.modalDeleteBtn?.addEventListener("click", () => {
+      const id = this.editingNoteId;
+      if (!id) return;
+      this.closeEditor();
+      this.deleteNote(id);
     });
 
     this.noteTitleInput?.addEventListener("input", () => this.saveEditorDraft());
@@ -1354,29 +1532,38 @@ class NoteApp {
         reader.readAsDataURL(file);
       });
     }
-    if (this.changeNameBtn && this.profileNameEditor && this.profileNameInput) {
+    if (this.changeNameBtn && this.profileModal && this.profileNameInput) {
       this.changeNameBtn.addEventListener("click", () => {
-        this.profileNameInput.value = this.currentUser?.name || "";
-        this.profileNameEditor.style.display = "block";
-        this.profileNameInput.focus();
-        this.profileNameInput.select();
+        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+        this.authBtn?.setAttribute("aria-expanded", "false");
+        if (window.innerWidth <= 860) this.toggleSidebar(false);
+        this.syncProfileModalUI();
+        this.profileModal.classList.add("active");
+        setTimeout(() => {
+          this.profileNameInput.focus();
+          this.profileNameInput.select();
+        }, 80);
       });
     }
-    if (this.cancelProfileNameBtn && this.profileNameEditor) {
+    this.profileModalCloseBtn?.addEventListener("click", () => this.profileModal?.classList.remove("active"));
+    this.profileModal?.addEventListener("click", (e) => {
+      if (e.target === this.profileModal) this.profileModal.classList.remove("active");
+    });
+    if (this.cancelProfileNameBtn && this.profileModal) {
       this.cancelProfileNameBtn.addEventListener("click", () => {
-        this.profileNameEditor.style.display = "none";
+        this.profileModal.classList.remove("active");
       });
     }
-    if (this.saveProfileNameBtn && this.profileNameEditor && this.profileNameInput) {
+    if (this.saveProfileNameBtn && this.profileModal && this.profileNameInput) {
       this.saveProfileNameBtn.addEventListener("click", () => {
         const name = this.profileNameInput.value.trim();
         if (!name || !this.currentUser) return;
         this.currentUser.name = name;
         this.saveCurrentUser(this.currentUser);
         this.updateAuthUI();
+        this.syncProfileModalUI();
         this.scheduleCloudSync();
-        this.profileNameEditor.style.display = "none";
-        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "block";
+        this.profileModal.classList.remove("active");
         this.showToast(this.t("profileNameSaved"));
       });
     }
@@ -2028,8 +2215,8 @@ class NoteApp {
         const hasPassword = providers.some(provider => provider.providerId === "password");
         this.linkEmailBtn.style.display = hasPassword ? "none" : "flex";
       }
-      this.changeNameBtn.style.display = "flex";
-      this.changeAvatarBtn.style.display = "flex";
+      if (this.changeNameBtn) this.changeNameBtn.style.display = "flex";
+      this.syncProfileModalUI();
       this.dropdownSignInBtn.style.display = "none";
       this.dropdownSignOutBtn.style.display = "flex";
     } else {
@@ -2043,8 +2230,8 @@ class NoteApp {
       if (this.dropdownBadge) this.dropdownBadge.textContent = this.t("localAccount");
       if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
       this.authBtn.setAttribute("aria-expanded", "false");
-      if (this.changeNameBtn) this.changeNameBtn.style.display = "none";
-      if (this.changeAvatarBtn) this.changeAvatarBtn.style.display = "none";
+      if (this.changeNameBtn) this.changeNameBtn.style.display = "flex";
+      this.syncProfileModalUI();
       if (this.dropdownSignInBtn) this.dropdownSignInBtn.style.display = "flex";
       if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.style.display = "none";
       if (this.linkPhoneBtn) this.linkPhoneBtn.style.display = "none";
@@ -2054,6 +2241,18 @@ class NoteApp {
     if (this.railAuthBtn) {
       if (this.currentUser) this.renderAccountAvatar(this.railAuthBtn, this.currentUser.picture || "avatar.png", this.currentUser.name || this.t("account"));
       else this.renderAccountAvatar(this.railAuthBtn, null, this.t("localGuest"));
+    }
+  }
+
+  syncProfileModalUI() {
+    if (!this.profileModal) return;
+    const name = this.currentUser?.name || this.t("localGuest");
+    const email = this.currentUser?.email || this.t("localStorageOnly");
+    if (this.profileModalDisplayName) this.profileModalDisplayName.textContent = name;
+    if (this.profileModalEmail) this.profileModalEmail.value = email;
+    if (this.profileNameInput) this.profileNameInput.value = this.currentUser?.name || "";
+    if (this.profileModalAvatar) {
+      this.renderAccountAvatar(this.profileModalAvatar, this.currentUser?.picture || null, name);
     }
   }
 
@@ -2168,7 +2367,10 @@ class NoteApp {
   }
 
   toggleSidebar(open) {
-    if (open) this.closeRailPopover();
+    if (open) {
+      this.closeRailPopover();
+      this.userProfileDropdown?.classList.remove("rail-anchored");
+    }
     if (window.innerWidth <= 860) {
       this.sidebar.classList.toggle("open", open);
       this.sidebarOverlay.classList.toggle("active", open);
@@ -2221,9 +2423,8 @@ class NoteApp {
     });
 
     // Update current lang label
-    const activeItem = document.querySelector(`.dropdown-item[data-lang="${lang}"]`);
-    if (activeItem) {
-      this.currentLangLabel.textContent = activeItem.querySelector("span").textContent.split(" ")[1] || lang;
+    if (this.currentLangLabel) {
+      this.currentLangLabel.textContent = lang === "ar" ? "العربية" : "English";
     }
 
     // Translate DOM elements with data-i18n
@@ -2309,6 +2510,7 @@ class NoteApp {
             this.libraryBtn.classList.remove("active");
             this.libraryBtn.setAttribute("aria-pressed", "false");
             this.currentFilter = cat;
+            this.chatCategoryOverride = null;
             this.renderNotes();
             this.closeRailPopover();
           });
@@ -2544,7 +2746,7 @@ class NoteApp {
     }
 
     candidates.forEach(note => {
-
+      const button = document.createElement("button");
       button.type = "button";
       button.className = "search-result-item";
       button.setAttribute("role", "option");
@@ -2557,10 +2759,11 @@ class NoteApp {
 
       const title = document.createElement("span");
       title.className = "search-result-title";
+      const fallbackTitle = (note.content || "").split("\n")[0].trim().slice(0, 50);
       title.textContent = note.password && !note._unlocked
         ? this.t("lockedNoteHiddenTitle")
-        : (note.title || this.t("noteTitlePlaceholder"));
-      button.append(title);
+        : (note.title || fallbackTitle || this.t("noteTitlePlaceholder"));
+      button.append(icon, title);
       button.addEventListener("click", () => {
         this.closeSearch();
         if (note.password && !note._unlocked) this.openUnlockModal(note.id);
@@ -2693,6 +2896,7 @@ class NoteApp {
 
     if (this.currentFilter === catName) {
       this.currentFilter = "all";
+      this.chatCategoryOverride = null;
       document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
       document.querySelector('.sidebar-nav .nav-item[data-filter="all"]')?.classList.add("active");
     }
@@ -2845,10 +3049,355 @@ class NoteApp {
     }
   }
 
+  renderChatAttachmentsPreview() {
+    if (!this.chatAttachmentsPreview) return;
+    this.chatAttachmentsPreview.innerHTML = "";
+    this.chatAttachmentsPreview.hidden = this.chatPendingAttachments.length === 0;
+    this.chatPendingAttachments.forEach((att, idx) => {
+      const chip = document.createElement("span");
+      chip.className = "chat-att-chip";
+      const label = document.createElement("span");
+      label.textContent = att.name || att.type;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+      rm.addEventListener("click", () => {
+        this.chatPendingAttachments.splice(idx, 1);
+        this.renderChatAttachmentsPreview();
+      });
+      chip.append(label, rm);
+      this.chatAttachmentsPreview.appendChild(chip);
+    });
+  }
+
+  handleChatMediaInput(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const type = file.type.startsWith("image/") ? "image"
+          : file.type.startsWith("video/") ? "video"
+          : file.type.startsWith("audio/") ? "audio" : "file";
+        this.chatPendingAttachments.push({
+          id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          type,
+          name: file.name,
+          mimeType: file.type,
+          size: file.size,
+          dataUrl: reader.result
+        });
+        this.renderChatAttachmentsPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  }
+
+  renderChatCategoryMenu() {
+    if (!this.chatCategoryMenu) return;
+    this.chatCategoryMenu.innerHTML = "";
+    const activeCat = this.chatCategoryOverride
+      || (this.categories.includes(this.currentFilter) ? this.currentFilter : (this.categories[0] || "Personal"));
+    this.categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chat-attach-item${cat === activeCat ? " active" : ""}`;
+      btn.innerHTML = `<i class="fa-regular fa-folder"></i><span>${this.escapeHtml(cat)}</span>`;
+      btn.addEventListener("click", () => {
+        this.chatCategoryOverride = cat;
+        this.chatCategoryMenu.hidden = true;
+        if (this.chatTargetBadge) {
+          this.chatTargetBadge.title = `${this.t("category")}: ${cat}`;
+          this.chatTargetBadge.setAttribute("aria-label", `${this.t("category")}: ${cat}`);
+        }
+      });
+      this.chatCategoryMenu.appendChild(btn);
+    });
+  }
+
+  finishChatVoiceRecording(mode = "attach") {
+    this.chatVoiceFinishMode = mode;
+    if (this.chatVoiceAnimFrame) {
+      cancelAnimationFrame(this.chatVoiceAnimFrame);
+      this.chatVoiceAnimFrame = null;
+    }
+    if (this.chatVoiceAudioCtx) {
+      this.chatVoiceAudioCtx.close().catch(() => {});
+      this.chatVoiceAudioCtx = null;
+    }
+    if (this.chatMediaRecorder && this.chatMediaRecorder.state === "recording") {
+      this.chatMediaRecorder.stop();
+    } else {
+      if (this.chatRecordingBar) this.chatRecordingBar.hidden = true;
+      if (this.chatComposerRow) this.chatComposerRow.hidden = false;
+    }
+  }
+
+  async toggleChatVoiceRecording() {
+    if (this.chatMediaRecorder && this.chatMediaRecorder.state === "recording") {
+      this.finishChatVoiceRecording("attach");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.chatAudioChunks = [];
+      this.chatVoiceFinishMode = "attach";
+      const recorder = new MediaRecorder(stream);
+      this.chatMediaRecorder = recorder;
+
+      if (this.chatComposerRow) this.chatComposerRow.hidden = true;
+      if (this.chatRecordingBar) this.chatRecordingBar.hidden = false;
+
+      if (this.chatVoiceWave) {
+        this.chatVoiceWave.innerHTML = "";
+        const barCount = Math.max(40, Math.floor((this.chatVoiceWave.clientWidth || 640) / 5.5));
+        const bars = [];
+        for (let i = 0; i < barCount; i++) {
+          const bar = document.createElement("span");
+          bar.className = "chat-rec-bar";
+          bar.style.height = "3px";
+          this.chatVoiceWave.appendChild(bar);
+          bars.push(bar);
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          this.chatVoiceAudioCtx = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 64;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const levels = new Array(barCount).fill(3);
+          let tick = 0;
+          const renderWave = () => {
+            if (!this.chatMediaRecorder || this.chatMediaRecorder.state !== "recording") return;
+            tick++;
+            if (tick % 3 === 0) {
+              analyser.getByteFrequencyData(data);
+              const avg = data.reduce((a, b) => a + b, 0) / (data.length || 1);
+              const h = Math.max(3, Math.min(26, Math.round((avg / 140) * 26)));
+              levels.shift();
+              levels.push(h);
+              bars.forEach((b, idx) => {
+                b.style.height = `${levels[idx]}px`;
+              });
+            }
+            this.chatVoiceAnimFrame = requestAnimationFrame(renderWave);
+          };
+          this.chatVoiceAnimFrame = requestAnimationFrame(renderWave);
+        } catch {}
+      }
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) this.chatAudioChunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (this.chatVoiceAnimFrame) {
+          cancelAnimationFrame(this.chatVoiceAnimFrame);
+          this.chatVoiceAnimFrame = null;
+        }
+        if (this.chatVoiceAudioCtx) {
+          this.chatVoiceAudioCtx.close().catch(() => {});
+          this.chatVoiceAudioCtx = null;
+        }
+        if (this.chatRecordingBar) this.chatRecordingBar.hidden = true;
+        if (this.chatComposerRow) this.chatComposerRow.hidden = false;
+
+        if (this.chatVoiceFinishMode === "cancel") {
+          this.chatAudioChunks = [];
+          return;
+        }
+        const blob = new Blob(this.chatAudioChunks, { type: recorder.mimeType || "audio/webm" });
+        const mode = this.chatVoiceFinishMode;
+        const reader = new FileReader();
+        reader.onload = () => {
+          this.chatPendingAttachments.push({
+            id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            type: "audio",
+            name: "Voice note.webm",
+            mimeType: blob.type,
+            size: blob.size,
+            dataUrl: reader.result
+          });
+          if (mode === "send") {
+            this.sendChatMessage();
+          } else {
+            this.renderChatAttachmentsPreview();
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+      recorder.start();
+    } catch {
+      if (this.chatRecordingBar) this.chatRecordingBar.hidden = true;
+      if (this.chatComposerRow) this.chatComposerRow.hidden = false;
+      this.showToast(this.t("micDenied") || "Microphone access denied");
+    }
+  }
+
+  createChatBubble(note) {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-bubble";
+    const isLocked = Boolean(note.password && !note._unlocked);
+
+    if (note.title && note.title !== "Untitled") {
+      const titleEl = document.createElement("div");
+      titleEl.className = "chat-bubble-title";
+      titleEl.textContent = isLocked ? this.t("lockedNoteHiddenTitle") : note.title;
+      bubble.appendChild(titleEl);
+    }
+
+    if (!isLocked && note.attachments && note.attachments.length) {
+      const attWrap = document.createElement("div");
+      attWrap.innerHTML = this.renderCardAttachments(note);
+      bubble.appendChild(attWrap);
+    }
+
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "chat-bubble-body";
+    if (isLocked) {
+      bodyEl.textContent = "🔒 " + this.t("lockedNoteTitle");
+    } else if (note.content) {
+      bodyEl.innerHTML = this.formatNoteContent(note.content || "");
+    }
+    if (bodyEl.textContent || bodyEl.innerHTML) bubble.appendChild(bodyEl);
+
+    const metaEl = document.createElement("div");
+    metaEl.className = "chat-bubble-meta";
+    const timeStr = new Date(note.updatedAt || note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    metaEl.textContent = timeStr;
+    bubble.appendChild(metaEl);
+
+    bubble.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.openContextMenu(e, note.id);
+    });
+
+    bubble.addEventListener("click", (e) => {
+      const actionEl = e.target.closest("[data-action]");
+      if (actionEl?.dataset.action === "play-voice") {
+        e.stopPropagation();
+        this.playVoiceNote(actionEl, actionEl.dataset.attId);
+        return;
+      }
+      if (actionEl?.dataset.action === "view-image") {
+        e.stopPropagation();
+        const att = note.attachments?.find(a => a.id === actionEl.dataset.attId);
+        if (att) this.openLightbox(att.dataUrl, att.type, att.name);
+        return;
+      }
+      if (note.password && !note._unlocked) this.openUnlockModal(note.id);
+      else this.openEditor(note.id);
+    });
+
+    return bubble;
+  }
+
+  renderChatWorkspace(notesList) {
+    if (!this.chatMessages) return;
+    this.chatMessages.innerHTML = "";
+    const inCategoryThread = this.categories.includes(this.currentFilter);
+    const targetCategory = this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)
+      ? this.chatCategoryOverride
+      : (inCategoryThread ? this.currentFilter : (this.categories[0] || "Personal"));
+    if (this.chatCategoryWrap) this.chatCategoryWrap.hidden = false;
+    if (this.chatTargetBadge) {
+      this.chatTargetBadge.hidden = false;
+      this.chatTargetBadge.title = `${this.t("category")}: ${targetCategory}`;
+      this.chatTargetBadge.setAttribute("aria-label", `${this.t("category")}: ${targetCategory}`);
+    }
+
+    const chronological = [...(notesList || [])].sort(
+      (a, b) => this.timestampMillis(a.createdAt || a.updatedAt) - this.timestampMillis(b.createdAt || b.updatedAt)
+    );
+
+    if (chronological.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "chat-empty-state";
+      empty.textContent = this.t("noNotesDesc");
+      this.chatMessages.appendChild(empty);
+      return;
+    }
+
+    if (inCategoryThread) {
+      chronological.forEach(note => {
+        this.chatMessages.appendChild(this.createChatBubble(note));
+      });
+    } else {
+      const groups = new Map();
+      this.categories.forEach(cat => groups.set(cat, []));
+      chronological.forEach(note => {
+        const key = note.category || this.categories[0] || "Personal";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(note);
+      });
+      groups.forEach((groupNotes, catName) => {
+        if (!groupNotes.length) return;
+        const header = document.createElement("div");
+        header.className = "chat-group-header";
+        header.innerHTML = `<span><i class="fa-regular fa-folder" aria-hidden="true"></i>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
+        this.chatMessages.appendChild(header);
+        groupNotes.forEach(note => {
+          this.chatMessages.appendChild(this.createChatBubble(note));
+        });
+      });
+    }
+
+    if (this.contentBody) {
+      this.contentBody.scrollTop = this.contentBody.scrollHeight;
+    }
+  }
+
+  sendChatMessage() {
+    if (!this.chatInput) return;
+    const text = this.chatInput.value.trim();
+    const title = this.chatTitleInput ? this.chatTitleInput.value.trim() : "";
+    const password = this.chatPasswordInput ? this.chatPasswordInput.value.trim() : "";
+    const attachments = [...this.chatPendingAttachments];
+    if (!text && !title && attachments.length === 0) return;
+
+    const now = new Date().toISOString();
+    const targetCategory = this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)
+      ? this.chatCategoryOverride
+      : (this.categories.includes(this.currentFilter) ? this.currentFilter : (this.categories[0] || "Personal"));
+    const newNote = {
+      id: "note_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6),
+      title: title || "",
+      content: text,
+      category: targetCategory,
+      color: "default",
+      starred: this.currentFilter === "starred",
+      pinned: false,
+      password: password || null,
+      attachments,
+      bgImage: "none",
+      bgCustom: null,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.notes.unshift(newNote);
+    this.chatInput.value = "";
+    this.chatInput.style.height = "auto";
+    if (this.chatTitleInput) this.chatTitleInput.value = "";
+    if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
+    if (this.chatPasswordInput) this.chatPasswordInput.value = "";
+    if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
+    this.chatPendingAttachments = [];
+    this.renderChatAttachmentsPreview();
+    this.touchCategory(targetCategory);
+    this.saveNotes();
+    this.render();
+  }
+
   getFilteredNotes() {
     let list = [...this.notes];
 
     // Filter by view/category
+    if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
     document.body.classList.toggle("library-active", libraryMode);
     if (libraryMode) {
@@ -2881,6 +3430,7 @@ class NoteApp {
   renderNotes() {
     localStorage.setItem("note_current_filter", this.currentFilter);
     localStorage.setItem("note_media_filter", this.mediaFilter);
+    if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
     document.body.classList.toggle("library-active", libraryMode);
     if (libraryMode) {
@@ -2914,6 +3464,15 @@ class NoteApp {
     }
 
     const filtered = this.getFilteredNotes();
+
+    if (this.chatMode && this.chatWorkspace) {
+      this.contentBody?.classList.remove("is-empty");
+      this.notesGrid.hidden = true;
+      this.emptyState.style.display = "none";
+      this.chatWorkspace.hidden = false;
+      this.renderChatWorkspace(filtered);
+      return;
+    }
 
     if (filtered.length === 0) {
       this.notesGrid.innerHTML = "";
@@ -3116,20 +3675,28 @@ class NoteApp {
   }
 
   // --- Context Menu Settings (Edit, Copy, Delete, Download) ---
-  openContextMenu(event, noteId, triggerBtn) {
+  openContextMenu(event, noteId, triggerBtn = null) {
     this.activeContextMenuNoteId = noteId;
-    const rect = triggerBtn.getBoundingClientRect();
-
-    const isRtl = this.currentLanguage === "ar";
-    if (isRtl) {
-      this.noteMenu.style.left = `${rect.left}px`;
-      this.noteMenu.style.right = "auto";
+    if (triggerBtn) {
+      const rect = triggerBtn.getBoundingClientRect();
+      const isRtl = this.currentLanguage === "ar";
+      if (isRtl) {
+        this.noteMenu.style.left = `${rect.left}px`;
+        this.noteMenu.style.right = "auto";
+      } else {
+        this.noteMenu.style.right = `${window.innerWidth - rect.right}px`;
+        this.noteMenu.style.left = "auto";
+      }
+      this.noteMenu.style.top = `${rect.bottom + 6}px`;
     } else {
-      this.noteMenu.style.right = `${window.innerWidth - rect.right}px`;
-      this.noteMenu.style.left = "auto";
+      const menuW = 190;
+      const menuH = 180;
+      const x = Math.min(event.clientX, window.innerWidth - menuW - 12);
+      const y = Math.min(event.clientY, window.innerHeight - menuH - 12);
+      this.noteMenu.style.left = `${Math.max(12, x)}px`;
+      this.noteMenu.style.right = "auto";
+      this.noteMenu.style.top = `${Math.max(12, y)}px`;
     }
-
-    this.noteMenu.style.top = `${rect.bottom + 6}px`;
     this.noteMenu.classList.add("show");
   }
 
@@ -3231,6 +3798,7 @@ class NoteApp {
     this.closeContextMenu();
     this.updateModalCategories();
     this.editingNoteId = noteId;
+    if (this.modalDeleteBtn) this.modalDeleteBtn.hidden = !noteId;
 
     // Reset password field to password type
     if (this.notePasswordInput) {
@@ -3405,7 +3973,7 @@ class NoteApp {
   }
 
   saveEditorDraft() {
-    if (!this.editorModal?.classList.contains("active")) return;
+    if (this.isRestoringDraft || !this.editorModal?.classList.contains("active")) return;
     try {
       const draft = {
         editingNoteId: this.editingNoteId || null,
@@ -3421,7 +3989,24 @@ class NoteApp {
         attachments: Array.isArray(this.currentAttachments) ? this.currentAttachments : []
       };
       localStorage.setItem("note_editor_draft", JSON.stringify(draft));
-    } catch {}
+    } catch {
+      try {
+        const minimalDraft = {
+          editingNoteId: this.editingNoteId || null,
+          title: this.noteTitleInput?.value || "",
+          content: this.noteContentInput?.value || "",
+          category: this.noteCategorySelect?.value || "",
+          color: this.selectedColor || "default",
+          bgImage: this.selectedBg === "custom" ? "none" : (this.selectedBg || "none"),
+          bgCustom: this.selectedBg === "solid" ? (this.customBgData || null) : null,
+          starred: Boolean(this.isStarred),
+          pinned: Boolean(this.isPinned),
+          password: this.notePasswordInput?.value || "",
+          attachments: []
+        };
+        localStorage.setItem("note_editor_draft", JSON.stringify(minimalDraft));
+      } catch {}
+    }
   }
 
   clearEditorDraft() {
@@ -3434,7 +4019,12 @@ class NoteApp {
       if (!raw) return;
       const draft = JSON.parse(raw);
       if (!draft || typeof draft !== "object") return;
-      this.openEditor(draft.editingNoteId || null);
+      this.isRestoringDraft = true;
+      try {
+        this.openEditor(draft.editingNoteId || null);
+      } finally {
+        this.isRestoringDraft = false;
+      }
       this.noteTitleInput.value = draft.title || "";
       this.noteContentInput.value = draft.content || "";
       if (draft.category && this.categories.includes(draft.category)) {
@@ -3475,7 +4065,7 @@ class NoteApp {
     const content = this.noteContentInput.value.trim();
     const password = this.notePasswordInput.value.trim();
 
-    if (!title && !content) {
+    if (!title && !content && !(this.currentAttachments && this.currentAttachments.length)) {
       this.closeEditor();
       return;
     }
@@ -3525,6 +4115,7 @@ class NoteApp {
       this.notes.unshift(newNote);
     }
 
+    this.touchCategory(this.noteCategorySelect.value);
     this.saveNotes();
     this.closeEditor();
     this.render();
@@ -3665,11 +4256,22 @@ class NoteApp {
   // FEATURE 1: SMART LISTS & AUTO-BULLETS
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   setupAutoFormatting() {
-    if (!this.noteContentInput) return;
+    if (this.noteContentInput) {
+      this.attachAutoFormatting(this.noteContentInput, () => this.updateTextStats());
+    }
+    if (this.chatInput) {
+      this.attachAutoFormatting(this.chatInput, () => {
+        this.chatInput.style.height = "auto";
+        this.chatInput.style.height = `${Math.min(this.chatInput.scrollHeight, 160)}px`;
+      });
+    }
+  }
+
+  attachAutoFormatting(ta, onUpdate) {
+    if (!ta) return;
 
     // Convert "- " or "* " at line start to "• "
-    this.noteContentInput.addEventListener("input", () => {
-      const ta = this.noteContentInput;
+    ta.addEventListener("input", () => {
       const val = ta.value;
       const selStart = ta.selectionStart;
       const lineStart = val.lastIndexOf("\n", selStart - 1) + 1;
@@ -3681,39 +4283,33 @@ class NoteApp {
         ta.value = beforeLine + "• " + afterCursor;
         const newPos = lineStart + 2;
         ta.setSelectionRange(newPos, newPos);
-        this.updateTextStats();
+        if (onUpdate) onUpdate();
       }
     });
 
     // Enter key handling: Continue bullet / numbered list or exit on empty
-    this.noteContentInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const ta = this.noteContentInput;
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
         const val = ta.value;
         const selStart = ta.selectionStart;
         const selEnd = ta.selectionEnd;
         if (selStart !== selEnd) return;
 
         const lineStart = val.lastIndexOf("\n", selStart - 1) + 1;
-        let lineEnd = val.indexOf("\n", selStart);
-        if (lineEnd === -1) lineEnd = val.length;
         const beforeCursor = val.substring(lineStart, selStart);
 
-        // Bullet check
         const bulletMatch = beforeCursor.match(/^(\s*)•\s*(.*)$/);
         if (bulletMatch) {
+          if (ta === this.chatInput) e.stopImmediatePropagation();
           e.preventDefault();
           const indent = bulletMatch[1];
           const textAfter = bulletMatch[2].trim();
-
-          // If bullet has no text, remove it and end list
           if (!textAfter && beforeCursor.trim() === "•") {
             const beforeLine = val.substring(0, lineStart);
             const afterCursor = val.substring(selStart);
             ta.value = beforeLine + afterCursor;
             ta.setSelectionRange(lineStart, lineStart);
           } else {
-            // Continue bullet
             const insertion = "\n" + indent + "• ";
             const before = val.substring(0, selStart);
             const after = val.substring(selStart);
@@ -3721,26 +4317,23 @@ class NoteApp {
             const newPos = selStart + insertion.length;
             ta.setSelectionRange(newPos, newPos);
           }
-          this.updateTextStats();
+          if (onUpdate) onUpdate();
           return;
         }
 
-        // Numbered list check: e.g. "1. " or "2. "
         const numMatch = beforeCursor.match(/^(\s*)(\d+)\.\s*(.*)$/);
         if (numMatch) {
+          if (ta === this.chatInput) e.stopImmediatePropagation();
           e.preventDefault();
           const indent = numMatch[1];
           const num = parseInt(numMatch[2], 10);
           const textAfter = numMatch[3].trim();
-
-          // If empty number item, remove and exit list
           if (!textAfter && beforeCursor.trim() === `${num}.`) {
             const beforeLine = val.substring(0, lineStart);
             const afterCursor = val.substring(selStart);
             ta.value = beforeLine + afterCursor;
             ta.setSelectionRange(lineStart, lineStart);
           } else {
-            // Next number
             const nextNum = num + 1;
             const insertion = `\n${indent}${nextNum}. `;
             const before = val.substring(0, selStart);
@@ -3749,8 +4342,7 @@ class NoteApp {
             const newPos = selStart + insertion.length;
             ta.setSelectionRange(newPos, newPos);
           }
-          this.updateTextStats();
-          return;
+          if (onUpdate) onUpdate();
         }
       }
     });
@@ -3764,7 +4356,7 @@ class NoteApp {
       if (!trimmed) {
         return '<div style="height: 6px;"></div>';
       }
-      if (/^-{3,}$/.test(trimmed)) {
+      if (/^[-─]{3,}$/.test(trimmed)) {
         return '<hr class="note-content-divider" />';
       }
       // Bullet item

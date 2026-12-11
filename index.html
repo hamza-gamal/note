@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -139,25 +139,11 @@
             <button type="button" id="changeNameBtn" class="user-dropdown-item" style="display:none">
               <i class="fa-regular fa-id-card"></i><span data-i18n="profile">Profile</span>
             </button>
-            <div class="profile-name-editor" id="profileNameEditor" style="display:none">
-              <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
-              <input id="profileNameInput" type="text" maxlength="60" autocomplete="name" />
-              <div class="profile-name-actions">
-                <button type="button" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
-                <button type="button" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save name</button>
-              </div>
-            </div>
-            <button type="button" id="changeAvatarBtn" class="user-dropdown-item" style="display:none">
-              <i class="fa-solid fa-camera"></i><span data-i18n="changePhoto">Change photo</span>
-            </button>
             <button type="button" id="settingsOpenBtn" class="user-dropdown-item">
               <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
             </button>
             <button type="button" id="dropdownSignInBtn" class="user-dropdown-item">
               <i class="fa-solid fa-arrow-right-to-bracket"></i><span data-i18n="signIn">Sign In</span>
-            </button>
-            <button type="button" id="linkPhoneBtn" class="user-dropdown-item" style="display:none">
-              <i class="fa-solid fa-mobile-screen-button"></i><span data-i18n="linkPhone">Add phone sign-in</span>
             </button>
             <button type="button" id="linkEmailBtn" class="user-dropdown-item" style="display:none">
               <i class="fa-solid fa-envelope"></i><span data-i18n="linkEmail">Add email and password</span>
@@ -275,6 +261,63 @@
             <span data-i18n="createFirstNote">Create a Note</span>
           </button>
         </div>
+        <!-- Chat Mode Workspace -->
+        <section class="chat-workspace" id="chatWorkspace" hidden>
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-composer" id="chatComposerForm">
+            <div class="chat-composer-box">
+              <div class="chat-title-wrap" id="chatTitleWrap" hidden>
+                <input type="text" id="chatTitleInput" class="chat-title-input" placeholder="Title (optional)..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
+                <button type="button" class="chat-title-close" id="chatTitleCloseBtn" aria-label="Hide title"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="chat-title-wrap" id="chatPasswordWrap" hidden>
+                <i class="fa-solid fa-lock" style="color: var(--primary); font-size: 0.82rem;"></i>
+                <input type="password" id="chatPasswordInput" class="chat-title-input" placeholder="Lock note with password..." data-i18n-placeholder="enterPasswordPlaceholder" autocomplete="new-password" />
+                <button type="button" class="chat-title-close" id="chatPasswordCloseBtn" aria-label="Remove password"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="chat-attachments-preview" id="chatAttachmentsPreview" hidden></div>
+              <div class="chat-composer-row">
+                <div class="chat-attach-wrap">
+                  <button type="button" class="chat-tool-btn" id="chatAttachBtn" title="Add attachment or option" aria-label="Add attachment or option" aria-expanded="false">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                  </button>
+                  <div class="chat-attach-menu" id="chatAttachMenu" hidden role="menu">
+                    <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><i class="fa-solid fa-image"></i><span data-i18n="addPhoto">Photo</span></button>
+                    <button type="button" class="chat-attach-item" id="chatAddFileBtn"><i class="fa-solid fa-paperclip"></i><span data-i18n="attachFile">File</span></button>
+                    <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><i class="fa-solid fa-heading"></i><span data-i18n="chatAddTitle">Add title</span></button>
+                    <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><i class="fa-solid fa-lock"></i><span data-i18n="chatAddLock">Password</span></button>
+                  </div>
+                </div>
+                <input type="file" id="chatMediaInput" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
+                <div class="chat-category-wrap" id="chatCategoryWrap">
+                  <button type="button" class="chat-tool-btn" id="chatTargetBadge" title="Choose category" aria-label="Choose category">
+                    <i class="fa-regular fa-folder" aria-hidden="true"></i>
+                  </button>
+                  <div class="chat-category-menu" id="chatCategoryMenu" hidden role="menu"></div>
+                </div>
+                <textarea id="chatInput" class="chat-composer-input" rows="1" placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></textarea>
+                <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
+                  <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                </button>
+                <button type="submit" class="chat-send-btn" id="chatSendBtn" title="Send" aria-label="Send">
+                  <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="chat-recording-bar" id="chatRecordingBar" hidden>
+                <button type="button" class="chat-rec-cancel" id="chatVoiceCancelBtn" title="Cancel" aria-label="Cancel recording">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+                <div class="chat-rec-wave" id="chatVoiceWave" aria-hidden="true"></div>
+                <button type="button" class="chat-rec-stop" id="chatVoiceStopBtn" title="Attach voice note" aria-label="Stop and attach">
+                  <i class="fa-solid fa-stop" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="chat-send-btn chat-rec-send" id="chatVoiceSendBtn" title="Send voice note" aria-label="Send voice note">
+                  <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
       </section>
     </main>
   </div>
@@ -317,6 +360,16 @@
               <i class="fa-solid fa-sun" id="themeIcon"></i>
             </button>
           </div>
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="chatModeTitle">Chat Mode</strong>
+              <p data-i18n="chatModeDesc">View each category as a continuous ChatGPT-style conversation with yourself.</p>
+            </div>
+            <label class="settings-switch" aria-label="Chat Mode">
+              <input type="checkbox" id="chatModeToggle" />
+              <span class="settings-switch-slider"></span>
+            </label>
+          </div>
         </section>
         <section class="settings-group">
           <h3 data-i18n="settingsLanguage">Language</h3>
@@ -326,15 +379,10 @@
               <p data-i18n="settingsLanguageDesc">Choose English or Arabic. Layout direction updates automatically.</p>
             </div>
             <div class="dropdown-wrapper">
-              <button class="topbar-btn" id="langSelectorBtn" type="button" title="Change language">
+              <button class="topbar-btn" id="langSelectorBtn" type="button" title="Switch language">
                 <i class="fa-solid fa-language"></i>
                 <span id="currentLangLabel">English</span>
-                <i class="fa-solid fa-chevron-down caret-icon"></i>
               </button>
-              <div class="dropdown-menu" id="langMenu">
-                <button class="dropdown-item active" data-lang="en" type="button"><span>🇺🇸 English</span></button>
-                <button class="dropdown-item" data-lang="ar" type="button"><span>🇪🇬 العربية</span></button>
-              </div>
             </div>
           </div>
         </section>
@@ -373,6 +421,48 @@
     </div>
   </div>
 
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card settings-modal-card profile-modal-card">
+      <div class="settings-modal-header">
+        <div>
+          <h2 id="profileModalTitle" data-i18n="profile">Profile</h2>
+          <p id="profileModalSubtitle" data-i18n="profileSubtitle">Manage your account details.</p>
+        </div>
+        <button type="button" class="icon-btn" id="profileModalCloseBtn" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="settings-modal-body">
+        <section class="settings-group">
+          <div class="profile-modal-avatar-row">
+            <div class="profile-modal-avatar" id="profileModalAvatar"><i class="fa-solid fa-user"></i></div>
+            <div class="profile-modal-avatar-meta">
+              <strong id="profileModalDisplayName">Local guest</strong>
+              <button type="button" class="btn btn-secondary profile-photo-btn" id="changeAvatarBtn">
+                <i class="fa-solid fa-camera"></i><span data-i18n="changePhoto">Change photo in the app</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-group">
+          <div class="profile-field-group">
+            <label for="profileModalEmail" data-i18n="emailLabel">Email</label>
+            <input id="profileModalEmail" type="text" class="profile-modal-input" readonly />
+          </div>
+          <div class="profile-field-group">
+            <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
+            <input id="profileNameInput" type="text" class="profile-modal-input" maxlength="60" autocomplete="name" />
+          </div>
+          <div class="profile-modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- Note Editor Modal -->
   <div class="modal" id="editorModal">
     <div class="modal-card editor-modal-card">
@@ -392,6 +482,11 @@
             <i class="fa-solid fa-thumbtack" id="modalPinIcon"></i>
           </button>
           
+          <!-- Delete Button (visible when editing existing note) -->
+          <button type="button" class="icon-btn editor-action-btn editor-delete-btn" id="modalDeleteBtn" title="Delete / حذف" hidden>
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+
           <!-- Close Button -->
           <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
             <i class="fa-solid fa-xmark"></i>
@@ -725,7 +820,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=5"></script>
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
