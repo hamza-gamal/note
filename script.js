@@ -1063,8 +1063,10 @@ class NoteApp {
       if (isOpen) {
         this.userProfileDropdown.style.display = "none";
         this.userProfileDropdown.classList.remove("rail-anchored");
+        this.authBtn?.parentElement?.appendChild(this.userProfileDropdown);
         this.authBtn?.setAttribute("aria-expanded", "false");
       } else {
+        document.body.appendChild(this.userProfileDropdown);
         this.userProfileDropdown.classList.add("rail-anchored");
         this.userProfileDropdown.style.display = "block";
         this.authBtn?.setAttribute("aria-expanded", "true");
@@ -1077,6 +1079,7 @@ class NoteApp {
         && !e.target.closest("#railAuthBtn")) {
         this.userProfileDropdown.style.display = "none";
         this.userProfileDropdown.classList.remove("rail-anchored");
+        this.authBtn?.parentElement?.appendChild(this.userProfileDropdown);
         this.authBtn?.setAttribute("aria-expanded", "false");
       }
     });
@@ -2369,7 +2372,11 @@ class NoteApp {
   toggleSidebar(open) {
     if (open) {
       this.closeRailPopover();
-      this.userProfileDropdown?.classList.remove("rail-anchored");
+      if (this.userProfileDropdown?.classList.contains("rail-anchored")) {
+        this.userProfileDropdown.style.display = "none";
+        this.userProfileDropdown.classList.remove("rail-anchored");
+        this.authBtn?.parentElement?.appendChild(this.userProfileDropdown);
+      }
     }
     if (window.innerWidth <= 860) {
       this.sidebar.classList.toggle("open", open);
@@ -4745,6 +4752,7 @@ class NoteApp {
   // FEATURE 3: DETERMINISTIC MASTER CLOUD SYNC ACROSS ALL DEVICES
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   async autoSyncAccount() {
+    if (window.location.protocol === "file:") return;
     const bridge = window.CodevFirebase;
     if (!bridge) {
       if (this.currentUser?.firebaseUid) {

@@ -7190,6 +7190,23 @@ body[data-theme="light"] .chat-att-chip {
 body[data-theme="light"] .chat-att-chip button {
   color: #52525b;
 }
+
+/* Prevent editor footer Save button from overflowing on tablet viewports (769px-900px) */
+#editorModal .modal-card.editor-modal-card {
+  max-width: min(760px, calc(100vw - 24px)) !important;
+}
+@media (max-width: 900px) {
+  .editor-modal-footer {
+    flex-wrap: wrap !important;
+    gap: 10px 12px !important;
+  }
+  .editor-footer-right {
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    max-width: 100% !important;
+    margin-inline-start: auto !important;
+  }
+}
 .chat-composer-box {
   display: flex;
   flex-direction: column;
