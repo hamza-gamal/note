@@ -8,9 +8,9 @@
   <!-- Google Fonts & Font Awesome for icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=33" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -207,12 +207,12 @@
         <div class="view-header">
           <div>
             <h1 class="view-title" id="currentViewTitle">All Notes</h1>
-            <p class="view-subtitle" id="currentViewSubtitle">Private, safe, local in your browser without internet.</p>
+            <p class="view-subtitle" id="currentViewSubtitle">Write freely on this device, or sign in to sync &amp; back up across all your devices.</p>
           </div>
           <div class="view-controls">
             <div class="stats-pill">
               <i class="fa-solid fa-database"></i>
-              <span id="storageStatsText">0 notes stored locally</span>
+              <span id="storageStatsText">Sign in to save notes</span>
             </div>
           </div>
         </div>
@@ -252,7 +252,7 @@
             </svg>
           </div>
           <h3 data-i18n="noNotesTitle">No notes found</h3>
-          <p data-i18n="noNotesDesc">Create your first note now. Sign in to sync it across your devices.</p>
+          <p data-i18n="noNotesDesc">Write freely as a guest on this device, or sign in anytime to sync &amp; back up across all your devices.</p>
           <button class="btn btn-primary" id="emptyNewNoteBtn">
             <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
@@ -483,8 +483,8 @@
           </button>
           
           <!-- Delete Button (visible when editing existing note) -->
-          <button type="button" class="icon-btn editor-action-btn editor-delete-btn" id="modalDeleteBtn" title="Delete / حذف" hidden>
-            <i class="fa-regular fa-trash-can"></i>
+          <button type="button" class="icon-btn editor-action-btn editor-options-btn" id="modalOptionsBtn" title="Note options" hidden>
+            <i class="fa-solid fa-gear"></i>
           </button>
 
           <!-- Close Button -->
@@ -680,24 +680,43 @@
   </div>
 
   <!-- Note Settings Context Menu (Delete, Edit, Copy, Download TXT) -->
-  <div class="context-menu" id="noteMenu">
-    <button class="context-item" id="menuEdit">
-      <i class="fa-solid fa-pen-to-square"></i>
-      <span data-i18n="edit">Edit</span>
-    </button>
-    <button class="context-item" id="menuCopy">
-      <i class="fa-solid fa-copy"></i>
-      <span data-i18n="copy">Copy Content</span>
-    </button>
-    <button class="context-item" id="menuDownload">
-      <i class="fa-solid fa-file-arrow-down"></i>
-      <span data-i18n="downloadTxt">Download as .txt</span>
-    </button>
-    <div class="context-divider"></div>
-    <button class="context-item text-danger" id="menuDelete">
-      <i class="fa-solid fa-trash-can"></i>
-      <span data-i18n="delete">Delete</span>
-    </button>
+  <div class="context-menu" id="noteMenu" data-view="main">
+    <div id="noteMenuMain">
+      <button class="context-item" id="menuEdit">
+        <svg class="square-pen-icon context-edit-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+          <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+        </svg>
+        <span data-i18n="edit">Edit</span>
+      </button>
+      <button class="context-item" id="menuCopy" aria-expanded="false">
+        <i class="fa-solid fa-copy"></i>
+        <span data-i18n="copy">Copy</span>
+        <i class="fa-solid fa-chevron-right context-submenu-arrow" aria-hidden="true"></i>
+      </button>
+      <button class="context-item" id="menuDownload">
+        <i class="fa-solid fa-file-arrow-down"></i>
+        <span data-i18n="downloadTxt">Download as .txt</span>
+      </button>
+      <div class="context-divider"></div>
+      <button class="context-item text-danger" id="menuDelete">
+        <i class="fa-solid fa-trash-can"></i>
+        <span data-i18n="delete">Delete</span>
+      </button>
+    </div>
+    <div class="context-menu-copy-view" id="copySubmenuPanel">
+      <button type="button" class="context-item context-menu-back" id="copyMenuBack" aria-label="Back to note options">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span data-i18n="copy">Copy</span>
+      </button>
+      <button class="context-item" id="menuCopyImg" data-copy-mode="image" hidden>
+        <i class="fa-regular fa-image"></i>
+        <span data-i18n="copyImg">Copy Img</span>
+      </button>
+      <button class="context-item" data-copy-mode="content" data-i18n="copyContentOnly">Copy Content</button>
+      <button class="context-item" data-copy-mode="title" data-i18n="copyTitle">Copy Title</button>
+      <button class="context-item" data-copy-mode="both" data-i18n="copyTitleAndContent">Copy Title &amp; Content</button>
+    </div>
   </div>
 
   <!-- Notification Toast with Undo Action -->
@@ -710,6 +729,17 @@
       <i class="fa-solid fa-rotate-left"></i>
       <span id="toastUndoText">Undo</span>
     </button>
+  </div>
+
+  <div id="firstNotePrompt" class="custom-modal-backdrop first-note-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="firstNotePromptTitle">
+    <div class="first-note-card">
+      <button type="button" class="auth-close-x" id="firstNotePromptClose" aria-label="Close">&times;</button>
+      <div class="auth-brand-icon"><img src="logo.svg" alt="" /></div>
+      <h2 id="firstNotePromptTitle" data-i18n="firstNoteTitle">Keep your notes with you</h2>
+      <p data-i18n="firstNoteDescription">Sign in to sync and keep your notes across devices, or continue as a guest on this device.</p>
+      <button type="button" class="btn btn-primary first-note-signin" id="firstNoteSignIn" data-i18n="firstNoteSignIn">Sign in to save and sync</button>
+      <button type="button" class="first-note-guest" id="firstNoteGuest" data-i18n="firstNoteGuest">Continue as guest</button>
+    </div>
   </div>
 
   <!-- Authentication method chooser and sign-in forms -->
@@ -820,7 +850,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=5"></script>
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=32"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

@@ -18,7 +18,7 @@ const TRANSLATIONS = {
     exportBackup: "Backup Notes (JSON)",
     importBackup: "Restore Notes",
     mainWebsite: "Hamza Portfolio",
-    privacyBadge: "Notes are saved on this device",
+    privacyBadge: "Guest notes stay here. Sign in to sync across devices.",
     cloudSavedBadge: "Synced with your Google account",
     cloudSyncing: "Syncing with your Google account...",
     cloudSyncFailed: "Cloud sync failed. Your notes are still saved on this device.",
@@ -39,11 +39,11 @@ const TRANSLATIONS = {
     deleteCategory: "Delete category",
     categoryOptions: "Category options",
     allNotesTitle: "All Notes",
-    allNotesSubtitle: "A calm, simple space for your thoughts.",
+    allNotesSubtitle: "Saved locally as a guest — sign in anytime to sync & back up across devices.",
     starredNotesTitle: "Starred Notes",
     starredNotesSubtitle: "Your pinned favorite thoughts and tasks.",
     noNotesTitle: "What would you like to keep?",
-    noNotesDesc: "Your thoughts, photos, and recordings stay saved on this device.",
+    noNotesDesc: "Write freely as a guest on this device, or sign in anytime to sync & back up across all your devices.",
     emptySearchTitle: "No matching notes",
     emptySearchDesc: "Try a different search, or create a new note.",
     createFirstNote: "Create a Note",
@@ -60,7 +60,7 @@ const TRANSLATIONS = {
     files: "Files",
     mediaEmpty: "Media you add to notes will appear here.",
     localGuest: "Local guest",
-    localStorageOnly: "Saved on this device",
+    localStorageOnly: "Guest · saved here; sign in to sync",
     localAccount: "Local account",
     cloudAccount: "Connected account",
     profile: "Profile",
@@ -90,11 +90,12 @@ const TRANSLATIONS = {
     profileNameSaved: "Your display name was updated.",
     profilePhotoSaved: "Your photo in the app was updated.",
     edit: "Edit",
-    copy: "Copy Content",
+    copy: "Copy",
     downloadTxt: "Download as .txt",
     delete: "Delete",
     confirmDelete: "Are you sure you want to delete this note?",
     copiedSuccess: "Note copied to clipboard!",
+    copyFailed: "Could not copy this note.",
     savedSuccess: "Note saved successfully!",
     deletedSuccess: "Note deleted",
     undo: "Undo",
@@ -126,7 +127,7 @@ const TRANSLATIONS = {
     lockedNoteHiddenTitle: "Locked Note",
     clickToUnlock: "Click to unlock and view content",
     protectedBadge: "Protected",
-    signIn: "Sign In",
+    signIn: "Sign in",
     signOut: "Sign Out",
     signedInAs: "Signed in as",
     signedOutSuccess: "Signed out successfully",
@@ -216,8 +217,22 @@ const TRANSLATIONS = {
     chatModeTitle: "Chat Mode",
     chatModeDesc: "View each category as a continuous conversation with yourself.",
     chatPlaceholder: "Write a note...",
+    chatWelcomeTitle: "What would you like to note?",
+    chatWelcomeDescription: "Start with a thought, task, or reminder.",
     chatAddTitle: "Add title",
     chatAddLock: "Password",
+    copyImg: "Copy Img",
+    copyTitle: "Copy Title",
+    copyContentOnly: "Copy Content",
+    copyTitleAndContent: "Copy Title & Content",
+    firstNoteTitle: "Keep your notes with you",
+    firstNoteDescription: "Sign in to sync and keep your notes across devices, or continue as a guest on this device.",
+    firstNoteSignIn: "Sign in to save and sync",
+    firstNoteGuest: "Continue as guest",
+    signInToSaveNotes: "Sign in to save notes",
+    noNotesYet: "No notes yet",
+    imageCopied: "Image copied!",
+    imageCopyFailed: "Could not copy image.",
     syncLinked: "Device linked! All notes synced.",
     syncError: "Sync error. Please try again.",
   },
@@ -233,7 +248,7 @@ const TRANSLATIONS = {
     exportBackup: "نسخ احتياطي (JSON)",
     importBackup: "استعادة الملاحظات",
     mainWebsite: "موقع حمزة الرئيسي",
-    privacyBadge: "ملاحظات محفوظة على هذا الجهاز",
+    privacyBadge: "الضيف يحفظ هنا؛ سجّل الدخول لمزامنة ملاحظاتك بين أجهزتك",
     cloudSavedBadge: "مزامنة مع حساب Google",
     cloudSyncing: "جارٍ مزامنة الملاحظات مع حساب Google...",
     cloudSyncFailed: "فشلت المزامنة السحابية. ملاحظاتك ما زالت محفوظة على هذا الجهاز.",
@@ -254,11 +269,11 @@ const TRANSLATIONS = {
     deleteCategory: "حذف التصنيف",
     categoryOptions: "خيارات التصنيف",
     allNotesTitle: "كل الملاحظات",
-    allNotesSubtitle: "اكتب أفكارك ورتّبها في مساحة هادئة وبسيطة.",
+    allNotesSubtitle: "تُحفظ محلياً كضيف — سجّل الدخول في أي وقت للمزامنة والنسخ الاحتياطي بين أجهزتك.",
     starredNotesTitle: "الملاحظات المميزة بنجمة",
     starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
     noNotesTitle: "إيه اللي تحب تحتفظ بيه؟",
-    noNotesDesc: "أفكارك وصورك وتسجيلاتك بتفضل محفوظة على الجهاز ده.",
+    noNotesDesc: "اكتب بحرية كضيف على هذا الجهاز، أو سجّل الدخول في أي وقت للمزامنة والنسخ الاحتياطي بين أجهزتك.",
     emptySearchTitle: "مفيش ملاحظات مطابقة",
     emptySearchDesc: "جرّب كلمة بحث مختلفة أو اكتب ملاحظة جديدة.",
     createFirstNote: "إضافة ملاحظة جديدة",
@@ -275,7 +290,7 @@ const TRANSLATIONS = {
     files: "الملفات",
     mediaEmpty: "الوسائط اللي تضيفها لملاحظاتك هتظهر هنا.",
     localGuest: "ضيف على الجهاز",
-    localStorageOnly: "محفوظة على الجهاز ده",
+    localStorageOnly: "ضيف · محفوظة هنا؛ سجّل للمزامنة",
     localAccount: "حساب محلي",
     cloudAccount: "حساب متصل",
     profile: "الملف الشخصي",
@@ -305,11 +320,12 @@ const TRANSLATIONS = {
     profileNameSaved: "تم تحديث الاسم الظاهر.",
     profilePhotoSaved: "تم تحديث الصورة داخل الموقع.",
     edit: "تعديل",
-    copy: "نسخ المحتوى",
+    copy: "نسخ",
     downloadTxt: "تحميل كملف نصي (.txt)",
     delete: "حذف",
     confirmDelete: "هل أنت متأكد من رغبتك في حذف هذه الملاحظة؟",
     copiedSuccess: "تم نسخ محتوى الملاحظة بنجاح!",
+    copyFailed: "تعذر نسخ هذه الملاحظة.",
     savedSuccess: "تم حفظ الملاحظة بنجاح!",
     deletedSuccess: "تم حذف الملاحظة",
     undo: "تراجع",
@@ -431,8 +447,22 @@ const TRANSLATIONS = {
     chatModeTitle: "وضع المحادثة",
     chatModeDesc: "اعرض كل تصنيف كمحادثة متواصلة مع نفسك مثل شات جي بي تي.",
     chatPlaceholder: "اكتب ملاحظة...",
+    chatWelcomeTitle: "ما الذي تود تدوينه؟",
+    chatWelcomeDescription: "ابدأ بفكرة أو مهمة أو تذكير.",
     chatAddTitle: "إضافة عنوان",
     chatAddLock: "كلمة مرور",
+    copyImg: "نسخ الصورة",
+    copyTitle: "نسخ العنوان",
+    copyContentOnly: "نسخ المحتوى",
+    copyTitleAndContent: "نسخ العنوان والمحتوى",
+    firstNoteTitle: "احتفظ بملاحظاتك معك",
+    firstNoteDescription: "سجّل الدخول لمزامنة ملاحظاتك بين أجهزتك، أو تابع كضيف على هذا الجهاز.",
+    firstNoteSignIn: "سجّل الدخول للحفظ والمزامنة",
+    firstNoteGuest: "المتابعة كضيف",
+    signInToSaveNotes: "سجّل الدخول لحفظ الملاحظات",
+    noNotesYet: "لا توجد ملاحظات بعد",
+    imageCopied: "تم نسخ الصورة!",
+    imageCopyFailed: "تعذر نسخ الصورة.",
     syncLinked: "تم ربط الجهاز بنجاح ومزامنة كافة الملاحظات!",
     syncError: "حدث خطأ أثناء المزامنة، يرجى المحاولة لاحقاً.",
   }
@@ -483,6 +513,7 @@ class NoteApp {
     this.searchQuery = "";
     this.mediaFilter = localStorage.getItem("note_media_filter") || "all";
     this.editingNoteId = null;
+    this.pendingFirstNoteAction = null;
     this.selectedColor = "default";
     this.isPinned = false;
     this.isStarred = false;
@@ -797,6 +828,8 @@ class NoteApp {
     this.currentViewTitle = document.getElementById("currentViewTitle");
     this.currentViewSubtitle = document.getElementById("currentViewSubtitle");
     this.storageStatsText = document.getElementById("storageStatsText");
+    this.storageStatsPill = this.storageStatsText?.closest(".stats-pill");
+    this.storageStatsIcon = this.storageStatsPill?.querySelector("i");
     this.notesGrid = document.getElementById("notesGrid");
     this.emptyState = document.getElementById("emptyState");
     this.mediaLibrary = document.getElementById("mediaLibrary");
@@ -816,7 +849,7 @@ class NoteApp {
     this.modalStarBtn = document.getElementById("modalStarBtn");
     this.modalStarIcon = document.getElementById("modalStarIcon");
     this.modalPinBtn = document.getElementById("modalPinBtn");
-    this.modalDeleteBtn = document.getElementById("modalDeleteBtn");
+    this.modalOptionsBtn = document.getElementById("modalOptionsBtn");
     this.modalPinIcon = document.getElementById("modalPinIcon");
     this.modalCloseBtn = document.getElementById("modalCloseBtn");
     this.modalCancelBtn = document.getElementById("modalCancelBtn");
@@ -848,8 +881,13 @@ class NoteApp {
 
     // Context Menu
     this.noteMenu = document.getElementById("noteMenu");
+    this.noteMenu.addEventListener("click", event => event.stopPropagation());
+    this.noteMenuMain = document.getElementById("noteMenuMain");
     this.menuEdit = document.getElementById("menuEdit");
     this.menuCopy = document.getElementById("menuCopy");
+    this.menuCopyImg = document.getElementById("menuCopyImg");
+    this.copySubmenuPanel = document.getElementById("copySubmenuPanel");
+    this.copyMenuBack = document.getElementById("copyMenuBack");
     this.menuDownload = document.getElementById("menuDownload");
     this.menuDelete = document.getElementById("menuDelete");
 
@@ -889,6 +927,10 @@ class NoteApp {
 
     // Auth Modals
     this.authModal = document.getElementById("authModal");
+    this.firstNotePrompt = document.getElementById("firstNotePrompt");
+    this.firstNotePromptClose = document.getElementById("firstNotePromptClose");
+    this.firstNoteSignIn = document.getElementById("firstNoteSignIn");
+    this.firstNoteGuest = document.getElementById("firstNoteGuest");
     this.authCloseBtn = document.getElementById("authCloseBtn");
     this.authModalTitle = document.getElementById("authModalTitle");
     this.authSubtitle = this.authModal?.querySelector(".auth-subtitle");
@@ -1104,7 +1146,9 @@ class NoteApp {
     this.chatInput?.addEventListener("input", () => {
       this.chatInput.style.height = "auto";
       this.chatInput.style.height = `${Math.min(this.chatInput.scrollHeight, 160)}px`;
+      this.updateChatSendButtonState();
     });
+    this.chatTitleInput?.addEventListener("input", () => this.updateChatSendButtonState());
     this.chatAttachBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       if (!this.chatAttachMenu) return;
@@ -1286,6 +1330,16 @@ class NoteApp {
     this.modalCloseBtn.addEventListener("click", () => this.closeEditor());
     this.modalCancelBtn.addEventListener("click", () => this.closeEditor());
     this.modalSaveBtn.addEventListener("click", () => this.saveCurrentNote());
+    this.updateChatSendButtonState();
+    this.storageStatsText?.addEventListener("click", () => {
+      if (!this.notes.length && !this.currentUser?.firebaseUid) this.openAuthModal();
+    });
+    this.storageStatsText?.addEventListener("keydown", event => {
+      if ((event.key === "Enter" || event.key === " ") && !this.notes.length && !this.currentUser?.firebaseUid) {
+        event.preventDefault();
+        this.openAuthModal();
+      }
+    });
 
     this.modalStarBtn.addEventListener("click", () => {
       this.isStarred = !this.isStarred;
@@ -1298,11 +1352,11 @@ class NoteApp {
       this.updateModalBadges();
       this.saveEditorDraft();
     });
-    this.modalDeleteBtn?.addEventListener("click", () => {
+    this.modalOptionsBtn?.addEventListener("click", event => {
+      event.stopPropagation();
       const id = this.editingNoteId;
       if (!id) return;
-      this.closeEditor();
-      this.deleteNote(id);
+      this.openContextMenu(event, id, this.modalOptionsBtn);
     });
 
     this.noteTitleInput?.addEventListener("input", () => this.saveEditorDraft());
@@ -1367,6 +1421,8 @@ class NoteApp {
         this.closeContextMenu();
         if (note && note.password && !note._unlocked) {
           this.openUnlockModal(targetId, "edit");
+        } else if (this.editorModal?.classList.contains("active") && targetId === this.editingNoteId) {
+          return;
         } else {
           this.openEditor(targetId);
         }
@@ -1374,20 +1430,23 @@ class NoteApp {
     });
 
     this.menuCopy.addEventListener("click", () => {
-      if (this.activeContextMenuNoteId) {
-        const note = this.notes.find(n => n.id === this.activeContextMenuNoteId);
-        const targetId = this.activeContextMenuNoteId;
+      this.noteMenu.dataset.view = "copy";
+      this.menuCopy.setAttribute("aria-expanded", "true");
+      this.clampContextMenuToViewport();
+    });
+    this.copyMenuBack.addEventListener("click", () => {
+      this.noteMenu.dataset.view = "main";
+      this.menuCopy.setAttribute("aria-expanded", "false");
+      this.clampContextMenuToViewport();
+    });
+    this.copySubmenuPanel.addEventListener("click", event => {
+      const option = event.target.closest("[data-copy-mode]");
+      if (!option) return;
+      if (option.dataset.copyMode === "image") {
+        this.copyContextImage();
         this.closeContextMenu();
-        if (note) {
-          if (note.password && !note._unlocked) {
-            this.openUnlockModal(targetId, "copy");
-          } else {
-            const textToCopy = `${note.title}\n\n${note.content}`;
-            navigator.clipboard.writeText(textToCopy).then(() => {
-              this.showToast(this.t("copiedSuccess"));
-            });
-          }
-        }
+      } else {
+        this.copyNoteField(option.dataset.copyMode);
       }
     });
 
@@ -1423,6 +1482,12 @@ class NoteApp {
     if (this.authBtn) {
       this.authBtn.addEventListener("click", (e) => this.handleAuthBtnClick(e));
     }
+    this.firstNoteSignIn?.addEventListener("click", () => {
+      this.closeFirstNotePrompt(true);
+      this.openAuthModal();
+    });
+    this.firstNoteGuest?.addEventListener("click", () => this.continueFirstNoteAsGuest());
+    this.firstNotePromptClose?.addEventListener("click", () => this.closeFirstNotePrompt());
     if (this.dropdownSignInBtn) {
       this.dropdownSignInBtn.addEventListener("click", () => {
         this.userProfileDropdown.style.display = "none";
@@ -1578,12 +1643,35 @@ class NoteApp {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          this.selectedBg = "custom";
-          this.customBgData = reader.result;
-          this.bgDots.forEach(d => d.classList.remove("active"));
-          this.bgCustomUploadBtn.classList.add("active");
-          if (this.bgSolidColorBtn) this.bgSolidColorBtn.classList.remove("active");
-          this.updateEditorPreview();
+          const applyDataUrl = (dataUrl) => {
+            this.selectedBg = "custom";
+            this.customBgData = dataUrl;
+            this.bgDots.forEach(d => d.classList.remove("active"));
+            this.bgCustomUploadBtn.classList.add("active");
+            if (this.bgSolidColorBtn) this.bgSolidColorBtn.classList.remove("active");
+            this.updateEditorPreview();
+          };
+          if (reader.result && reader.result.length > 350000) {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 1400;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const scale = maxDim / Math.max(w, h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d")?.drawImage(img, 0, 0, w, h);
+              applyDataUrl(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.onerror = () => applyDataUrl(reader.result);
+            img.src = reader.result;
+          } else {
+            applyDataUrl(reader.result);
+          }
         };
         reader.readAsDataURL(file);
       });
@@ -1656,6 +1744,9 @@ class NoteApp {
       if (e.target === this.authModal) {
         this.closeAuthModal();
       }
+      if (e.target === this.firstNotePrompt) {
+        this.closeFirstNotePrompt();
+      }
       if (e.target === this.settingsModal) {
         this.settingsModal.classList.remove("active");
       }
@@ -1670,6 +1761,16 @@ class NoteApp {
     });
 
     window.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      const target = e.target;
+      const isTypingTarget = target instanceof HTMLElement
+        && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if ((key === "/" || e.code === "Slash") && !isTypingTarget && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openSearch();
+        return;
+      }
       if (e.key === "Escape") {
         this.closeSearch();
         if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
@@ -1679,7 +1780,7 @@ class NoteApp {
         this.closeGoogleOAuthModal();
         this.closeCategoryPicker();
       }
-    });
+    }, true);
   }
 
   // ── Authentication Management (Table-Style Luxury) ──
@@ -1777,10 +1878,30 @@ class NoteApp {
   }
 
   closeAuthModal() {
+    if (!this.currentUser?.firebaseUid) this.pendingFirstNoteAction = null;
     this.clearAuthError();
     window.CodevFirebase?.cancelPhoneVerification();
     this.resetPhoneFormState();
     if (this.authModal) this.authModal.style.display = "none";
+  }
+
+  requestFirstNoteChoice(action) {
+    if (this.currentUser?.firebaseUid || this.notes.length > 0) return false;
+    this.pendingFirstNoteAction = action;
+    if (this.firstNotePrompt) this.firstNotePrompt.style.display = "flex";
+    return true;
+  }
+
+  closeFirstNotePrompt(keepPendingAction = false) {
+    if (this.firstNotePrompt) this.firstNotePrompt.style.display = "none";
+    if (!keepPendingAction) this.pendingFirstNoteAction = null;
+  }
+
+  continueFirstNoteAsGuest() {
+    const action = this.pendingFirstNoteAction;
+    this.pendingFirstNoteAction = null;
+    this.closeFirstNotePrompt(true);
+    action?.();
   }
 
   resetPhoneFormState() {
@@ -2245,6 +2366,7 @@ class NoteApp {
       if (this.currentUser) this.renderAccountAvatar(this.railAuthBtn, this.currentUser.picture || "avatar.png", this.currentUser.name || this.t("account"));
       else this.renderAccountAvatar(this.railAuthBtn, null, this.t("localGuest"));
     }
+    this.renderCounts();
   }
 
   syncProfileModalUI() {
@@ -2303,6 +2425,7 @@ class NoteApp {
     const collapseThreshold = 130;
     const initialWidth = Number.isFinite(saved) && saved >= minimum ? saved : 260;
     this.sidebar.style.width = `${initialWidth}px`;
+    this.sidebar.style.flexBasis = `${initialWidth}px`;
     const collapsedWidth = 54;
     const getMaxWidth = () => Math.min(480, window.innerWidth * 0.6);
     const updateHandlePosition = () => {
@@ -2337,6 +2460,7 @@ class NoteApp {
         const clamped = Math.max(minimum, Math.min(width, maxWidth));
         lastValidWidth = clamped;
         this.sidebar.style.width = `${clamped}px`;
+        this.sidebar.style.flexBasis = `${clamped}px`;
         updateHandlePosition();
         return;
       }
@@ -2344,6 +2468,7 @@ class NoteApp {
         dragging = false;
         document.body.classList.remove("sidebar-resizing");
         this.sidebar.style.width = `${lastValidWidth}px`;
+        this.sidebar.style.flexBasis = `${lastValidWidth}px`;
         this.toggleSidebar(false);
         updateHandlePosition();
         return;
@@ -2351,6 +2476,7 @@ class NoteApp {
       const clamped = Math.max(minimum, Math.min(width, maxWidth));
       lastValidWidth = clamped;
       this.sidebar.style.width = `${clamped}px`;
+      this.sidebar.style.flexBasis = `${clamped}px`;
       updateHandlePosition();
     });
     const finish = () => {
@@ -2360,6 +2486,7 @@ class NoteApp {
       if (document.body.classList.contains("sidebar-collapsed")) return;
       const width = Math.max(minimum, Math.round(this.sidebar.getBoundingClientRect().width));
       this.sidebar.style.width = `${width}px`;
+      this.sidebar.style.flexBasis = `${width}px`;
       localStorage.setItem("note_sidebar_width", String(width));
       updateHandlePosition();
     };
@@ -2382,6 +2509,7 @@ class NoteApp {
       this.sidebar.classList.toggle("open", open);
       this.sidebarOverlay.classList.toggle("active", open);
     } else {
+      this.sidebar.style.flexBasis = open ? (this.sidebar.style.width || "260px") : "0px";
       document.body.classList.toggle("sidebar-collapsed", !open);
       localStorage.setItem("note_sidebar_collapsed", String(!open));
       this.sidebar.classList.remove("open");
@@ -2469,7 +2597,15 @@ class NoteApp {
     if (this.countLocked) {
       this.countLocked.textContent = locked;
     }
-    this.storageStatsText.textContent = `${total} ${this.t("storedCount")}`;
+    const showSignIn = total === 0 && !this.currentUser?.firebaseUid;
+    this.storageStatsText.textContent = total
+      ? `${total} ${this.t("storedCount")}`
+      : this.t(showSignIn ? "signIn" : "noNotesYet");
+    this.storageStatsPill?.classList.toggle("stats-pill-signin", showSignIn);
+    if (this.storageStatsIcon) this.storageStatsIcon.hidden = showSignIn;
+    this.storageStatsText.classList.toggle("storage-stats-action", showSignIn);
+    this.storageStatsText.setAttribute("role", showSignIn ? "button" : "status");
+    this.storageStatsText.tabIndex = showSignIn ? 0 : -1;
   }
 
   closeRailPopover() {
@@ -3057,6 +3193,7 @@ class NoteApp {
   }
 
   renderChatAttachmentsPreview() {
+    this.updateChatSendButtonState();
     if (!this.chatAttachmentsPreview) return;
     this.chatAttachmentsPreview.innerHTML = "";
     this.chatAttachmentsPreview.hidden = this.chatPendingAttachments.length === 0;
@@ -3077,22 +3214,58 @@ class NoteApp {
     });
   }
 
+  updateChatSendButtonState() {
+    if (!this.chatSendBtn) return;
+    const hasContent = Boolean(
+      this.chatInput?.value.trim()
+      || this.chatTitleInput?.value.trim()
+      || this.chatPendingAttachments.length
+    );
+    this.chatSendBtn.classList.toggle("has-content", hasContent);
+  }
+
+  compressImageDataUrl(dataUrl, maxDim = 1400, quality = 0.78) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/") || dataUrl.length <= 350000) {
+        resolve(dataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d")?.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
   handleChatMediaInput(e) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     files.forEach(file => {
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         const type = file.type.startsWith("image/") ? "image"
           : file.type.startsWith("video/") ? "video"
           : file.type.startsWith("audio/") ? "audio" : "file";
+        const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
         this.chatPendingAttachments.push({
           id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
           type,
           name: file.name,
           mimeType: file.type,
           size: file.size,
-          dataUrl: reader.result
+          dataUrl
         });
         this.renderChatAttachmentsPreview();
       };
@@ -3281,10 +3454,15 @@ class NoteApp {
     bubble.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      this.openContextMenu(e, note.id);
+      const imgEl = e.target.closest('[data-action="view-image"]')?.querySelector("img") || (e.target.tagName === "IMG" ? e.target : null);
+      this.openContextMenu(e, note.id, null, imgEl?.src || null);
     });
 
     bubble.addEventListener("click", (e) => {
+      if (e.target.closest("a.note-inline-link")) {
+        e.stopPropagation();
+        return;
+      }
       const actionEl = e.target.closest("[data-action]");
       if (actionEl?.dataset.action === "play-voice") {
         e.stopPropagation();
@@ -3325,7 +3503,11 @@ class NoteApp {
     if (chronological.length === 0) {
       const empty = document.createElement("div");
       empty.className = "chat-empty-state";
-      empty.textContent = this.t("noNotesDesc");
+      const title = document.createElement("h2");
+      title.textContent = this.t("chatWelcomeTitle");
+      const description = document.createElement("p");
+      description.textContent = this.t("chatWelcomeDescription");
+      empty.append(title, description);
       this.chatMessages.appendChild(empty);
       return;
     }
@@ -3342,8 +3524,15 @@ class NoteApp {
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(note);
       });
-      groups.forEach((groupNotes, catName) => {
-        if (!groupNotes.length) return;
+      const orderedGroups = [...groups.entries()]
+        .filter(([, groupNotes]) => groupNotes.length > 0)
+        .map(([catName, groupNotes]) => {
+          const latestTs = Math.max(...groupNotes.map(n => this.timestampMillis(n.updatedAt || n.createdAt)));
+          return { catName, groupNotes, latestTs };
+        })
+        .sort((a, b) => a.latestTs - b.latestTs);
+
+      orderedGroups.forEach(({ catName, groupNotes }) => {
         const header = document.createElement("div");
         header.className = "chat-group-header";
         header.innerHTML = `<span><i class="fa-regular fa-folder" aria-hidden="true"></i>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
@@ -3359,13 +3548,14 @@ class NoteApp {
     }
   }
 
-  sendChatMessage() {
+  sendChatMessage(skipFirstNotePrompt = false) {
     if (!this.chatInput) return;
     const text = this.chatInput.value.trim();
     const title = this.chatTitleInput ? this.chatTitleInput.value.trim() : "";
     const password = this.chatPasswordInput ? this.chatPasswordInput.value.trim() : "";
     const attachments = [...this.chatPendingAttachments];
     if (!text && !title && attachments.length === 0) return;
+    if (!skipFirstNotePrompt && this.requestFirstNoteChoice(() => this.sendChatMessage(true))) return;
 
     const now = new Date().toISOString();
     const targetCategory = this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)
@@ -3649,8 +3839,21 @@ class NoteApp {
       `;
     }
 
+    card.addEventListener("contextmenu", (e) => {
+      const imgEl = e.target.closest('[data-action="view-image"]')?.querySelector("img") || (e.target.tagName === "IMG" ? e.target : null);
+      if (imgEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openContextMenu(e, note.id, null, imgEl.src);
+      }
+    });
+
     // Click on card opens editor (or unlock modal if password-protected)
     card.addEventListener("click", (e) => {
+      if (e.target.closest("a.note-inline-link")) {
+        e.stopPropagation();
+        return;
+      }
       const actionEl = e.target.closest("[data-action]");
       const action = actionEl?.dataset.action;
       if (action === "star") {
@@ -3682,8 +3885,13 @@ class NoteApp {
   }
 
   // --- Context Menu Settings (Edit, Copy, Delete, Download) ---
-  openContextMenu(event, noteId, triggerBtn = null) {
+  openContextMenu(event, noteId, triggerBtn = null, imgSrc = null) {
     this.activeContextMenuNoteId = noteId;
+    this.noteMenu.dataset.view = "main";
+    this.menuCopy.setAttribute("aria-expanded", "false");
+    const noteImage = this.notes.find(note => note.id === noteId)?.attachments?.find(item => item.type === "image");
+    this.activeContextMenuImgSrc = imgSrc || noteImage?.dataUrl || (noteImage ? `media:${noteImage.id}` : null);
+    if (this.menuCopyImg) this.menuCopyImg.hidden = !this.activeContextMenuImgSrc;
     if (triggerBtn) {
       const rect = triggerBtn.getBoundingClientRect();
       const isRtl = this.currentLanguage === "ar";
@@ -3705,11 +3913,81 @@ class NoteApp {
       this.noteMenu.style.top = `${Math.max(12, y)}px`;
     }
     this.noteMenu.classList.add("show");
+    this.clampContextMenuToViewport();
+  }
+
+  clampContextMenuToViewport() {
+    const menuRect = this.noteMenu.getBoundingClientRect();
+    if (menuRect.right > window.innerWidth - 8) {
+      this.noteMenu.style.left = `${Math.max(8, window.innerWidth - menuRect.width - 8)}px`;
+      this.noteMenu.style.right = "auto";
+    } else if (menuRect.left < 8) {
+      this.noteMenu.style.left = "8px";
+      this.noteMenu.style.right = "auto";
+    }
+    if (menuRect.bottom > window.innerHeight - 8) {
+      this.noteMenu.style.top = `${Math.max(8, window.innerHeight - menuRect.height - 8)}px`;
+    } else if (menuRect.top < 8) {
+      this.noteMenu.style.top = "8px";
+    }
   }
 
   closeContextMenu() {
     this.noteMenu.classList.remove("show");
+    this.noteMenu.dataset.view = "main";
+    this.menuCopy.setAttribute("aria-expanded", "false");
     this.activeContextMenuNoteId = null;
+    this.activeContextMenuImgSrc = null;
+  }
+
+  copyNoteField(mode) {
+    const noteId = this.activeContextMenuNoteId;
+    const note = this.notes.find(item => item.id === noteId);
+    if (!note) return;
+    this.closeContextMenu();
+    if (note.password && !note._unlocked) {
+      this.openUnlockModal(noteId, `copy-${mode}`);
+      return;
+    }
+    const text = mode === "title" ? note.title || "" : mode === "content" ? note.content || "" : `${note.title || ""}\n\n${note.content || ""}`;
+    navigator.clipboard.writeText(text).then(() => this.showToast(this.t("copiedSuccess"))).catch(() => this.showToast(this.t("copyFailed")));
+  }
+
+  async copyContextImage() {
+    let src = this.activeContextMenuImgSrc;
+    let objectUrl = null;
+    try {
+      if (src?.startsWith("media:")) {
+        const blob = await this.getMediaBlob(src.slice(6));
+        if (blob) {
+          objectUrl = URL.createObjectURL(blob);
+          src = objectUrl;
+        }
+      }
+      if (!src || !navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+        this.showToast(this.t("imageCopyFailed"));
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = src;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      canvas.getContext("2d")?.drawImage(img, 0, 0);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("No blob");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      this.showToast(this.t("imageCopied"));
+    } catch {
+      this.showToast(this.t("imageCopyFailed"));
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
   }
 
   // --- Note Operations ---
@@ -3805,7 +4083,7 @@ class NoteApp {
     this.closeContextMenu();
     this.updateModalCategories();
     this.editingNoteId = noteId;
-    if (this.modalDeleteBtn) this.modalDeleteBtn.hidden = !noteId;
+    if (this.modalOptionsBtn) this.modalOptionsBtn.hidden = !noteId;
 
     // Reset password field to password type
     if (this.notePasswordInput) {
@@ -4067,7 +4345,7 @@ class NoteApp {
     }
   }
 
-  saveCurrentNote() {
+  saveCurrentNote(skipFirstNotePrompt = false) {
     const title = this.noteTitleInput.value.trim();
     const content = this.noteContentInput.value.trim();
     const password = this.notePasswordInput.value.trim();
@@ -4076,6 +4354,7 @@ class NoteApp {
       this.closeEditor();
       return;
     }
+    if (!skipFirstNotePrompt && !this.editingNoteId && this.requestFirstNoteChoice(() => this.saveCurrentNote(true))) return;
 
     const now = new Date().toISOString();
 
@@ -4159,11 +4438,10 @@ class NoteApp {
       const action = this.pendingUnlockAction || "edit";
       this.closeUnlockModal();
 
-      if (action === "copy") {
-        const textToCopy = `${note.title}\n\n${note.content}`;
-        navigator.clipboard.writeText(textToCopy).then(() => {
-          this.showToast(this.t("copiedSuccess"));
-        });
+      if (action.startsWith("copy-")) {
+        const mode = action.slice(5);
+        const text = mode === "title" ? note.title || "" : mode === "content" ? note.content || "" : `${note.title || ""}\n\n${note.content || ""}`;
+        navigator.clipboard.writeText(text).then(() => this.showToast(this.t("copiedSuccess"))).catch(() => this.showToast(this.t("copyFailed")));
       } else if (action === "download") {
         this.downloadNoteTxt(note);
       } else {
@@ -4355,6 +4633,14 @@ class NoteApp {
     });
   }
 
+  linkifyEscapedText(escapedText) {
+    return escapedText.replace(/((?:https?:\/\/|www\.)[^\s<>"'&]+(?:&amp;[^\s<>"'&]+)*)/gi, (match) => {
+      const rawUrl = match.replace(/&amp;/g, "&");
+      const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      return `<a class="note-inline-link" href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+    });
+  }
+
   formatNoteContent(content) {
     if (!content) return "";
     const lines = content.split("\n");
@@ -4368,17 +4654,17 @@ class NoteApp {
       }
       // Bullet item
       if (/^•\s+/.test(trimmed)) {
-        const text = this.escapeHtml(trimmed.replace(/^•\s+/, ""));
+        const text = this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^•\s+/, "")));
         return `<div class="list-bullet-item"><span class="list-bullet-dot"></span><span>${text}</span></div>`;
       }
       // Numbered item
       const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
       if (numMatch) {
         const num = numMatch[1];
-        const text = this.escapeHtml(numMatch[2]);
+        const text = this.linkifyEscapedText(this.escapeHtml(numMatch[2]));
         return `<div class="list-bullet-item"><span class="list-num-badge">${num}.</span><span>${text}</span></div>`;
       }
-      return `<div>${this.escapeHtml(line)}</div>`;
+      return `<div>${this.linkifyEscapedText(this.escapeHtml(line))}</div>`;
     });
     return formatted.join("");
   }
@@ -4464,7 +4750,7 @@ class NoteApp {
   handleFileAttachment(file, type = "image") {
     const reader = new FileReader();
     reader.onload = async () => {
-      const dataUrl = reader.result;
+      const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
       const id = "att_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5);
       await this.saveMediaBlob(id, dataUrl);
       const att = {
@@ -4584,7 +4870,7 @@ class NoteApp {
         const blob = new Blob(this.audioChunks, { type: this.mediaRecorder.mimeType || "audio/webm" });
         const reader = new FileReader();
         reader.onloadend = async () => {
-          const dataUrl = reader.result;
+          const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
           const id = "voice_" + Date.now();
           await this.saveMediaBlob(id, dataUrl);
           this.currentAttachments.push({
@@ -4875,6 +5161,12 @@ class NoteApp {
       }
 
       await this.syncAccountData(uid);
+      if (this.pendingFirstNoteAction) {
+        const pendingAction = this.pendingFirstNoteAction;
+        this.pendingFirstNoteAction = null;
+        this.closeFirstNotePrompt(true);
+        pendingAction();
+      }
       if (showWelcome) this.showToast(this.t("authSuccessToast").replace("{name}", currentUser.name));
     } finally {
       this.firebaseSyncUid = null;
@@ -5216,7 +5508,7 @@ class NoteApp {
       const local = localAttachments.get(String(item.id));
       return local?.dataUrl && !item.dataUrl ? { ...item, dataUrl: local.dataUrl, localOnly: false } : item;
     });
-    if (localNote.bgCustom && !remoteNote.bgCustom) {
+    if (localNote.bgCustom && !remoteNote.bgCustom && remoteNote.bgImage === "custom") {
       remoteNote.bgCustom = localNote.bgCustom;
       remoteNote.bgImage = localNote.bgImage;
     }
