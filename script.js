@@ -708,7 +708,7 @@ class NoteApp {
       const nextSnapshot = JSON.stringify(this.categories);
       const changed = nextSnapshot !== this.categorySnapshot;
       if (changed) {
-        this.categoriesUpdatedAt = Math.max(Date.now(), this.categoriesUpdatedAt + 1);
+        this.categoriesUpdatedAt = Math.max(this.nowMillis(), this.categoriesUpdatedAt + 1);
       }
       this.categorySnapshot = nextSnapshot;
       localStorage.setItem("offline_notes_categories", JSON.stringify(this.categories));
@@ -731,7 +731,7 @@ class NoteApp {
       const previousIds = new Set(this.noteSnapshot.keys());
       const nextSnapshot = new Map();
       const nextUpdatedAtMap = new Map();
-      const now = Date.now();
+      const now = this.nowMillis();
       let hasChanges = false;
       this.notes.forEach(note => {
         const id = String(note.id);
@@ -5701,11 +5701,16 @@ class NoteApp {
   }
 
   markSettingsDirty() {
-    localStorage.setItem("note_settings_updated_at", String(Date.now()));
+    localStorage.setItem("note_settings_updated_at", String(this.nowMillis()));
     if (this.currentUser?.firebaseUid) {
       this.pendingCloudSettings = true;
-      this.scheduleFastPush(150);
+      this.scheduleFastPush(30);
     }
+  }
+
+  nowMillis() {
+    const offset = Number(localStorage.getItem("codev_server_time_offset") || 0);
+    return Date.now() + (Number.isFinite(offset) ? offset : 0);
   }
 
   getDeviceId() {
@@ -5808,6 +5813,9 @@ class NoteApp {
   applyRemoteSettingsSnapshot(uid, remoteSettings, meta = {}) {
     if (!uid || this.currentUser?.firebaseUid !== uid) return;
     if (!remoteSettings || typeof remoteSettings !== "object") return;
+    if (meta.serverTimeMs && !meta.fromCache && !meta.hasPendingWrites) {
+      localStorage.setItem("codev_server_time_offset", String(meta.serverTimeMs - Date.now()));
+    }
 
     const timestamp = value => this.timestampMillis(value);
     const remoteCategories = Array.isArray(remoteSettings.categories) ? remoteSettings.categories : null;

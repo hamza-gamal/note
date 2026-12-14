@@ -155,19 +155,34 @@
     async saveRecords(uid, records) {
       if (!Array.isArray(records) || !records.length) return;
       const notesRef = userRef(uid).collection("notes");
-      for (let offset = 0; offset < records.length; offset += 400) {
-        const batch = db.batch();
-        records.slice(offset, offset + 400).forEach(record => {
-          const docId = encodeURIComponent(String(record.id));
-          batch.set(notesRef.doc(docId), record);
-        });
-        await batch.commit();
+      for (let offset = 0; offset < records.length; offset += 25) {
+        const chunk = records.slice(offset, offset + 25);
+        try {
+          const batch = db.batch();
+          chunk.forEach(record => {
+            const docId = encodeURIComponent(String(record.id));
+            batch.set(notesRef.doc(docId), record);
+          });
+          await batch.commit();
+        } catch (batchErr) {
+          for (const record of chunk) {
+            try {
+              const docId = encodeURIComponent(String(record.id));
+              await notesRef.doc(docId).set(record);
+            } catch (singleErr) {
+              console.warn("Skipped failed note sync record:", record.id, singleErr);
+            }
+          }
+        }
       }
     },
 
     async saveSettings(uid, settings) {
       if (!settings) return;
-      await userRef(uid).collection("settings").doc("app").set(settings, { merge: true });
+      await userRef(uid).collection("settings").doc("app").set({
+        ...settings,
+        serverTime: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
     },
 
     async saveAccount(uid, records, settings) {
@@ -197,9 +212,13 @@
         snapshot => {
           if (!onSettings) return;
           const settings = snapshot.exists ? snapshot.data() : {};
+          const serverTimeMs = settings?.serverTime && typeof settings.serverTime.toMillis === "function"
+            ? settings.serverTime.toMillis()
+            : 0;
           onSettings(settings, {
             fromCache: snapshot.metadata.fromCache,
-            hasPendingWrites: snapshot.metadata.hasPendingWrites
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+            serverTimeMs
           });
         },
         error => onError?.(error)
