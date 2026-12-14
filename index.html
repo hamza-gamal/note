@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -196,9 +196,18 @@
 
     <!-- Main Workspace -->
     <main class="main-content">
-      <!-- Top Bar -->
-      <header class="topbar" aria-hidden="true">
-        <button class="icon-btn mobile-menu-btn" id="toggleSidebarBtn" tabindex="-1"></button>
+      <!-- Top Bar (Mobile) -->
+      <header class="topbar">
+        <button class="icon-btn mobile-menu-btn" id="toggleSidebarBtn" type="button" title="Open menu" aria-label="Open menu">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <span class="mobile-topbar-title" data-i18n="appName">Codev Note</span>
+        <button class="icon-btn mobile-new-note-btn" id="mobileNewNoteBtn" type="button" title="New Note" aria-label="New Note">
+          <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+          </svg>
+        </button>
       </header>
 
       <!-- Content Container: Notes Grid & Editor Area -->
@@ -211,7 +220,7 @@
           </div>
           <div class="view-controls">
             <div class="stats-pill">
-              <i class="fa-solid fa-database"></i>
+              <i class="fa-regular fa-user" id="storageStatsIcon"></i>
               <span id="storageStatsText">Sign in to save notes</span>
             </div>
           </div>
@@ -295,7 +304,7 @@
                   </button>
                   <div class="chat-category-menu" id="chatCategoryMenu" hidden role="menu"></div>
                 </div>
-                <textarea id="chatInput" class="chat-composer-input" rows="1" placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></textarea>
+                <div id="chatInput" class="chat-composer-input rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></div>
                 <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
                   <i class="fa-solid fa-microphone" aria-hidden="true"></i>
                 </button>
@@ -542,7 +551,7 @@
 
       <!-- Editor Textarea Canvas -->
       <div class="editor-modal-body">
-        <textarea id="noteContentInput" class="editor-textarea" placeholder="Start typing your note here..." data-i18n-placeholder="noteContentPlaceholder"></textarea>
+        <div id="noteContentInput" class="editor-textarea rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Start typing your note here..." data-i18n-placeholder="noteContentPlaceholder"></div>
       </div>
 
       <!-- Floating Popover for Colors & Keep Background Themes -->
@@ -850,7 +859,33 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=5"></script>
-  <script src="script.js?v=32"></script>
+  <!-- Floating Selection Formatting Toolbar (ChatGPT-style) -->
+  <div class="text-format-toolbar" id="textFormatToolbar" hidden role="toolbar" aria-label="Text formatting">
+    <button type="button" class="tft-btn" data-format="link" title="Link"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
+    <button type="button" class="tft-btn tft-bold" data-format="bold" title="Bold">B</button>
+    <button type="button" class="tft-btn tft-italic" data-format="italic" title="Italic">I</button>
+    <div class="tft-dropdown-wrap">
+      <button type="button" class="tft-btn tft-text-btn" id="tftTextTypeBtn" aria-expanded="false">
+        <span>Text</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="tft-dropdown" id="tftDropdown" hidden role="menu">
+        <button type="button" class="tft-drop-item" data-format="text"><span>Text</span></button>
+        <button type="button" class="tft-drop-item" data-format="h1"><span>Heading 1</span></button>
+        <button type="button" class="tft-drop-item" data-format="h2"><span>Heading 2</span></button>
+        <button type="button" class="tft-drop-item" data-format="h3"><span>Heading 3</span></button>
+        <button type="button" class="tft-drop-item" data-format="ol"><span>Numbered list</span></button>
+        <button type="button" class="tft-drop-item" data-format="ul"><span>Bulleted list</span></button>
+      </div>
+    </div>
+    <div class="tft-link-wrap" id="tftLinkWrap" hidden>
+      <input type="url" id="tftLinkInput" class="tft-link-input" placeholder="https://example.com" />
+      <button type="button" class="tft-btn tft-link-apply" id="tftLinkApplyBtn" title="Apply"><i class="fa-solid fa-check"></i></button>
+      <button type="button" class="tft-btn" id="tftLinkCancelBtn" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+
+  <script src="script.js?v=40"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
