@@ -2904,6 +2904,33 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
   align-items: center;
   gap: 4px;
 }
+.note-video-attachment {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  margin: 2px 0 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  text-align: start;
+}
+.note-video-attachment i {
+  color: var(--primary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.note-video-attachment span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-video-attachment:hover {
+  border-color: var(--primary);
+}
 [dir='rtl'] .note-media-count-badge {
   right: auto;
   left: 8px;

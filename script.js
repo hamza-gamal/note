@@ -3570,7 +3570,7 @@ class NoteApp {
       if (actionEl?.dataset.action === "view-image") {
         e.stopPropagation();
         const att = note.attachments?.find(a => a.id === actionEl.dataset.attId);
-        if (att) this.openLightbox(att.dataUrl, att.type, att.name);
+        if (att) this.openAttachmentLightbox(att);
         return;
       }
       if (note.password && !note._unlocked) this.openUnlockModal(note.id);
@@ -3939,12 +3939,10 @@ class NoteApp {
     }
 
     card.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const imgEl = e.target.closest('[data-action="view-image"]')?.querySelector("img") || (e.target.tagName === "IMG" ? e.target : null);
-      if (imgEl) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.openContextMenu(e, note.id, null, imgEl.src);
-      }
+      this.openContextMenu(e, note.id, null, imgEl?.src || null);
     });
 
     // Click on card opens editor (or unlock modal if password-protected)
@@ -3970,7 +3968,7 @@ class NoteApp {
         e.stopPropagation();
         const attId = actionEl.dataset.attId;
         const att = note.attachments?.find(a => a.id === attId);
-        if (att) this.openLightbox(att.dataUrl, att.type, att.name);
+        if (att) this.openAttachmentLightbox(att);
       } else {
         if (isLocked) {
           this.openUnlockModal(note.id);
@@ -5353,7 +5351,23 @@ class NoteApp {
       `;
     });
 
+    // 3. Video attachments
+    const videos = note.attachments.filter(a => a.type === "video");
+    videos.forEach(video => {
+      html += `
+        <button type="button" class="note-video-attachment" data-action="view-image" data-att-id="${this.escapeHtml(video.id)}">
+          <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+          <span>${this.escapeHtml(video.name || "Video")}</span>
+        </button>
+      `;
+    });
+
     return html;
+  }
+
+  async openAttachmentLightbox(attachment) {
+    const source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+    this.openLightbox(source, attachment.type, attachment.name);
   }
 
   playVoiceNote(playerEl, attId) {
