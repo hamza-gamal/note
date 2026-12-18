@@ -3079,6 +3079,25 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
   border-color: rgba(239, 68, 68, 0.5);
   color: #f87171;
 }
+.lightbox-content-box.is-loading .lightbox-filename {
+  color: transparent !important;
+  min-width: 130px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1b1b21 25%, #2a2a33 50%, #1b1b21 75%);
+  background-size: 200% 100%;
+  animation: lbShimmer 1.3s infinite linear;
+  user-select: none;
+}
+.lightbox-content-box.is-loading .lightbox-icon-btn {
+  display: inline-flex !important;
+  color: transparent !important;
+  border-color: transparent !important;
+  pointer-events: none;
+  background: linear-gradient(90deg, #1b1b21 25%, #2a2a33 50%, #1b1b21 75%);
+  background-size: 200% 100%;
+  animation: lbShimmer 1.3s infinite linear;
+}
 .lightbox-skeleton {
   width: min(560px, 82vw);
   padding: 20px;

@@ -5461,10 +5461,9 @@ class NoteApp {
     if (!this.mediaLightboxModal) return;
     this.hideSelectionToolbar?.();
     try { window.getSelection()?.removeAllRanges(); } catch {}
+    this.mediaLightboxModal.querySelector(".lightbox-content-box")?.classList.add("is-loading");
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
-    if (this.lightboxCopyBtn) this.lightboxCopyBtn.style.display = "none";
-    if (this.lightboxDownloadBtn) this.lightboxDownloadBtn.style.display = "none";
-    this.lightboxBody.innerHTML = '<div class="lightbox-skeleton"><div class="lb-skel-media"></div><div class="lb-skel-bar"></div></div>';
+    this.lightboxBody.innerHTML = '<div class="lightbox-skeleton"><div class="lb-skel-media"></div></div>';
     this.mediaLightboxModal.style.display = "flex";
   }
 
@@ -5528,6 +5527,7 @@ class NoteApp {
 
   openLightbox(src, type, filename) {
     if (!this.mediaLightboxModal) return;
+    this.mediaLightboxModal.querySelector(".lightbox-content-box")?.classList.remove("is-loading");
     this.hideSelectionToolbar?.();
     try { window.getSelection()?.removeAllRanges(); } catch {}
     if (!src) {

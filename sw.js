@@ -1,9 +1,9 @@
-const CACHE_NAME = "codev-note-offline-v63";
+const CACHE_NAME = "codev-note-offline-v64";
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=42",
-  "./script.js?v=47",
+  "./style.css?v=43",
+  "./script.js?v=48",
   "./firebase-config.js?v=8",
   "./logo.svg",
   "./avatar.png",
