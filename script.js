@@ -5436,7 +5436,7 @@ class NoteApp {
   async openAttachmentLightbox(attachment) {
     let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
     if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
-      this.showToast(this.currentLanguage === "ar" ? "جاري تحميل المرفق من السحابة..." : "Loading attachment from cloud...");
+      this.openLightboxSkeleton(attachment.name);
       try {
         source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
         if (source) {
@@ -5447,8 +5447,20 @@ class NoteApp {
       } catch (e) {
         console.warn("Failed to load cloud media chunks:", e);
       }
+      if (!this.mediaLightboxModal || this.mediaLightboxModal.style.display === "none") return;
     }
     this.openLightbox(source, attachment.type, attachment.name);
+  }
+
+  openLightboxSkeleton(filename) {
+    if (!this.mediaLightboxModal) return;
+    this.hideSelectionToolbar?.();
+    try { window.getSelection()?.removeAllRanges(); } catch {}
+    if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
+    if (this.lightboxCopyBtn) this.lightboxCopyBtn.style.display = "none";
+    if (this.lightboxDownloadBtn) this.lightboxDownloadBtn.style.display = "none";
+    this.lightboxBody.innerHTML = '<div class="lightbox-skeleton"><div class="lb-skel-media"></div><div class="lb-skel-bar"></div></div>';
+    this.mediaLightboxModal.style.display = "flex";
   }
 
   playVoiceNote(playerEl, attId) {
@@ -5558,6 +5570,7 @@ class NoteApp {
       this.lightboxCopyBtn.style.display = type === "image" ? "inline-flex" : "none";
     }
     if (this.lightboxDownloadBtn) {
+      this.lightboxDownloadBtn.style.display = "inline-flex";
       this.lightboxDownloadBtn.href = mediaSrc;
       this.lightboxDownloadBtn.download = filename || "media";
     }
