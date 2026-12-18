@@ -147,9 +147,42 @@
       ]);
 
       return {
-        records: notesSnapshot.docs.map(doc => doc.data()),
+        records: notesSnapshot.docs.map(doc => doc.data()).filter(r => !r?.isMediaChunk),
         settings: settingsSnapshot.exists ? settingsSnapshot.data() : {}
       };
+    },
+
+    async saveMediaChunks(uid, attId, dataUrl) {
+      if (!uid || !attId || !dataUrl) return 0;
+      const chunkSize = 400000;
+      const total = Math.ceil(dataUrl.length / chunkSize);
+      const notesRef = userRef(uid).collection("notes");
+      for (let i = 0; i < total; i++) {
+        const slice = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
+        const docId = "__media_" + encodeURIComponent(String(attId)) + "_" + i;
+        await notesRef.doc(docId).set({
+          id: docId,
+          isMediaChunk: true,
+          attId: String(attId),
+          idx: i,
+          total,
+          data: slice
+        });
+      }
+      return total;
+    },
+
+    async loadMediaChunks(uid, attId, total) {
+      if (!uid || !attId || !total) return null;
+      const notesRef = userRef(uid).collection("notes");
+      const parts = await Promise.all(
+        Array.from({ length: total }, (_, i) => {
+          const docId = "__media_" + encodeURIComponent(String(attId)) + "_" + i;
+          return notesRef.doc(docId).get().then(d => (d.exists ? d.data().data || "" : ""));
+        })
+      );
+      if (parts.some(p => !p)) return null;
+      return parts.join("");
     },
 
     async saveRecords(uid, records) {
@@ -199,7 +232,7 @@
       const unsubscribeNotes = root.collection("notes").onSnapshot(
         snapshot => {
           if (!onNotes) return;
-          const records = snapshot.docs.map(doc => doc.data());
+          const records = snapshot.docs.map(doc => doc.data()).filter(r => !r?.isMediaChunk);
           onNotes(records, {
             fromCache: snapshot.metadata.fromCache,
             hasPendingWrites: snapshot.metadata.hasPendingWrites

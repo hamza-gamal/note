@@ -866,16 +866,24 @@
   <div id="mediaLightboxModal" class="media-lightbox-modal" style="display: none;">
     <div class="lightbox-overlay" id="lightboxOverlay"></div>
     <div class="lightbox-content-box">
-      <button class="lightbox-close-btn" id="lightboxCloseBtn" title="Close">&times;</button>
+      <div class="lightbox-topbar">
+        <span class="lightbox-filename" id="lightboxFilename">media.jpg</span>
+        <div class="lightbox-actions">
+          <button type="button" class="lightbox-action-btn" id="lightboxCopyBtn" title="Copy">
+            <i class="fa-regular fa-copy"></i>
+            <span data-i18n="copy">Copy</span>
+          </button>
+          <a href="#" class="lightbox-download-btn" id="lightboxDownloadBtn" download title="Download file">
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="download">Download</span>
+          </a>
+          <button type="button" class="lightbox-close-btn" id="lightboxCloseBtn" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
       <div class="lightbox-body" id="lightboxBody">
         <!-- Rendered image or video -->
-      </div>
-      <div class="lightbox-footer">
-        <span class="lightbox-filename" id="lightboxFilename">media.jpg</span>
-        <a href="#" class="lightbox-download-btn" id="lightboxDownloadBtn" download title="Download file">
-          <i class="fa-solid fa-download"></i>
-          <span data-i18n="download">Download</span>
-        </a>
       </div>
     </div>
   </div>
@@ -883,7 +891,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=6"></script>
+  <script src="firebase-config.js?v=7"></script>
   <!-- Floating Selection Formatting Toolbar (ChatGPT-style) -->
   <div class="text-format-toolbar" id="textFormatToolbar" hidden role="toolbar" aria-label="Text formatting">
     <button type="button" class="tft-btn" data-format="link" title="Link"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
@@ -910,7 +918,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=42"></script>
+  <script src="script.js?v=44"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

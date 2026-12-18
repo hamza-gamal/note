@@ -3038,26 +3038,55 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
   overflow: hidden;
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
 }
-.lightbox-close-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  color: #fff;
-  font-size: 1.5rem;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  cursor: pointer;
+.lightbox-topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+}
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.lightbox-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.lightbox-action-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.lightbox-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 .lightbox-close-btn:hover {
-  background: rgba(239, 68, 68, 0.8);
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
 }
 .lightbox-body {
   flex: 1;
@@ -3069,25 +3098,18 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
 }
 .lightbox-body img {
   max-width: 88vw;
-  max-height: 75vh;
+  max-height: 78vh;
   object-fit: contain;
 }
 .lightbox-body video {
   max-width: 88vw;
-  max-height: 75vh;
-}
-.lightbox-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  background: var(--card-bg);
-  border-top: 1px solid var(--border-color);
+  max-height: 78vh;
+  outline: none;
 }
 .lightbox-filename {
   font-size: 0.85rem;
   font-weight: 500;
-  color: var(--text-color);
+  color: var(--text-main);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3099,11 +3121,11 @@ body[data-theme="light"] .google-oauth-btn-confirm:hover {
   background: var(--primary);
   color: #fff;
   text-decoration: none;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 600;
-  transition: all 0.2s;
+  transition: opacity 0.2s;
 }
 .lightbox-download-btn:hover {
   opacity: 0.9;

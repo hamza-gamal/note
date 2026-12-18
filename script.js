@@ -1079,6 +1079,7 @@ class NoteApp {
     this.lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
     this.lightboxBody = document.getElementById("lightboxBody");
     this.lightboxFilename = document.getElementById("lightboxFilename");
+    this.lightboxCopyBtn = document.getElementById("lightboxCopyBtn");
     this.lightboxDownloadBtn = document.getElementById("lightboxDownloadBtn");
   }
 
@@ -1820,6 +1821,19 @@ class NoteApp {
     }
     if (this.lightboxOverlay) {
       this.lightboxOverlay.addEventListener("click", () => this.closeLightbox());
+    }
+    if (this.lightboxCopyBtn) {
+      this.lightboxCopyBtn.addEventListener("click", async () => {
+        const img = this.lightboxBody?.querySelector("img");
+        if (img && img.src) {
+          await this.copyImageToClipboard(img.src);
+        } else if (this.lightboxDownloadBtn?.href) {
+          try {
+            await navigator.clipboard.writeText(this.lightboxFilename?.textContent || this.lightboxDownloadBtn.href);
+            this.showToast(this.currentLanguage === "ar" ? "تم النسخ!" : "Copied!");
+          } catch {}
+        }
+      });
     }
 
     // Close auth dropdown on outside click or Esc
@@ -4308,7 +4322,8 @@ class NoteApp {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     this.charCount.textContent = `${charCount} ${this.t("chars")}`;
     this.wordCount.textContent = `${words} ${this.t("words")}`;
-    this.saveEditorDraft();
+    clearTimeout(this._draftSaveTimer);
+    this._draftSaveTimer = setTimeout(() => this.saveEditorDraft(), 250);
   }
 
   closeEditor() {
@@ -4810,7 +4825,12 @@ class NoteApp {
   attachAutoFormatting(editor, onUpdate) {
     if (!editor) return;
 
-    editor.addEventListener("input", () => {
+    editor.addEventListener("input", (e) => {
+      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol")) {
+        editor.innerHTML = "";
+        return;
+      }
+      if (e && e.data && e.data !== " " && e.data !== "-") return;
       const sel = window.getSelection();
       if (sel && sel.rangeCount && sel.isCollapsed) {
         const range = sel.getRangeAt(0);
@@ -4818,8 +4838,10 @@ class NoteApp {
         if (node.nodeType === 3) {
           const parentBlock = node.parentElement?.closest("div, p, h1, h2, h3, li") || editor;
           const inList = parentBlock.tagName === "LI";
-          const isFirstTextInBlock = !node.previousSibling || (parentBlock === editor && (!node.previousSibling || node.previousSibling.nodeName === "BR"));
-          const textBefore = node.textContent.slice(0, range.startOffset);
+          const rawBefore = node.textContent.slice(0, range.startOffset);
+          const lastNl = rawBefore.lastIndexOf("\n");
+          const isFirstTextInBlock = lastNl !== -1 || !node.previousSibling || (parentBlock === editor && node.previousSibling.nodeName === "BR");
+          const textBefore = lastNl === -1 ? rawBefore : rawBefore.slice(lastNl + 1);
           if (isFirstTextInBlock && !inList) {
             let cmd = null;
             let cmdVal = null;
@@ -4840,13 +4862,43 @@ class NoteApp {
               cmd = "insertHTML"; cmdVal = '<hr class="note-content-divider" /><div><br></div>'; charsToRemove = 3;
             }
             if (cmd) {
-              node.textContent = node.textContent.slice(charsToRemove);
-              const newRange = document.createRange();
-              newRange.setStart(node, 0);
-              newRange.collapse(true);
-              sel.removeAllRanges();
-              sel.addRange(newRange);
-              document.execCommand(cmd, false, cmdVal);
+              const delRange = document.createRange();
+              delRange.setStart(node, Math.max(0, range.startOffset - charsToRemove));
+              delRange.setEnd(node, range.startOffset);
+              delRange.deleteContents();
+              if (parentBlock !== editor && cmd !== "insertHTML") {
+                sel.removeAllRanges();
+                sel.addRange(delRange);
+                document.execCommand(cmd, false, cmdVal);
+              } else {
+                let insertedEl;
+                let focusTarget;
+                if (cmd === "insertUnorderedList" || cmd === "insertOrderedList") {
+                  insertedEl = document.createElement(cmd === "insertUnorderedList" ? "ul" : "ol");
+                  const li = document.createElement("li");
+                  li.appendChild(document.createElement("br"));
+                  insertedEl.appendChild(li);
+                  focusTarget = li;
+                } else if (cmd === "formatBlock") {
+                  insertedEl = document.createElement(cmdVal);
+                  insertedEl.appendChild(document.createElement("br"));
+                  focusTarget = insertedEl;
+                } else {
+                  const hr = document.createElement("hr");
+                  hr.className = "note-content-divider";
+                  const nextDiv = document.createElement("div");
+                  nextDiv.appendChild(document.createElement("br"));
+                  delRange.insertNode(nextDiv);
+                  delRange.insertNode(hr);
+                  focusTarget = nextDiv;
+                }
+                if (insertedEl) delRange.insertNode(insertedEl);
+                const caret = document.createRange();
+                caret.setStart(focusTarget, 0);
+                caret.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(caret);
+              }
               if (onUpdate) onUpdate();
             }
           }
@@ -4873,6 +4925,7 @@ class NoteApp {
       savedRange = null;
       this.tftTextTypeBtn?.setAttribute("aria-expanded", "false");
     };
+    this.hideSelectionToolbar = hideToolbar;
 
     const clampToolbarPosition = (rect) => {
       const tbW = this.textFormatToolbar.offsetWidth || 180;
@@ -4884,14 +4937,17 @@ class NoteApp {
     };
 
     const showForSelection = (editor) => {
-      if (!editor) return;
+      if (!editor || this.mediaLightboxModal?.style.display === "flex") {
+        hideToolbar();
+        return;
+      }
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
         hideToolbar();
         return;
       }
       const range = sel.getRangeAt(0);
-      if (!editor.contains(range.commonAncestorContainer) || !sel.toString()) {
+      if (!editor.contains(range.commonAncestorContainer) || !sel.toString().trim()) {
         hideToolbar();
         return;
       }
@@ -4936,8 +4992,19 @@ class NoteApp {
     [this.chatInput, this.noteContentInput].forEach(editor => {
       if (!editor) return;
       ["mouseup", "keyup", "touchend"].forEach(evt => {
-        editor.addEventListener(evt, () => setTimeout(() => showForSelection(editor), 15));
+        editor.addEventListener(evt, () => setTimeout(() => showForSelection(editor), 25));
       });
+    });
+
+    let selTimer = null;
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        const ae = document.activeElement;
+        if (ae === this.chatInput || ae === this.noteContentInput) {
+          showForSelection(ae);
+        }
+      }, 70);
     });
 
     this.textFormatToolbar.addEventListener("mousedown", (e) => {
@@ -5043,6 +5110,7 @@ class NoteApp {
       const href = /^(?:https?|file):\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
       return `<a class="note-inline-link" href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
     });
+    out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     return out;
@@ -5219,7 +5287,7 @@ class NoteApp {
 
       // Click on chip previews full size
       chip.addEventListener("click", () => {
-        this.openLightbox(att.dataUrl, att.type, att.name);
+        this.openAttachmentLightbox(att);
       });
 
       this.editorAttachmentsStrip.appendChild(chip);
@@ -5366,7 +5434,20 @@ class NoteApp {
   }
 
   async openAttachmentLightbox(attachment) {
-    const source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+    let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+    if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
+      this.showToast(this.currentLanguage === "ar" ? "جاري تحميل المرفق من السحابة..." : "Loading attachment from cloud...");
+      try {
+        source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
+        if (source) {
+          attachment.dataUrl = source;
+          attachment.localOnly = false;
+          await this.saveMediaBlob(attachment.id, source);
+        }
+      } catch (e) {
+        console.warn("Failed to load cloud media chunks:", e);
+      }
+    }
     this.openLightbox(source, attachment.type, attachment.name);
   }
 
@@ -5414,22 +5495,47 @@ class NoteApp {
   }
 
   // Lightbox
+  dataUrlToObjectUrl(dataUrl) {
+    try {
+      const [meta, b64] = dataUrl.split(",");
+      if (!b64) return dataUrl;
+      const mime = (meta.match(/data:([^;]+)/) || [])[1] || "application/octet-stream";
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([arr], { type: mime }));
+    } catch {
+      return dataUrl;
+    }
+  }
+
   openLightbox(src, type, filename) {
     if (!this.mediaLightboxModal) return;
+    this.hideSelectionToolbar?.();
+    try { window.getSelection()?.removeAllRanges(); } catch {}
     if (!src) {
       this.showToast(this.t("cloudMediaLocalOnly"));
       return;
     }
+    if (this._lightboxObjectUrl) {
+      URL.revokeObjectURL(this._lightboxObjectUrl);
+      this._lightboxObjectUrl = null;
+    }
     this.lightboxBody.innerHTML = "";
+    const mediaSrc = (type === "video" || type === "audio") && src.startsWith("data:")
+      ? (this._lightboxObjectUrl = this.dataUrlToObjectUrl(src))
+      : src;
 
     if (type === "video") {
       const video = document.createElement("video");
-      video.src = src;
+      video.src = mediaSrc;
       video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
       this.lightboxBody.appendChild(video);
     } else if (type === "audio") {
       const audio = document.createElement("audio");
-      audio.src = src;
+      audio.src = mediaSrc;
       audio.controls = true;
       this.lightboxBody.appendChild(audio);
     } else if (type === "image") {
@@ -5448,8 +5554,11 @@ class NoteApp {
     }
 
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
+    if (this.lightboxCopyBtn) {
+      this.lightboxCopyBtn.style.display = type === "image" ? "inline-flex" : "none";
+    }
     if (this.lightboxDownloadBtn) {
-      this.lightboxDownloadBtn.href = src;
+      this.lightboxDownloadBtn.href = mediaSrc;
       this.lightboxDownloadBtn.download = filename || "media";
     }
 
@@ -5460,6 +5569,10 @@ class NoteApp {
     if (this.mediaLightboxModal) {
       this.mediaLightboxModal.style.display = "none";
       if (this.lightboxBody) this.lightboxBody.innerHTML = "";
+    }
+    if (this._lightboxObjectUrl) {
+      URL.revokeObjectURL(this._lightboxObjectUrl);
+      this._lightboxObjectUrl = null;
     }
   }
 
@@ -6007,6 +6120,13 @@ class NoteApp {
       if (recordsToPush.length) {
         ops.push(window.CodevFirebase.saveRecords(uid, recordsToPush));
       }
+      if (this._pendingMediaChunks?.length && window.CodevFirebase.saveMediaChunks) {
+        const chunksToPush = [...this._pendingMediaChunks];
+        this._pendingMediaChunks = [];
+        chunksToPush.forEach(item => {
+          ops.push(window.CodevFirebase.saveMediaChunks(uid, item.id, item.dataUrl));
+        });
+      }
       if (pushSettings) {
         ops.push(window.CodevFirebase.saveSettings(uid, this.buildCloudSettings()));
       }
@@ -6056,9 +6176,15 @@ class NoteApp {
     let omittedMedia = false;
     const serializedSize = value => new Blob([JSON.stringify(value)]).size;
 
-    if (serializedSize(cloudNote) > 800000) {
+    if (serializedSize(cloudNote) > 750000) {
+      if (!this._pendingMediaChunks) this._pendingMediaChunks = [];
       cloudNote.attachments = (cloudNote.attachments || []).map(attachment => {
         if (attachment.dataUrl) {
+          if (attachment.dataUrl.length <= 8 * 1024 * 1024) {
+            const chunkCount = Math.ceil(attachment.dataUrl.length / 400000);
+            this._pendingMediaChunks.push({ id: attachment.id, dataUrl: attachment.dataUrl });
+            return { ...attachment, dataUrl: "", cloudChunked: true, chunkCount, localOnly: false };
+          }
           omittedMedia = true;
           return { ...attachment, dataUrl: "", localOnly: true };
         }
