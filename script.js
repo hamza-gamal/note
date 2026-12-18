@@ -6041,6 +6041,22 @@ class NoteApp {
       this.saveCategories(false);
       this.saveNotes(false);
 
+      for (const note of this.notes) {
+        if (!Array.isArray(note.attachments)) continue;
+        let backfilled = false;
+        for (const att of note.attachments) {
+          if ((att.localOnly || !att.dataUrl) && !att.cloudChunked) {
+            const localBlob = att.dataUrl || await this.getMediaBlob(att.id);
+            if (localBlob && localBlob.length <= 30 * 1024 * 1024) {
+              att.dataUrl = localBlob;
+              att.localOnly = false;
+              backfilled = true;
+            }
+          }
+        }
+        if (backfilled) note.updatedAt = this.nowMillis();
+      }
+
       const records = this.notes.map(note => this.cloudRecordForNote(note));
       Object.entries(this.deletedNoteTombstones).forEach(([id, updatedAt]) => {
         records.push({ id, deleted: true, updatedAt });
@@ -6052,6 +6068,13 @@ class NoteApp {
       });
       const settings = this.buildCloudSettings();
       const settingsChanged = this.canonicalStringify(remote.settings || {}) !== this.canonicalStringify(settings);
+      if (this._pendingMediaChunks?.length && window.CodevFirebase.saveMediaChunks) {
+        const chunksToPush = [...this._pendingMediaChunks];
+        this._pendingMediaChunks = [];
+        for (const item of chunksToPush) {
+          await window.CodevFirebase.saveMediaChunks(uid, item.id, item.dataUrl);
+        }
+      }
       if (changedRecords.length || settingsChanged) {
         await this.withCloudTimeout(
           window.CodevFirebase.saveAccount(uid, changedRecords, settingsChanged ? settings : null),
@@ -6180,7 +6203,7 @@ class NoteApp {
       if (!this._pendingMediaChunks) this._pendingMediaChunks = [];
       cloudNote.attachments = (cloudNote.attachments || []).map(attachment => {
         if (attachment.dataUrl) {
-          if (attachment.dataUrl.length <= 8 * 1024 * 1024) {
+          if (attachment.dataUrl.length <= 30 * 1024 * 1024) {
             const chunkCount = Math.ceil(attachment.dataUrl.length / 400000);
             this._pendingMediaChunks.push({ id: attachment.id, dataUrl: attachment.dataUrl });
             return { ...attachment, dataUrl: "", cloudChunked: true, chunkCount, localOnly: false };
