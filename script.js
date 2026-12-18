@@ -5448,6 +5448,11 @@ class NoteApp {
         console.warn("Failed to load cloud media chunks:", e);
       }
       if (!this.mediaLightboxModal || this.mediaLightboxModal.style.display === "none") return;
+      if (!source) {
+        this.closeLightbox();
+        this.showToast(this.t("cloudMediaLocalOnly"));
+        return;
+      }
     }
     this.openLightbox(source, attachment.type, attachment.name);
   }
@@ -6152,16 +6157,17 @@ class NoteApp {
         }
       });
 
-      const ops = [];
-      if (recordsToPush.length) {
-        ops.push(window.CodevFirebase.saveRecords(uid, recordsToPush));
-      }
       if (this._pendingMediaChunks?.length && window.CodevFirebase.saveMediaChunks) {
         const chunksToPush = [...this._pendingMediaChunks];
         this._pendingMediaChunks = [];
-        chunksToPush.forEach(item => {
-          ops.push(window.CodevFirebase.saveMediaChunks(uid, item.id, item.dataUrl));
-        });
+        for (const item of chunksToPush) {
+          await window.CodevFirebase.saveMediaChunks(uid, item.id, item.dataUrl);
+        }
+      }
+
+      const ops = [];
+      if (recordsToPush.length) {
+        ops.push(window.CodevFirebase.saveRecords(uid, recordsToPush));
       }
       if (pushSettings) {
         ops.push(window.CodevFirebase.saveSettings(uid, this.buildCloudSettings()));

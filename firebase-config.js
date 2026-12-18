@@ -157,17 +157,23 @@
       const chunkSize = 400000;
       const total = Math.ceil(dataUrl.length / chunkSize);
       const notesRef = userRef(uid).collection("notes");
-      for (let i = 0; i < total; i++) {
-        const slice = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
-        const docId = "__media_" + encodeURIComponent(String(attId)) + "_" + i;
-        await notesRef.doc(docId).set({
-          id: docId,
-          isMediaChunk: true,
-          attId: String(attId),
-          idx: i,
-          total,
-          data: slice
-        });
+      for (let offset = 0; offset < total; offset += 5) {
+        const end = Math.min(total, offset + 5);
+        await Promise.all(
+          Array.from({ length: end - offset }, (_, k) => {
+            const i = offset + k;
+            const slice = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
+            const docId = "__media_" + encodeURIComponent(String(attId)) + "_" + i;
+            return notesRef.doc(docId).set({
+              id: docId,
+              isMediaChunk: true,
+              attId: String(attId),
+              idx: i,
+              total,
+              data: slice
+            });
+          })
+        );
       }
       return total;
     },
@@ -176,9 +182,15 @@
       if (!uid || !attId || !total) return null;
       const notesRef = userRef(uid).collection("notes");
       const parts = await Promise.all(
-        Array.from({ length: total }, (_, i) => {
+        Array.from({ length: total }, async (_, i) => {
           const docId = "__media_" + encodeURIComponent(String(attId)) + "_" + i;
-          return notesRef.doc(docId).get().then(d => (d.exists ? d.data().data || "" : ""));
+          try {
+            const snap = await notesRef.doc(docId).get({ source: "server" });
+            return snap.exists ? snap.data().data || "" : "";
+          } catch {
+            const snap = await notesRef.doc(docId).get();
+            return snap.exists ? snap.data().data || "" : "";
+          }
         })
       );
       if (parts.some(p => !p)) return null;
