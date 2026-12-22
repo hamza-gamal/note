@@ -1,10 +1,10 @@
-const CACHE_NAME = "codev-note-offline-v64";
+const CACHE_NAME = "codev-note-offline-v65";
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=43",
-  "./script.js?v=48",
-  "./firebase-config.js?v=8",
+  "./style.css?v=44",
+  "./script.js?v=49",
+  "./firebase-config.js?v=9",
   "./logo.svg",
   "./avatar.png",
   "./images/codev-brand.png"
@@ -51,7 +51,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await Promise.all(APP_ASSETS.map(async asset => {
-      const request = new Request(asset, { cache: "reload" });
+      const request = new Request(asset, { cache: "no-store" });
       const response = await fetch(request);
       if (!response.ok) throw new Error(`Could not cache app asset: ${asset}`);
       await cache.put(request, response);
@@ -93,7 +93,7 @@ self.addEventListener("fetch", event => {
 
     try {
       const response = url.origin === self.location.origin
-        ? await fetch(request.url, { cache: "reload", credentials: request.credentials })
+        ? await fetch(request.url, { cache: "no-store", credentials: request.credentials })
         : await fetch(request);
       if (response.ok || response.type === "opaque") {
         await cache.put(request, response.clone());
