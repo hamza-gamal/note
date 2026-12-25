@@ -6,7 +6,7 @@
 
 :root {
   --font-en: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-ar: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
 
   /* Color System - Pure Black and Red */
   --bg-main: #000000;
@@ -5166,7 +5166,7 @@ body[data-theme="light"] .note-card-title {
 
 body[data-theme="light"] [dir="rtl"] .note-card-text {
   color: #273449;
-  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   font-weight: 500;
 }
 
@@ -5176,7 +5176,7 @@ body[data-theme="light"] [dir="rtl"] #editorModal .modal-card .editor-title-inpu
 body[data-theme="light"] [dir="rtl"] #editorModal .modal-card .editor-textarea {
   color: #263445 !important;
   -webkit-text-fill-color: #263445;
-  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
 }
 
 body[data-theme="light"] #editorModal .modal-card.has-custom-editor-bg .editor-title-input,
@@ -6917,12 +6917,12 @@ body {
   font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 body[data-lang="ar"] {
-  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
 }
 html[dir="rtl"] body[data-theme] .note-card-title,
 html[dir="rtl"] body[data-theme] .note-card-text,
 html[dir="rtl"] body[data-theme] #editorModal .editor-title-input,
-html[dir="rtl"] body[data-theme] #editorModal .editor-textarea { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; }
+html[dir="rtl"] body[data-theme] #editorModal .editor-textarea { font-family: 'IBM Plex Sans Arabic', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; }
 html[dir="ltr"] body[data-theme] .note-card-title,
 html[dir="ltr"] body[data-theme] .note-card-text,
 html[dir="ltr"] body[data-theme] #editorModal .editor-title-input,
@@ -7334,7 +7334,7 @@ html[dir="rtl"] .chat-composer-input,
 html[dir="rtl"] .note-card-title,
 html[dir="rtl"] .note-card-text,
 html[dir="rtl"] #editorModal .editor-title-input,
-html[dir="rtl"] #editorModal .editor-textarea { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; }
+html[dir="rtl"] #editorModal .editor-textarea { font-family: 'IBM Plex Sans Arabic', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; }
 .note-inline-link {
   color: #38bdf8;
   text-decoration: underline;

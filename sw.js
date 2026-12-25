@@ -1,8 +1,8 @@
-const CACHE_NAME = "codev-note-offline-v65";
+const CACHE_NAME = "codev-note-offline-v66";
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=44",
+  "./style.css?v=45",
   "./script.js?v=49",
   "./firebase-config.js?v=9",
   "./logo.svg",
@@ -10,7 +10,7 @@ const APP_ASSETS = [
   "./images/codev-brand.png"
 ];
 const EXTERNAL_ASSETS = [
-  "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap",
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css",
   "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js",
