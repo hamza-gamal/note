@@ -2352,14 +2352,16 @@ class NoteApp {
           return;
         }
         firebaseUser = await window.CodevFirebase.createEmailAccount(email, password, name);
-        await window.CodevFirebase.sendEmailVerification(firebaseUser);
-        await window.CodevFirebase.signOut();
-        this.closeAuthModal();
-        this.showToast(this.t("authEmailVerificationSent").replace("{email}", email));
-        return;
+        if (firebaseUser && firebaseUser.emailVerified === false) {
+          await window.CodevFirebase.sendEmailVerification(firebaseUser);
+          await window.CodevFirebase.signOut();
+          this.closeAuthModal();
+          this.showToast(this.t("authEmailVerificationSent").replace("{email}", email));
+          return;
+        }
       } else {
         firebaseUser = await window.CodevFirebase.signInWithEmail(email, password);
-        if (!firebaseUser.emailVerified) {
+        if (firebaseUser && firebaseUser.emailVerified === false) {
           await window.CodevFirebase.sendEmailVerification(firebaseUser);
           await window.CodevFirebase.signOut();
           this.showAuthError(this.t("authEmailNotVerified").replace("{email}", email));
