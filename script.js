@@ -474,8 +474,8 @@ const CLOUD_OPERATION_TIMEOUT_MS = 15000;
 
 class NoteApp {
   constructor() {
-    this.notes = this.loadNotes();
     this.localNotesOwnerUid = localStorage.getItem("codev_notes_owner_uid") || null;
+    this.notes = this.loadNotes();
     this.categories = this.loadCategories(this.localNotesOwnerUid);
     this.categoriesExpanded = false;
     this.deletedNoteTombstones = this.loadDeletedNoteTombstones(this.localNotesOwnerUid);
@@ -665,10 +665,16 @@ class NoteApp {
   // LocalStorage Helpers
   loadNotes() {
     try {
-      const ownerKey = this.localNotesOwnerUid ? `offline_notes_data_${this.localNotesOwnerUid}` : null;
-      let data = (ownerKey && localStorage.getItem(ownerKey)) || localStorage.getItem("offline_notes_data");
-      if (!data) {
-        data = localStorage.getItem("offline_notes_permanent_vault");
+      let data = null;
+      if (this.localNotesOwnerUid) {
+        data = localStorage.getItem(`offline_notes_data_${this.localNotesOwnerUid}`);
+      } else {
+        data = localStorage.getItem("offline_notes_data_guest");
+        if (data === null && !localStorage.getItem("codev_guest_notes_initialized")) {
+          const legacy = localStorage.getItem("offline_notes_data");
+          if (legacy) data = legacy;
+          localStorage.setItem("codev_guest_notes_initialized", "1");
+        }
       }
       let list = data ? JSON.parse(data) : [];
       // Clean out any test dummy notes
@@ -774,6 +780,9 @@ class NoteApp {
       if (this.localNotesOwnerUid) {
         localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
         localStorage.setItem(`offline_notes_deleted_${this.localNotesOwnerUid}`, JSON.stringify(this.deletedNoteTombstones));
+      } else {
+        localStorage.setItem("codev_guest_notes_initialized", "1");
+        localStorage.setItem("offline_notes_data_guest", JSON.stringify(this.notes));
       }
       if (syncToCloud && hasChanges) {
         this.scheduleFastPush(30);
@@ -2524,14 +2533,21 @@ class NoteApp {
     this.currentUser = null;
     this.localNotesOwnerUid = null;
     localStorage.removeItem("codev_notes_owner_uid");
-    this.notes = [];
+    localStorage.setItem("codev_guest_notes_initialized", "1");
+    let guestNotes = [];
+    try { guestNotes = JSON.parse(localStorage.getItem("offline_notes_data_guest") || "[]"); } catch {}
+    this.notes = Array.isArray(guestNotes) ? guestNotes : [];
     this.categories = ["Personal", "Work", "Ideas", "Important", "Study"];
     this.deletedNoteTombstones = {};
     this.categoriesUpdatedAt = 0;
     this.activeNote = null;
+    this.editingNoteId = null;
+    this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
+    this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
+    this.categorySnapshot = JSON.stringify(this.categories);
     try {
-      localStorage.setItem("offline_notes_data", "[]");
-      localStorage.setItem("offline_notes_permanent_vault", "[]");
+      localStorage.setItem("offline_notes_data", JSON.stringify(this.notes));
+      localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
       localStorage.setItem("offline_notes_categories", JSON.stringify(this.categories));
     } catch {}
     this.saveCurrentUser(null);
@@ -6376,7 +6392,17 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => {
+  const hadCtrl = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+    if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+    reg.update().catch(() => {});
+  }).catch(error => {
     console.error("Offline support could not be enabled:", error);
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadCtrl && !sessionStorage.getItem("note_sw_reloaded")) {
+      sessionStorage.setItem("note_sw_reloaded", "1");
+      window.location.reload();
+    }
   });
 }
