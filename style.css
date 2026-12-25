@@ -1773,11 +1773,14 @@ html[dir="rtl"] .toggle-pwd-visibility-btn {
 -------------------------------------------------------------- */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 22px;
+  left: 22px;
+  right: auto;
+  overflow: hidden;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   color: var(--text-main);
-  padding: 10px 16px;
+  padding: 11px 16px 13px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -1791,10 +1794,29 @@ html[dir="rtl"] .toggle-pwd-visibility-btn {
   pointer-events: none;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
   z-index: 2000;
-  max-width: 90vw;
+  max-width: min(400px, calc(100vw - 32px));
 }
-html[dir="ltr"] .toast { right: 24px; }
-html[dir="rtl"] .toast { left: 24px; }
+.toast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f43f5e, #e11d48);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.toast.show::after {
+  animation: hgToastProgress var(--toast-dur, 3000ms) linear forwards;
+}
+.toast.show:hover::after {
+  animation-play-state: paused;
+}
+@keyframes hgToastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
 
 .toast.show {
   transform: translateY(0);
@@ -1977,13 +1999,13 @@ html[dir="rtl"] .toast { left: 24px; }
     text-align: center;
   }
 
-  /* Toast on Mobile */
+  /* Toast on Mobile — always bottom-left */
   .toast {
-    left: 12px !important;
-    right: 12px !important;
+    left: 14px !important;
+    right: auto !important;
     bottom: 16px;
-    width: auto;
-    padding: 10px 14px;
+    max-width: calc(100vw - 28px);
+    padding: 10px 14px 12px;
     font-size: 0.85rem;
   }
 }

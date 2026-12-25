@@ -4628,10 +4628,12 @@ class NoteApp {
       this.toastIcon.className = "fa-solid fa-circle-check text-success";
     }
 
-    this.toast.classList.add("show");
-
     // Give 5 seconds if Undo is enabled, otherwise 3 seconds
     const duration = showUndo ? 5000 : 3000;
+    this.toast.style.setProperty("--toast-dur", `${duration}ms`);
+    this.toast.classList.remove("show");
+    void this.toast.offsetWidth;
+    this.toast.classList.add("show");
     this.toastTimer = setTimeout(() => {
       this.hideToast();
     }, duration);
