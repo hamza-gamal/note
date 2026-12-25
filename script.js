@@ -665,7 +665,8 @@ class NoteApp {
   // LocalStorage Helpers
   loadNotes() {
     try {
-      let data = localStorage.getItem("offline_notes_data");
+      const ownerKey = this.localNotesOwnerUid ? `offline_notes_data_${this.localNotesOwnerUid}` : null;
+      let data = (ownerKey && localStorage.getItem(ownerKey)) || localStorage.getItem("offline_notes_data");
       if (!data) {
         data = localStorage.getItem("offline_notes_permanent_vault");
       }
@@ -2504,6 +2505,14 @@ class NoteApp {
   }
 
   async signOut() {
+    const prevUid = this.localNotesOwnerUid || this.currentUser?.firebaseUid || null;
+    if (prevUid) {
+      try {
+        localStorage.setItem(`offline_notes_data_${prevUid}`, JSON.stringify(this.notes));
+        localStorage.setItem(`offline_notes_categories_${prevUid}`, JSON.stringify(this.categories));
+        localStorage.setItem(`offline_notes_deleted_${prevUid}`, JSON.stringify(this.deletedNoteTombstones));
+      } catch {}
+    }
     try {
       if (window.CodevFirebase) await window.CodevFirebase.signOut();
     } catch (error) {
@@ -2513,9 +2522,23 @@ class NoteApp {
     }
     this.stopAccountWatch();
     this.currentUser = null;
+    this.localNotesOwnerUid = null;
+    localStorage.removeItem("codev_notes_owner_uid");
+    this.notes = [];
+    this.categories = ["Personal", "Work", "Ideas", "Important", "Study"];
+    this.deletedNoteTombstones = {};
+    this.categoriesUpdatedAt = 0;
+    this.activeNote = null;
+    try {
+      localStorage.setItem("offline_notes_data", "[]");
+      localStorage.setItem("offline_notes_permanent_vault", "[]");
+      localStorage.setItem("offline_notes_categories", JSON.stringify(this.categories));
+    } catch {}
     this.saveCurrentUser(null);
     this.updateAuthUI();
     this.updateSyncUI();
+    this.renderCategories();
+    this.renderNotes();
     this.showToast(this.t("authSignedOutToast"));
   }
 
@@ -5700,21 +5723,25 @@ class NoteApp {
         if (this.localNotesOwnerUid) {
           localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
           localStorage.setItem(`offline_notes_categories_${this.localNotesOwnerUid}`, JSON.stringify(this.categories));
+          localStorage.setItem(`offline_notes_deleted_${this.localNotesOwnerUid}`, JSON.stringify(this.deletedNoteTombstones));
         }
         const accountNotes = localStorage.getItem(`offline_notes_data_${uid}`);
         const accountCategories = localStorage.getItem(`offline_notes_categories_${uid}`);
-        if (accountNotes) this.notes = JSON.parse(accountNotes);
-        else if (this.localNotesOwnerUid) this.notes = [];
-        if (accountCategories) this.categories = JSON.parse(accountCategories);
-        else if (this.localNotesOwnerUid) this.categories = ["Personal", "Work", "Ideas", "Important", "Study"];
+        this.notes = accountNotes ? JSON.parse(accountNotes) : [];
+        this.categories = accountCategories ? JSON.parse(accountCategories) : ["Personal", "Work", "Ideas", "Important", "Study"];
         this.deletedNoteTombstones = this.loadDeletedNoteTombstones(uid);
         this.categoriesUpdatedAt = Number(localStorage.getItem(`codev_categories_updated_at_${uid}`) || 0);
+        this.activeNote = null;
       }
       this.localNotesOwnerUid = uid;
       localStorage.setItem("codev_notes_owner_uid", uid);
       this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
       this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
       this.categorySnapshot = JSON.stringify(this.categories);
+      this.saveNotes(false);
+      this.saveCategories(false);
+      this.renderCategories();
+      this.renderNotes();
 
       this.ensureRealtimeWatch(uid);
 
