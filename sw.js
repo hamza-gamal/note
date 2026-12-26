@@ -1,18 +1,20 @@
-const CACHE_NAME = "codev-note-offline-v71";
+const CACHE_NAME = "codev-note-offline-v72";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./style.css?v=47",
   "./script.js?v=52",
-  "./codev-api.js?v=1",
-  "./firebase-config.js?v=10",
+  "./firebase-config.js?v=9",
   "./logo.svg",
   "./avatar.png",
   "./images/codev-brand.png"
 ];
 const EXTERNAL_ASSETS = [
   "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap",
-  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css",
+  "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"
 ];
 
 async function cacheExternalAsset(cache, url) {
