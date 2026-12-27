@@ -7633,16 +7633,13 @@ body[data-theme="light"] .stats-pill.stats-pill-signin:hover {
   padding: 6px;
   box-sizing: border-box;
   overflow: hidden;
+  position: fixed;
 }
 #noteMenu.context-menu.show {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: block;
 }
 #noteMenuMain,
 #noteMenu .context-menu-copy-view {
-  grid-area: 1 / 1;
-  align-self: start;
-  position: static;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -7652,18 +7649,17 @@ body[data-theme="light"] .stats-pill.stats-pill-signin:hover {
 }
 #noteMenuMain[hidden],
 #noteMenu .context-menu-copy-view[hidden] { display: none !important; }
-#noteMenu .context-menu-copy-view { transform: translateX(105%); opacity: 0; pointer-events: none; }
-#noteMenu[data-view="copy"] #noteMenuMain { transform: translateX(-105%); opacity: 0; pointer-events: none; }
-#noteMenu[data-view="copy"] .context-menu-copy-view { transform: translateX(0); opacity: 1; pointer-events: auto; }
-html[dir="rtl"] #noteMenu .context-menu-copy-view { transform: translateX(-105%); }
+#noteMenu:not([data-view="copy"]) #noteMenuMain { position: relative; transform: translateX(0); opacity: 1; pointer-events: auto; }
+#noteMenu:not([data-view="copy"]) .context-menu-copy-view { position: absolute; top: 6px; left: 6px; right: 6px; width: auto; transform: translateX(105%); opacity: 0; pointer-events: none; }
+#noteMenu[data-view="copy"] #noteMenuMain { position: absolute; top: 6px; left: 6px; right: 6px; width: auto; transform: translateX(-105%); opacity: 0; pointer-events: none; }
+#noteMenu[data-view="copy"] .context-menu-copy-view { position: relative; transform: translateX(0); opacity: 1; pointer-events: auto; }
+html[dir="rtl"] #noteMenu:not([data-view="copy"]) .context-menu-copy-view { transform: translateX(-105%); }
 html[dir="rtl"] #noteMenu[data-view="copy"] #noteMenuMain { transform: translateX(105%); }
 html[dir="rtl"] #noteMenu[data-view="copy"] .context-menu-copy-view { transform: translateX(0); }
 #noteMenu .context-item { min-height: 36px; flex: 0 0 auto; box-sizing: border-box; }
 #noteMenu .context-edit-icon { width: 16px; height: 16px; flex: 0 0 16px; }
 #noteMenu .context-menu-back { border-bottom: 1px solid var(--border-light); border-radius: var(--radius-sm); margin-bottom: 4px; }
 #noteMenu .context-submenu-arrow { margin-inline-start: auto; }
-html[dir="rtl"] #noteMenu .context-menu-copy-view { transform: translateX(-105%); }
-html[dir="rtl"] #noteMenu[data-view="copy"] #noteMenuMain { transform: translateX(105%); }
 
 html[dir="rtl"] .chat-bubble-body,
 html[dir="rtl"] .note-card-text,
