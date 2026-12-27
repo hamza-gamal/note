@@ -123,6 +123,34 @@ const TRANSLATIONS = {
     noteUnlocked: "Note unlocked successfully!",
     lockedFolder: "Passwords",
     lockedNotesTitle: "Password Protected Notes",
+    switchAccount: "Switch Account",
+    shortcutsTitle: "Keyboard shortcuts",
+    trashTitle: "Recently deleted",
+    trashNotesLabel: "Deleted notes",
+    trashDesc: "Restore deleted notes or remove them permanently. Media stays deferred until restored.",
+    trashViewBtn: "View",
+    trashHideBtn: "Hide",
+    trashEmptyMsg: "Trash is empty.",
+    trashRestore: "Restore",
+    trashDeleteForever: "Delete forever",
+    trashEmptyAll: "Empty Trash",
+    trashConfirmTitle: "Delete permanently?",
+    trashConfirmSingle: "This deleted note cannot be recovered.",
+    trashConfirmAll: "All notes in Trash will be permanently deleted.",
+    savedAccountsTitle: "Saved accounts on this device",
+    selectNotes: "Select",
+    selectAll: "Select all",
+    deleteSelected: "Delete",
+    fmtText: "Text",
+    fmtH1: "Heading 1",
+    fmtH2: "Heading 2",
+    fmtH3: "Heading 3",
+    fmtBullet: "Bulleted list",
+    fmtNumbered: "Numbered list",
+    fmtQuote: "Quote",
+    fmtCodeBlock: "Code block",
+    fmtTable: "Insert Table",
+    pinnedBottomLabel: "Pinned",
     lockedNotesSubtitle: "Notes secured with personal passwords.",
     lockedNoteHiddenTitle: "Locked Note",
     clickToUnlock: "Click to unlock and view content",
@@ -353,6 +381,34 @@ const TRANSLATIONS = {
     noteUnlocked: "تم فتح الملاحظة بنجاح!",
     lockedFolder: "كلمات المرور",
     lockedNotesTitle: "الملاحظات المحمية بكلمة سر",
+    switchAccount: "تبديل الحساب",
+    shortcutsTitle: "اختصارات لوحة المفاتيح",
+    trashTitle: "المحذوفات مؤخراً",
+    trashNotesLabel: "الملاحظات المحذوفة",
+    trashDesc: "استعد الملاحظات المحذوفة أو احذفها نهائياً. الوسائط تبقى مؤجلة حتى الاستعادة.",
+    trashViewBtn: "عرض",
+    trashHideBtn: "إخفاء",
+    trashEmptyMsg: "سلة المحذوفات فارغة.",
+    trashRestore: "استعادة",
+    trashDeleteForever: "حذف نهائي",
+    trashEmptyAll: "إفراغ السلة",
+    trashConfirmTitle: "حذف نهائي؟",
+    trashConfirmSingle: "لن تتمكن من استرجاع هذه الملاحظة بعد الحذف النهائي.",
+    trashConfirmAll: "سيتم حذف جميع الملاحظات في السلة نهائياً.",
+    savedAccountsTitle: "الحسابات المحفوظة على هذا الجهاز",
+    selectNotes: "تحديد",
+    selectAll: "تحديد الكل",
+    deleteSelected: "حذف المحدد",
+    fmtText: "نص عادي",
+    fmtH1: "عنوان 1",
+    fmtH2: "عنوان 2",
+    fmtH3: "عنوان 3",
+    fmtBullet: "قائمة نقطية",
+    fmtNumbered: "قائمة مرقمة",
+    fmtQuote: "اقتباس",
+    fmtCodeBlock: "مربع كود",
+    fmtTable: "إدراج جدول",
+    pinnedBottomLabel: "مثبت",
     lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
     lockedNoteHiddenTitle: "ملاحظة مغلقة ومحمية",
     clickToUnlock: "اضغط لإدخال كلمة السر وعرض الملاحظة",
@@ -520,6 +576,11 @@ class NoteApp {
     this.activeContextMenuNoteId = null;
     this.currentUser = this.loadCurrentUser();
     this.authMode = "signin";
+    this.trashedNotes = this.loadTrashedNotes(this.localNotesOwnerUid);
+    this.selectedNoteIds = new Set();
+    this.isMultiSelectMode = false;
+    this._forceChatScroll = true;
+    this._confirmResolve = null;
 
     // Media & Voice Recorder State
     this.currentAttachments = [];
@@ -619,11 +680,69 @@ class NoteApp {
     this.applyTheme(this.currentTheme);
     this.applyLanguage(this.currentLanguage);
     this.updateAuthUI();
-    
+
     this.restoreSectionCollapseState();
+    this.applyInitialRoute();
+    window.addEventListener("popstate", (e) => this.handlePopState(e));
     this.syncSavedFilterUI();
     this.render();
     this.restoreEditorDraft();
+    this.renderSavedAccounts();
+    this.renderTrashList();
+  }
+
+  // Saved Accounts & Trash Persistence Helpers
+  loadSavedAccounts() {
+    try {
+      const list = JSON.parse(localStorage.getItem("codev_saved_accounts") || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveSavedAccounts(list) {
+    try {
+      localStorage.setItem("codev_saved_accounts", JSON.stringify(list));
+    } catch {}
+  }
+
+  rememberSavedAccount(user) {
+    if (!user || (!user.email && !user.firebaseUid)) return;
+    const list = this.loadSavedAccounts().filter(
+      acc => acc.uid !== (user.firebaseUid || user.uid) && (!user.email || acc.email !== user.email)
+    );
+    list.unshift({
+      uid: user.firebaseUid || user.uid,
+      name: user.name || user.email?.split("@")[0] || "User",
+      email: user.email || "",
+      picture: user.picture && user.picture.length < 150000 ? user.picture : "avatar.png",
+      provider: user.provider || "google"
+    });
+    this.saveSavedAccounts(list.slice(0, 6));
+  }
+
+  removeSavedAccount(uidOrEmail) {
+    const list = this.loadSavedAccounts().filter(acc => acc.uid !== uidOrEmail && acc.email !== uidOrEmail);
+    this.saveSavedAccounts(list);
+    this.renderSavedAccounts();
+  }
+
+  loadTrashedNotes(uid = null) {
+    try {
+      const key = uid ? `offline_notes_trash_${uid}` : "offline_notes_trash_guest";
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveTrashedNotes() {
+    try {
+      const key = this.localNotesOwnerUid ? `offline_notes_trash_${this.localNotesOwnerUid}` : "offline_notes_trash_guest";
+      localStorage.setItem(key, JSON.stringify(this.trashedNotes));
+    } catch {}
   }
 
   // Auth Storage Helpers
@@ -654,9 +773,11 @@ class NoteApp {
     try {
       if (user) {
         localStorage.setItem("offline_notes_user", JSON.stringify(user));
+        this.rememberSavedAccount(user);
       } else {
         localStorage.removeItem("offline_notes_user");
       }
+      this.renderSavedAccounts?.();
     } catch (e) {
       console.error("Failed to save user:", e);
     }
@@ -832,7 +953,6 @@ class NoteApp {
     this.railNewNoteBtn = document.getElementById("railNewNoteBtn");
     this.railSearchBtn = document.getElementById("railSearchBtn");
     this.railAllNotesBtn = document.getElementById("railAllNotesBtn");
-    this.railStarredBtn = document.getElementById("railStarredBtn");
     this.railCategoriesBtn = document.getElementById("railCategoriesBtn");
     this.railRecentBtn = document.getElementById("railRecentBtn");
     this.railPopover = document.getElementById("railPopover");
@@ -926,7 +1046,32 @@ class NoteApp {
     this.copySubmenuPanel = document.getElementById("copySubmenuPanel");
     this.copyMenuBack = document.getElementById("copyMenuBack");
     this.menuDownload = document.getElementById("menuDownload");
+    this.menuSelectNote = document.getElementById("menuSelectNote");
     this.menuDelete = document.getElementById("menuDelete");
+
+    // Multi-Select, Trash & Confirm Modal
+    this.toggleSelectModeBtn = document.getElementById("toggleSelectModeBtn");
+    this.bulkSelectBar = document.getElementById("bulkSelectBar");
+    this.bulkSelectedCount = document.getElementById("bulkSelectedCount");
+    this.bulkSelectAllBtn = document.getElementById("bulkSelectAllBtn");
+    this.bulkDeleteBtn = document.getElementById("bulkDeleteBtn");
+    this.bulkCancelBtn = document.getElementById("bulkCancelBtn");
+    this.trashCountBadge = document.getElementById("trashCountBadge");
+    this.trashToggleBtn = document.getElementById("trashToggleBtn");
+    this.settingsTrashList = document.getElementById("settingsTrashList");
+    this.confirmModal = document.getElementById("confirmModal");
+    this.confirmModalTitle = document.getElementById("confirmModalTitle");
+    this.confirmModalMessage = document.getElementById("confirmModalMessage");
+    this.confirmCancelBtn = document.getElementById("confirmCancelBtn");
+    this.confirmOkBtn = document.getElementById("confirmOkBtn");
+
+    // Saved Accounts Containers
+    this.dropdownSwitchAccountBtn = document.getElementById("dropdownSwitchAccountBtn");
+    this.dropdownSavedAccounts = document.getElementById("dropdownSavedAccounts");
+    this.authSavedAccountsWrap = document.getElementById("authSavedAccountsWrap");
+    this.authSavedAccountsList = document.getElementById("authSavedAccountsList");
+    this.settingsSavedAccountsWrap = document.getElementById("settingsSavedAccountsWrap");
+    this.settingsSavedAccountsList = document.getElementById("settingsSavedAccountsList");
 
     // Toast & Undo
     this.toast = document.getElementById("toast");
@@ -1136,22 +1281,7 @@ class NoteApp {
       }
     });
     this.railAllNotesBtn?.addEventListener("click", () => {
-      document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
-      document.querySelector('.sidebar-nav .nav-item[data-filter="all"]')?.classList.add("active");
-      this.libraryBtn.classList.remove("active");
-      this.libraryBtn.setAttribute("aria-pressed", "false");
-      this.currentFilter = "all";
-      this.chatCategoryOverride = null;
-      this.renderNotes();
-    });
-    this.railStarredBtn?.addEventListener("click", () => {
-      document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
-      document.querySelector('.sidebar-nav .nav-item[data-filter="starred"]')?.classList.add("active");
-      this.libraryBtn.classList.remove("active");
-      this.libraryBtn.setAttribute("aria-pressed", "false");
-      this.currentFilter = "starred";
-      this.chatCategoryOverride = null;
-      this.renderNotes();
+      this.setFilter("all");
     });
     this.railLibraryBtn.addEventListener("click", () => this.openLibrary());
     this.railAuthBtn.addEventListener("click", (e) => {
@@ -1188,6 +1318,7 @@ class NoteApp {
         this.chatMode = this.chatModeToggle.checked;
         localStorage.setItem("note_chat_mode", String(this.chatMode));
         this.markSettingsDirty();
+        this._forceChatScroll = true;
         this.renderNotes();
       });
     }
@@ -1332,15 +1463,51 @@ class NoteApp {
     // Filter clicks
     this.navItems.forEach(btn => {
       btn.addEventListener("click", () => {
-        this.navItems.forEach(b => b.classList.remove("active"));
-        this.libraryBtn.classList.remove("active");
-        this.libraryBtn.setAttribute("aria-pressed", "false");
-        btn.classList.add("active");
-        this.currentFilter = btn.dataset.filter;
-        this.chatCategoryOverride = null;
-    this.render();
+        this.setFilter(btn.dataset.filter);
         if (window.innerWidth <= 730) this.toggleSidebar(false);
       });
+    });
+
+    // Multi-Select & Bulk Delete Events
+    this.toggleSelectModeBtn?.addEventListener("click", () => this.toggleMultiSelect());
+    this.bulkSelectAllBtn?.addEventListener("click", () => this.selectAllFilteredNotes());
+    this.bulkDeleteBtn?.addEventListener("click", () => this.deleteSelectedNotes());
+    this.bulkCancelBtn?.addEventListener("click", () => this.toggleMultiSelect(false));
+    this.menuSelectNote?.addEventListener("click", () => {
+      const id = this.activeContextMenuNoteId;
+      this.closeContextMenu();
+      this.toggleMultiSelect(true, id);
+    });
+
+    // Trash & Confirm Modal Events
+    this.trashToggleBtn?.addEventListener("click", () => {
+      if (!this.settingsTrashList) return;
+      const open = this.settingsTrashList.hidden;
+      this.settingsTrashList.hidden = !open;
+      this.trashToggleBtn.setAttribute("aria-expanded", String(open));
+      this.trashToggleBtn.textContent = this.t(open ? "trashHideBtn" : "trashViewBtn");
+      if (open) this.renderTrashList();
+    });
+    this.confirmCancelBtn?.addEventListener("click", () => this.closeConfirmDialog(false));
+    this.confirmOkBtn?.addEventListener("click", () => this.closeConfirmDialog(true));
+    this.confirmModal?.addEventListener("click", (e) => {
+      if (e.target === this.confirmModal) this.closeConfirmDialog(false);
+    });
+
+    // Switch Account inline toggle
+    this.dropdownSwitchAccountBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!this.dropdownSavedAccounts) return;
+      this.dropdownSavedAccounts.hidden = !this.dropdownSavedAccounts.hidden;
+      if (!this.dropdownSavedAccounts.hidden) this.renderSavedAccounts();
+    });
+
+    // Intercept Lightbox Download for native Save As picker
+    this.lightboxDownloadBtn?.addEventListener("click", (e) => {
+      const src = this._lightboxCurrentSrc || this.lightboxDownloadBtn.getAttribute("href");
+      if (!src || src === "#") return;
+      e.preventDefault();
+      this.downloadFileWithPicker(src, this._lightboxCurrentName || this.lightboxDownloadBtn.getAttribute("download") || "media");
     });
     this.libraryBtn.addEventListener("click", () => {
       this.openLibrary();
@@ -2502,6 +2669,10 @@ class NoteApp {
       }
       if (this.changeNameBtn) this.changeNameBtn.style.display = "flex";
       this.syncProfileModalUI();
+      if (this.dropdownSwitchAccountBtn) {
+        const hasMultiple = this.loadSavedAccounts().length > 0;
+        this.dropdownSwitchAccountBtn.style.display = hasMultiple ? "flex" : "none";
+      }
       this.dropdownSignInBtn.style.display = "none";
       this.dropdownSignOutBtn.style.display = "flex";
     } else {
@@ -2516,12 +2687,17 @@ class NoteApp {
       if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
       this.authBtn.setAttribute("aria-expanded", "false");
       if (this.changeNameBtn) this.changeNameBtn.style.display = "flex";
+      if (this.dropdownSwitchAccountBtn) {
+        const hasSaved = this.loadSavedAccounts().length > 0;
+        this.dropdownSwitchAccountBtn.style.display = hasSaved ? "flex" : "none";
+      }
       this.syncProfileModalUI();
       if (this.dropdownSignInBtn) this.dropdownSignInBtn.style.display = "flex";
       if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.style.display = "none";
       if (this.linkPhoneBtn) this.linkPhoneBtn.style.display = "none";
       if (this.linkEmailBtn) this.linkEmailBtn.style.display = "none";
     }
+    this.renderSavedAccounts();
 
     if (this.railAuthBtn) {
       if (this.currentUser) this.renderAccountAvatar(this.railAuthBtn, this.currentUser.picture || "avatar.png", this.currentUser.name || this.t("account"));
@@ -2587,6 +2763,10 @@ class NoteApp {
     let guestNotes = [];
     try { guestNotes = JSON.parse(localStorage.getItem("offline_notes_data_guest") || "[]"); } catch {}
     this.notes = Array.isArray(guestNotes) ? guestNotes : [];
+    this.trashedNotes = this.loadTrashedNotes(null);
+    this.selectedNoteIds.clear();
+    this.isMultiSelectMode = false;
+    document.body.classList.remove("multi-select-active");
     this.categories = ["Personal", "Work", "Ideas", "Important", "Study"];
     this.deletedNoteTombstones = {};
     this.categoriesUpdatedAt = 0;
@@ -2605,7 +2785,160 @@ class NoteApp {
     this.updateSyncUI();
     this.renderCategories();
     this.renderNotes();
+    this.renderTrashList();
     this.showToast(this.t("authSignedOutToast"));
+  }
+
+  renderSavedAccounts() {
+    const accounts = this.loadSavedAccounts();
+    if (this.authSavedAccountsWrap && this.authSavedAccountsList) {
+      this.authSavedAccountsList.innerHTML = "";
+      this.authSavedAccountsWrap.hidden = accounts.length === 0;
+      accounts.forEach(acc => {
+        const row = document.createElement("div");
+        row.className = "saved-account-pill";
+        row.innerHTML = `
+          <img src="${this.escapeHtml(acc.picture || "avatar.png")}" alt="" />
+          <div class="saved-account-meta">
+            <strong>${this.escapeHtml(acc.name || acc.email || "Account")}</strong>
+            <small>${this.escapeHtml(acc.email || acc.provider || "")}</small>
+          </div>
+          <button type="button" class="saved-account-remove" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".saved-account-remove")) return;
+          this.quickSignInAccount(acc);
+        });
+        row.querySelector(".saved-account-remove").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.removeSavedAccount(acc.uid || acc.email);
+        });
+        this.authSavedAccountsList.appendChild(row);
+      });
+    }
+    if (this.dropdownSavedAccounts) {
+      this.dropdownSavedAccounts.innerHTML = "";
+      accounts.forEach(acc => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dropdown-saved-acc-btn";
+        btn.innerHTML = `
+          <img class="dropdown-saved-acc-avatar" src="${this.escapeHtml(acc.picture || "avatar.png")}" alt="" />
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(acc.name || acc.email)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+          this.quickSignInAccount(acc);
+        });
+        this.dropdownSavedAccounts.appendChild(btn);
+      });
+    }
+    if (this.settingsSavedAccountsWrap && this.settingsSavedAccountsList) {
+      this.settingsSavedAccountsList.innerHTML = "";
+      this.settingsSavedAccountsWrap.hidden = accounts.length === 0;
+      accounts.forEach(acc => {
+        const pill = document.createElement("div");
+        pill.className = "saved-account-pill";
+        pill.innerHTML = `
+          <img src="${this.escapeHtml(acc.picture || "avatar.png")}" alt="" />
+          <div class="saved-account-meta">
+            <strong>${this.escapeHtml(acc.name || acc.email || "Account")}</strong>
+            <small>${this.escapeHtml(acc.email || acc.provider || "")}</small>
+          </div>
+          <button type="button" class="saved-account-remove" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        pill.addEventListener("click", (e) => {
+          if (e.target.closest(".saved-account-remove")) return;
+          this.settingsModal?.classList.remove("active");
+          this.quickSignInAccount(acc);
+        });
+        pill.querySelector(".saved-account-remove").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.removeSavedAccount(acc.uid || acc.email);
+        });
+        this.settingsSavedAccountsList.appendChild(pill);
+      });
+    }
+  }
+
+  quickSignInAccount(acc) {
+    if (!acc) return;
+    if (acc.provider === "google" && window.CodevFirebase?.signInWithGooglePopup) {
+      this.handleGoogleSignInClick();
+    } else {
+      this.openAuthModal();
+      this.showAuthMethods("email");
+      this.authMode = "signin";
+      this.toggleAuthMode();
+      if (this.authEmailInput && acc.email) {
+        this.authEmailInput.removeAttribute("readonly");
+        this.authEmailInput.value = acc.email;
+      }
+      this.authPasswordInput?.focus();
+    }
+  }
+
+  showConfirmDialog(title, message) {
+    return new Promise((resolve) => {
+      if (!this.confirmModal) {
+        resolve(false);
+        return;
+      }
+      this._confirmResolve = resolve;
+      if (this.confirmModalTitle) this.confirmModalTitle.textContent = title;
+      if (this.confirmModalMessage) this.confirmModalMessage.textContent = message;
+      this.confirmModal.classList.add("active");
+    });
+  }
+
+  closeConfirmDialog(result) {
+    if (this.confirmModal) this.confirmModal.classList.remove("active");
+    const resolve = this._confirmResolve;
+    this._confirmResolve = null;
+    if (resolve) resolve(Boolean(result));
+  }
+
+  async downloadFileWithPicker(srcOrBlob, filename = "download") {
+    try {
+      let blob;
+      if (srcOrBlob instanceof Blob) {
+        blob = srcOrBlob;
+      } else if (typeof srcOrBlob === "string") {
+        const resp = await fetch(srcOrBlob);
+        blob = await resp.blob();
+      }
+      if (!blob) return;
+
+      if (typeof window.showSaveFilePicker === "function") {
+        try {
+          const extMatch = (filename || "").match(/\.([a-z0-9]+)$/i);
+          const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : "";
+          const opts = { suggestedName: filename || "download" };
+          if (ext && blob.type) {
+            opts.types = [{ description: "File", accept: { [blob.type]: [ext] } }];
+          }
+          const handle = await window.showSaveFilePicker(opts);
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          this.showToast(this.currentLanguage === "ar" ? "تم الحفظ بنجاح!" : "Saved successfully!");
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || "download";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      this.showToast(this.currentLanguage === "ar" ? "تعذر حفظ الملف" : "Could not download file");
+    }
   }
 
   initSidebarResize() {
@@ -3117,7 +3450,59 @@ class NoteApp {
     });
   }
 
-  openLibrary() {
+  applyInitialRoute() {
+    const path = (window.location.pathname || "").toLowerCase();
+    const hash = window.location.hash || "";
+    if (path.endsWith("/library") || path.endsWith("/library/") || hash === "#/library" || hash === "#library") {
+      this.currentFilter = "library";
+      return;
+    }
+    if (hash.startsWith("#cat=")) {
+      const cat = decodeURIComponent(hash.slice(5));
+      if (cat === "all" || cat === "starred" || cat === "locked" || this.categories.includes(cat)) {
+        this.currentFilter = cat;
+      }
+    } else if (hash === "#all") {
+      this.currentFilter = "all";
+    }
+  }
+
+  handlePopState(event) {
+    const targetFilter = event?.state?.filter;
+    if (targetFilter) {
+      this.setFilter(targetFilter, false);
+    } else {
+      this.applyInitialRoute();
+      this.syncSavedFilterUI();
+      this.renderCategoriesNav();
+      this.renderNotes();
+    }
+  }
+
+  pushRouteForFilter(filter) {
+    try {
+      const nextHash = filter === "library"
+        ? "#/library"
+        : filter === "all"
+          ? "#all"
+          : `#cat=${encodeURIComponent(filter)}`;
+      if (window.location.hash !== nextHash) {
+        history.pushState({ filter }, "", nextHash);
+      }
+    } catch {}
+  }
+
+  setFilter(filter, pushRoute = true) {
+    this.currentFilter = filter;
+    this.chatCategoryOverride = null;
+    this._forceChatScroll = true;
+    this.syncSavedFilterUI();
+    this.renderCategoriesNav();
+    if (pushRoute) this.pushRouteForFilter(filter);
+    this.renderNotes();
+  }
+
+  openLibrary(pushRoute = true) {
     this.currentFilter = "library";
     this.navItems.forEach(button => button.classList.remove("active"));
     this.libraryBtn.classList.add("active");
@@ -3126,6 +3511,7 @@ class NoteApp {
     this.railAllNotesBtn?.classList.remove("active");
     this.railCategoriesBtn?.classList.remove("active");
     if (window.innerWidth > 730) this.toggleSidebar(false);
+    if (pushRoute) this.pushRouteForFilter("library");
     this.renderNotes();
   }
 
@@ -3348,12 +3734,7 @@ class NoteApp {
       // Select category filter (clicking anywhere on the category row)
       btn.addEventListener("click", (e) => {
         if (e.target.closest(".cat-menu-toggle, .cat-actions-menu")) return;
-        document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
-        this.libraryBtn.classList.remove("active");
-        this.libraryBtn.setAttribute("aria-pressed", "false");
-        btn.classList.add("active");
-        this.currentFilter = cat;
-        this.renderNotes();
+        this.setFilter(cat);
         if (window.innerWidth <= 730) this.toggleSidebar(false);
       });
 
@@ -3402,6 +3783,19 @@ class NoteApp {
     this.chatAttachmentsPreview.innerHTML = "";
     this.chatAttachmentsPreview.hidden = this.chatPendingAttachments.length === 0;
     this.chatPendingAttachments.forEach((att, idx) => {
+      if (att.type === "image" && att.dataUrl) {
+        const tile = document.createElement("div");
+        tile.className = "att-thumb-tile";
+        tile.innerHTML = `<img src="${att.dataUrl}" alt="${this.escapeHtml(att.name || "image")}" /><button type="button" class="att-thumb-remove" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>`;
+        tile.querySelector(".att-thumb-remove").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.chatPendingAttachments.splice(idx, 1);
+          this.renderChatAttachmentsPreview();
+        });
+        tile.addEventListener("click", () => this.openAttachmentLightbox(att));
+        this.chatAttachmentsPreview.appendChild(tile);
+        return;
+      }
       const chip = document.createElement("span");
       chip.className = "chat-att-chip";
       const label = document.createElement("span");
@@ -3625,14 +4019,35 @@ class NoteApp {
   createChatBubble(note) {
     const bubble = document.createElement("div");
     bubble.className = "chat-bubble";
+    bubble.dataset.id = note.id;
+    if (note.pinned) bubble.classList.add("is-pinned-bottom");
+    if (this.selectedNoteIds?.has(note.id)) bubble.classList.add("is-selected");
     const isLocked = Boolean(note.password && !note._unlocked);
 
+    const selInd = document.createElement("span");
+    selInd.className = "note-select-indicator";
+    selInd.innerHTML = '<i class="fa-solid fa-check"></i>';
+    bubble.appendChild(selInd);
+
+    const headerRow = document.createElement("div");
+    headerRow.className = "chat-bubble-header-row";
     if (note.title && note.title !== "Untitled") {
       const titleEl = document.createElement("div");
       titleEl.className = "chat-bubble-title";
       titleEl.textContent = isLocked ? this.t("lockedNoteHiddenTitle") : note.title;
-      bubble.appendChild(titleEl);
+      headerRow.appendChild(titleEl);
+    } else {
+      headerRow.appendChild(document.createElement("span"));
     }
+
+    const actionsEl = document.createElement("div");
+    actionsEl.className = "chat-bubble-actions";
+    actionsEl.innerHTML = `
+      <button type="button" class="chat-bubble-action-btn" data-chat-action="copy" title="${this.t("copy")}"><i class="fa-regular fa-copy"></i></button>
+      <button type="button" class="chat-bubble-action-btn" data-chat-action="edit" title="${this.t("edit")}"><i class="fa-solid fa-pen"></i></button>
+    `;
+    headerRow.appendChild(actionsEl);
+    bubble.appendChild(headerRow);
 
     if (!isLocked && note.attachments && note.attachments.length) {
       const attWrap = document.createElement("div");
@@ -3652,7 +4067,7 @@ class NoteApp {
     const metaEl = document.createElement("div");
     metaEl.className = "chat-bubble-meta";
     const timeStr = new Date(note.updatedAt || note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    metaEl.textContent = timeStr;
+    metaEl.innerHTML = `${note.pinned ? '<i class="fa-solid fa-thumbtack" style="color:var(--primary);"></i>' : ''}<span>${timeStr}</span>`;
     bubble.appendChild(metaEl);
 
     bubble.addEventListener("contextmenu", (e) => {
@@ -3662,7 +4077,34 @@ class NoteApp {
       this.openContextMenu(e, note.id, null, imgEl?.src || null);
     });
 
-    bubble.addEventListener("click", (e) => {
+    bubble.addEventListener("click", async (e) => {
+      if (this.isMultiSelectMode) {
+        e.stopPropagation();
+        this.toggleNoteSelection(note.id);
+        return;
+      }
+      const chatActBtn = e.target.closest("[data-chat-action]");
+      if (chatActBtn) {
+        e.stopPropagation();
+        const act = chatActBtn.dataset.chatAction;
+        if (act === "edit") {
+          if (isLocked) this.openUnlockModal(note.id);
+          else this.openEditor(note.id);
+        } else if (act === "copy") {
+          if (isLocked) {
+            this.openUnlockModal(note.id, "copy");
+            return;
+          }
+          const copyText = (note.title && note.title !== "Untitled" ? `${note.title}\n` : "") + (note.content || "");
+          try {
+            await navigator.clipboard.writeText(copyText.trim());
+            this.showToast(this.t("copiedSuccess"));
+          } catch {
+            this.showToast(this.t("copyFailed"));
+          }
+        }
+        return;
+      }
       if (e.target.closest("a.note-inline-link")) {
         e.stopPropagation();
         return;
@@ -3688,6 +4130,11 @@ class NoteApp {
 
   renderChatWorkspace(notesList) {
     if (!this.chatMessages) return;
+    const prevDistFromBottom = this.contentBody
+      ? (this.contentBody.scrollHeight - this.contentBody.scrollTop - this.contentBody.clientHeight)
+      : 0;
+    const wasNearBottom = prevDistFromBottom < 130;
+
     this.chatMessages.innerHTML = "";
     const inCategoryThread = this.categories.includes(this.currentFilter);
     const targetCategory = this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)
@@ -3703,6 +4150,8 @@ class NoteApp {
     const chronological = [...(notesList || [])].sort(
       (a, b) => this.timestampMillis(a.createdAt || a.updatedAt) - this.timestampMillis(b.createdAt || b.updatedAt)
     );
+    const unpinned = chronological.filter(n => !n.pinned);
+    const pinnedBottom = chronological.filter(n => n.pinned);
 
     this.chatWorkspace?.classList.toggle("is-chat-empty", chronological.length === 0);
     if (chronological.length === 0) {
@@ -3714,17 +4163,27 @@ class NoteApp {
       description.textContent = this.t("chatWelcomeDescription");
       empty.append(title, description);
       this.chatMessages.appendChild(empty);
+      this._forceChatScroll = false;
       return;
     }
 
     if (inCategoryThread) {
-      chronological.forEach(note => {
+      unpinned.forEach(note => {
         this.chatMessages.appendChild(this.createChatBubble(note));
       });
+      if (pinnedBottom.length) {
+        const pinDiv = document.createElement("div");
+        pinDiv.className = "chat-pinned-divider";
+        pinDiv.innerHTML = `<i class="fa-solid fa-thumbtack"></i> <span>${this.t("pinnedBottomLabel")}</span>`;
+        this.chatMessages.appendChild(pinDiv);
+        pinnedBottom.forEach(note => {
+          this.chatMessages.appendChild(this.createChatBubble(note));
+        });
+      }
     } else {
       const groups = new Map();
       this.categories.forEach(cat => groups.set(cat, []));
-      chronological.forEach(note => {
+      unpinned.forEach(note => {
         const key = note.category || this.categories[0] || "Personal";
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(note);
@@ -3746,11 +4205,22 @@ class NoteApp {
           this.chatMessages.appendChild(this.createChatBubble(note));
         });
       });
+
+      if (pinnedBottom.length) {
+        const pinDiv = document.createElement("div");
+        pinDiv.className = "chat-pinned-divider";
+        pinDiv.innerHTML = `<i class="fa-solid fa-thumbtack"></i> <span>${this.t("pinnedBottomLabel")}</span>`;
+        this.chatMessages.appendChild(pinDiv);
+        pinnedBottom.forEach(note => {
+          this.chatMessages.appendChild(this.createChatBubble(note));
+        });
+      }
     }
 
-    if (this.contentBody) {
+    if (this.contentBody && (this._forceChatScroll || wasNearBottom)) {
       this.contentBody.scrollTop = this.contentBody.scrollHeight;
     }
+    this._forceChatScroll = false;
   }
 
   sendChatMessage(skipFirstNotePrompt = false) {
@@ -3791,6 +4261,7 @@ class NoteApp {
     this.chatPendingAttachments = [];
     this.renderChatAttachmentsPreview();
     this.touchCategory(targetCategory);
+    this._forceChatScroll = true;
     this.saveNotes();
     this.render();
   }
@@ -3866,6 +4337,11 @@ class NoteApp {
     }
 
     const filtered = this.getFilteredNotes();
+    if (this.toggleSelectModeBtn) {
+      this.toggleSelectModeBtn.hidden = libraryMode || filtered.length === 0;
+      this.toggleSelectModeBtn.classList.toggle("active", this.isMultiSelectMode);
+    }
+    this.updateBulkSelectBar();
 
     if (this.chatMode && this.chatWorkspace) {
       this.contentBody?.classList.remove("is-empty");
@@ -3946,10 +4422,61 @@ class NoteApp {
         preview.appendChild(icon);
       }
 
-      preview.addEventListener("click", async () => {
-        const source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
-        this.openLightbox(source, attachment.type, attachment.name);
+      preview.addEventListener("click", (e) => {
+        if (e.target.closest(".library-media-actions")) return;
+        this.openAttachmentLightbox(attachment);
       });
+
+      const actionsOverlay = document.createElement("div");
+      actionsOverlay.className = "library-media-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "library-action-btn";
+      copyBtn.title = this.t("copy");
+      copyBtn.setAttribute("aria-label", this.t("copy"));
+      copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+      copyBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (attachment.type === "image") {
+          const src = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+          await this.copyImageToClipboard(src);
+        } else {
+          try {
+            await navigator.clipboard?.writeText(attachment.name || note.title || "");
+            this.showToast(this.currentLanguage === "ar" ? "تم النسخ!" : "Copied!");
+          } catch {}
+        }
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "library-action-btn";
+      saveBtn.title = this.t("download");
+      saveBtn.setAttribute("aria-label", this.t("download"));
+      saveBtn.innerHTML = '<i class="fa-solid fa-download"></i>';
+      saveBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+        if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
+          this.showToast(this.currentLanguage === "ar" ? "جاري تحضير الملف للحفظ..." : "Preparing file...");
+          try {
+            source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
+            if (source) {
+              attachment.dataUrl = source;
+              await this.saveMediaBlob(attachment.id, source);
+            }
+          } catch {}
+        }
+        if (!source) {
+          this.showToast(this.t("cloudMediaLocalOnly"));
+          return;
+        }
+        await this.downloadFileWithPicker(source, attachment.name || "media");
+      });
+
+      actionsOverlay.append(copyBtn, saveBtn);
+      preview.appendChild(actionsOverlay);
 
       const details = document.createElement("div");
       details.className = "library-media-details";
@@ -3967,7 +4494,7 @@ class NoteApp {
 
   createNoteCard(note) {
     const card = document.createElement("div");
-    card.className = `note-card ${note.pinned ? "pinned" : ""}`;
+    card.className = `note-card ${note.pinned ? "pinned" : ""} ${this.selectedNoteIds?.has(note.id) ? "is-selected" : ""}`;
     card.setAttribute("data-color", note.color || "default");
     card.setAttribute("data-id", note.id);
 
@@ -4002,6 +4529,7 @@ class NoteApp {
     if (isLocked) {
       card.classList.add("is-locked");
       card.innerHTML = `
+        <span class="note-select-indicator"><i class="fa-solid fa-check"></i></span>
         <div class="locked-card-secret">
           <div class="locked-secret-icon">
             <i class="fa-solid fa-lock"></i>
@@ -4018,6 +4546,7 @@ class NoteApp {
       `;
     } else {
       card.innerHTML = `
+        <span class="note-select-indicator"><i class="fa-solid fa-check"></i></span>
         <div class="note-card-header">
           <div class="note-title-wrap">
             <h3 class="note-card-title">${this.escapeHtml(note.title || "Untitled")}</h3>
@@ -4051,8 +4580,13 @@ class NoteApp {
       this.openContextMenu(e, note.id, null, imgEl?.src || null);
     });
 
-    // Click on card opens editor (or unlock modal if password-protected)
+    // Click on card opens editor (or toggles selection in multi-select mode)
     card.addEventListener("click", (e) => {
+      if (this.isMultiSelectMode) {
+        e.stopPropagation();
+        this.toggleNoteSelection(note.id);
+        return;
+      }
       if (e.target.closest("a.note-inline-link")) {
         e.stopPropagation();
         return;
@@ -4203,6 +4737,16 @@ class NoteApp {
     }
   }
 
+  toLightweightTrashEntry(note) {
+    const slimAttachments = (note.attachments || []).map(att => {
+      const keepInline = att.dataUrl && att.dataUrl.length <= 45000 ? att.dataUrl : "";
+      return { ...att, dataUrl: keepInline };
+    });
+    const clone = { ...note, attachments: slimAttachments, trashedAt: new Date().toISOString() };
+    delete clone._unlocked;
+    return clone;
+  }
+
   deleteNote(noteId) {
     const noteToDelete = this.notes.find(n => n.id === noteId);
     if (!noteToDelete) return;
@@ -4210,7 +4754,13 @@ class NoteApp {
     const noteIndex = this.notes.findIndex(n => n.id === noteId);
     this.lastDeletedNote = { note: { ...noteToDelete }, index: noteIndex };
 
+    this.trashedNotes.unshift(this.toLightweightTrashEntry(noteToDelete));
+    this.trashedNotes = this.trashedNotes.slice(0, 60);
+    this.saveTrashedNotes();
+    this.renderTrashList();
+
     this.notes = this.notes.filter(n => n.id !== noteId);
+    this.selectedNoteIds.delete(noteId);
     this.saveNotes();
     this.render();
     this.closeContextMenu();
@@ -4218,7 +4768,174 @@ class NoteApp {
     this.showToast(this.t("deletedSuccess"), true);
   }
 
+  toggleMultiSelect(forceState = null, initialNoteId = null) {
+    const next = typeof forceState === "boolean" ? forceState : !this.isMultiSelectMode;
+    this.isMultiSelectMode = next;
+    if (!next) {
+      this.selectedNoteIds.clear();
+    } else if (initialNoteId) {
+      this.selectedNoteIds.add(initialNoteId);
+    }
+    document.body.classList.toggle("multi-select-active", next);
+    this.renderNotes();
+  }
+
+  toggleNoteSelection(noteId) {
+    if (this.selectedNoteIds.has(noteId)) this.selectedNoteIds.delete(noteId);
+    else this.selectedNoteIds.add(noteId);
+    document.querySelectorAll(`[data-id="${noteId}"]`).forEach(el => {
+      el.classList.toggle("is-selected", this.selectedNoteIds.has(noteId));
+    });
+    this.updateBulkSelectBar();
+  }
+
+  selectAllFilteredNotes() {
+    const filtered = this.getFilteredNotes();
+    const allSelected = filtered.length > 0 && filtered.every(n => this.selectedNoteIds.has(n.id));
+    if (allSelected) this.selectedNoteIds.clear();
+    else filtered.forEach(n => this.selectedNoteIds.add(n.id));
+    this.renderNotes();
+  }
+
+  updateBulkSelectBar() {
+    if (!this.bulkSelectBar) return;
+    this.bulkSelectBar.hidden = !this.isMultiSelectMode;
+    const count = this.selectedNoteIds.size;
+    if (this.bulkSelectedCount) {
+      this.bulkSelectedCount.textContent = this.currentLanguage === "ar" ? `تم تحديد ${count}` : `${count} selected`;
+    }
+    if (this.bulkDeleteBtn) {
+      this.bulkDeleteBtn.disabled = count === 0;
+    }
+  }
+
+  deleteSelectedNotes() {
+    if (!this.selectedNoteIds.size) return;
+    const ids = new Set(this.selectedNoteIds);
+    const removed = [];
+    this.notes.forEach((n, idx) => {
+      if (ids.has(n.id)) {
+        removed.push({ note: { ...n }, index: idx });
+        this.trashedNotes.unshift(this.toLightweightTrashEntry(n));
+      }
+    });
+    this.trashedNotes = this.trashedNotes.slice(0, 60);
+    this.saveTrashedNotes();
+    this.renderTrashList();
+
+    this.lastDeletedBulk = removed;
+    this.lastDeletedNote = null;
+    this.notes = this.notes.filter(n => !ids.has(n.id));
+    this.selectedNoteIds.clear();
+    this.isMultiSelectMode = false;
+    document.body.classList.remove("multi-select-active");
+    this.saveNotes();
+    this.render();
+    this.showToast(
+      this.currentLanguage === "ar" ? `تم حذف ${removed.length} ملاحظات` : `Deleted ${removed.length} notes`,
+      true
+    );
+  }
+
+  async restoreTrashedNote(trashId) {
+    const idx = this.trashedNotes.findIndex(t => t.id === trashId);
+    if (idx === -1) return;
+    const item = { ...this.trashedNotes[idx] };
+    delete item.trashedAt;
+    if (Array.isArray(item.attachments)) {
+      for (const att of item.attachments) {
+        if (!att.dataUrl) {
+          const blob = await this.getMediaBlob(att.id);
+          if (blob) att.dataUrl = blob;
+        }
+      }
+    }
+    this.trashedNotes.splice(idx, 1);
+    this.saveTrashedNotes();
+    this.notes.unshift(item);
+    this.saveNotes();
+    this.render();
+    this.renderTrashList();
+    this.showToast(this.t("restoredSuccess"));
+  }
+
+  async permanentlyDeleteTrashedNote(trashId) {
+    const ok = await this.showConfirmDialog(this.t("trashConfirmTitle"), this.t("trashConfirmSingle"));
+    if (!ok) return;
+    this.trashedNotes = this.trashedNotes.filter(t => t.id !== trashId);
+    this.saveTrashedNotes();
+    this.renderTrashList();
+  }
+
+  async emptyTrash() {
+    if (!this.trashedNotes.length) return;
+    const ok = await this.showConfirmDialog(this.t("trashConfirmTitle"), this.t("trashConfirmAll"));
+    if (!ok) return;
+    this.trashedNotes = [];
+    this.saveTrashedNotes();
+    this.renderTrashList();
+  }
+
+  renderTrashList() {
+    if (this.trashCountBadge) this.trashCountBadge.textContent = String(this.trashedNotes.length);
+    if (!this.settingsTrashList) return;
+    this.settingsTrashList.innerHTML = "";
+    if (this.trashedNotes.length === 0) {
+      const msg = document.createElement("div");
+      msg.className = "trash-empty-msg";
+      msg.textContent = this.t("trashEmptyMsg");
+      this.settingsTrashList.appendChild(msg);
+      return;
+    }
+    const headerBar = document.createElement("div");
+    headerBar.style.cssText = "display:flex;justify-content:flex-end;margin-bottom:4px;";
+    const emptyBtn = document.createElement("button");
+    emptyBtn.type = "button";
+    emptyBtn.className = "btn btn-danger btn-sm";
+    emptyBtn.textContent = this.t("trashEmptyAll");
+    emptyBtn.addEventListener("click", () => this.emptyTrash());
+    headerBar.appendChild(emptyBtn);
+    this.settingsTrashList.appendChild(headerBar);
+
+    this.trashedNotes.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "trash-item-card";
+      const snippet = (item.content || "").replace(/\s+/g, " ").slice(0, 60) || item.category || "";
+      row.innerHTML = `
+        <div class="trash-item-info">
+          <strong>${this.escapeHtml(item.title || this.t("noteTitlePlaceholder"))}</strong>
+          <small>${this.escapeHtml(snippet)}</small>
+        </div>
+        <div class="trash-item-actions">
+          <button type="button" class="btn btn-secondary btn-sm trash-restore-btn">${this.t("trashRestore")}</button>
+          <button type="button" class="btn btn-danger btn-sm trash-perm-btn" title="${this.t("trashDeleteForever")}"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `;
+      row.querySelector(".trash-restore-btn").addEventListener("click", () => this.restoreTrashedNote(item.id));
+      row.querySelector(".trash-perm-btn").addEventListener("click", () => this.permanentlyDeleteTrashedNote(item.id));
+      this.settingsTrashList.appendChild(row);
+    });
+  }
+
   undoDelete() {
+    // 0. If bulk notes were deleted
+    if (Array.isArray(this.lastDeletedBulk) && this.lastDeletedBulk.length) {
+      const restoredIds = new Set();
+      this.lastDeletedBulk.sort((a, b) => a.index - b.index).forEach(({ note, index }) => {
+        restoredIds.add(note.id);
+        this.notes.splice(Math.min(index, this.notes.length), 0, note);
+      });
+      this.trashedNotes = this.trashedNotes.filter(t => !restoredIds.has(t.id));
+      this.saveTrashedNotes();
+      this.renderTrashList();
+      this.lastDeletedBulk = null;
+      this.saveNotes();
+      this.render();
+      this.hideToast();
+      this.showToast(this.t("restoredSuccess"), false);
+      return;
+    }
+
     // 1. If what was deleted is a folder
     if (this.lastDeletedCategory) {
       const { name, index, affectedNotes } = this.lastDeletedCategory;
@@ -4241,7 +4958,7 @@ class NoteApp {
       this.lastDeletedCategory = null;
       this.saveCategories();
       this.saveNotes();
-    this.render();
+      this.render();
       this.updateModalCategories();
       this.hideToast();
       this.showToast(this.t("restoredSuccess"), false);
@@ -4251,6 +4968,9 @@ class NoteApp {
     // 2. If what was deleted is a note
     if (this.lastDeletedNote) {
       const { note, index } = this.lastDeletedNote;
+      this.trashedNotes = this.trashedNotes.filter(t => t.id !== note.id);
+      this.saveTrashedNotes();
+      this.renderTrashList();
 
       // Restore note at its previous position
       if (index >= 0 && index <= this.notes.length) {
@@ -4261,7 +4981,7 @@ class NoteApp {
 
       this.lastDeletedNote = null;
       this.saveNotes();
-    this.render();
+      this.render();
       this.hideToast();
       this.showToast(this.t("restoredSuccess"), false);
     }
@@ -4270,14 +4990,8 @@ class NoteApp {
   downloadNoteTxt(note) {
     const text = `${note.title}\n\nCategory: ${note.category}\nDate: ${new Date(note.createdAt).toLocaleString()}\n\n${note.content}`;
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(note.title || "note").replace(/[^a-zA-Z0-9_\u0600-\u06FF]/g, "_")}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const filename = `${(note.title || "note").replace(/[^a-zA-Z0-9_\u0600-\u06FF]/g, "_")}.txt`;
+    this.downloadFileWithPicker(blob, filename);
     this.closeContextMenu();
   }
 
@@ -4794,11 +5508,28 @@ class NoteApp {
     node.childNodes.forEach(child => {
       inner += this.inlineNodesToMd(child);
     });
-    if ((tag === "STRONG" || tag === "B") && inner.trim()) {
+    if (tag === "STRONG" || tag === "B") {
+      if (!inner.trim()) return inner;
+      if (inner.startsWith("*") && inner.endsWith("*") && !inner.startsWith("**")) {
+        return `***${inner.slice(1, -1)}***`;
+      }
       return `**${inner}**`;
     }
-    if ((tag === "EM" || tag === "I") && inner.trim()) {
+    if (tag === "EM" || tag === "I") {
+      if (!inner.trim()) return inner;
+      if (inner.startsWith("**") && inner.endsWith("**")) {
+        return `***${inner.slice(2, -2)}***`;
+      }
       return `*${inner}*`;
+    }
+    if (tag === "U" && inner.trim()) {
+      return `<u>${inner}</u>`;
+    }
+    if ((tag === "S" || tag === "STRIKE" || tag === "DEL") && inner.trim()) {
+      return `~~${inner}~~`;
+    }
+    if (tag === "CODE" && inner.trim()) {
+      return `\`${inner.replace(/`/g, "")}\``;
     }
     if (tag === "A") {
       const href = node.getAttribute("href") || "";
@@ -4808,6 +5539,22 @@ class NoteApp {
       return inner || href;
     }
     return inner;
+  }
+
+  tableToMarkdown(tableEl) {
+    const rows = Array.from(tableEl.querySelectorAll("tr"));
+    if (!rows.length) return "";
+    const mdRows = rows.map(tr => {
+      const cells = Array.from(tr.querySelectorAll("th, td")).map(c => {
+        let txt = "";
+        c.childNodes.forEach(ch => { txt += this.inlineNodesToMd(ch); });
+        return txt.replace(/\n+/g, " ").replace(/\|/g, "\\|").trim() || " ";
+      });
+      return `| ${cells.join(" | ")} |`;
+    });
+    const colCount = Math.max(1, rows[0].querySelectorAll("th, td").length);
+    const sep = `| ${Array(colCount).fill("---").join(" | ")} |`;
+    return [mdRows[0], sep, ...mdRows.slice(1)].join("\n");
   }
 
   editorHtmlToMarkdown(el) {
@@ -4828,7 +5575,20 @@ class NoteApp {
       }
       if (node.nodeType !== 1) return;
       const tag = node.tagName.toUpperCase();
-      if (tag === "H1" || tag === "H2" || tag === "H3") {
+      if (tag === "TABLE" || (tag === "DIV" && node.classList.contains("note-table-wrap") && node.querySelector("table"))) {
+        flushInline();
+        const tbl = tag === "TABLE" ? node : node.querySelector("table");
+        if (tbl) lines.push(this.tableToMarkdown(tbl));
+      } else if (tag === "PRE") {
+        flushInline();
+        const codeTxt = (node.textContent || "").replace(/\u00A0/g, " ").replace(/\n+$/, "");
+        lines.push("```\n" + codeTxt + "\n```");
+      } else if (tag === "BLOCKQUOTE") {
+        flushInline();
+        let txt = "";
+        node.childNodes.forEach(c => { txt += this.inlineNodesToMd(c); });
+        txt.split("\n").forEach(l => lines.push("> " + l));
+      } else if (tag === "H1" || tag === "H2" || tag === "H3") {
         flushInline();
         const prefix = tag === "H1" ? "# " : (tag === "H2" ? "## " : "### ");
         let txt = "";
@@ -4884,24 +5644,62 @@ class NoteApp {
         listType = null;
       }
     };
-    lines.forEach(line => {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       const trimmed = line.trim();
+
+      if (trimmed.startsWith("```")) {
+        closeList();
+        const codeLines = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(this.escapeHtml(lines[i]));
+          i++;
+        }
+        out.push(`<pre class="note-codeblock">${codeLines.join("\n") || "<br>"}</pre>`);
+        continue;
+      }
+
+      if (trimmed.startsWith("|") && trimmed.endsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+        closeList();
+        const parseRow = r => r.trim().slice(1, -1).split(/(?<!\\)\|/).map(c => this.linkifyEscapedText(this.escapeHtml(c.replace(/\\\|/g, "|").trim())));
+        const headers = parseRow(trimmed);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+          bodyRows.push(parseRow(lines[i].trim()));
+          i++;
+        }
+        i--;
+        let tblHtml = '<div class="note-table-wrap"><table class="note-table"><thead><tr>'
+          + headers.map(h => `<th>${h || "<br>"}</th>`).join("")
+          + "</tr></thead><tbody>";
+        bodyRows.forEach(row => {
+          tblHtml += "<tr>" + headers.map((_, ci) => `<td>${row[ci] ?? "<br>"}</td>`).join("") + "</tr>";
+        });
+        tblHtml += "</tbody></table></div>";
+        out.push(tblHtml);
+        continue;
+      }
+
       if (/^•\s+/.test(trimmed)) {
         if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
         out.push(`<li>${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^•\s+/, "")))}</li>`);
-        return;
+        continue;
       }
       const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
       if (numMatch) {
         if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
         out.push(`<li>${this.linkifyEscapedText(this.escapeHtml(numMatch[2]))}</li>`);
-        return;
+        continue;
       }
       closeList();
       if (!trimmed) {
         out.push("<div><br></div>");
       } else if (/^[-─]{3,}$/.test(trimmed)) {
         out.push('<hr class="note-content-divider" />');
+      } else if (/^>\s?/.test(trimmed)) {
+        out.push(`<blockquote class="note-quote">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^>\s?/, "")))}</blockquote>`);
       } else if (/^###\s+/.test(trimmed)) {
         out.push(`<h3>${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^###\s+/, "")))}</h3>`);
       } else if (/^##\s+/.test(trimmed)) {
@@ -4911,7 +5709,7 @@ class NoteApp {
       } else {
         out.push(`<div>${this.linkifyEscapedText(this.escapeHtml(line))}</div>`);
       }
-    });
+    }
     closeList();
     return out.join("");
   }
@@ -4919,8 +5717,79 @@ class NoteApp {
   attachAutoFormatting(editor, onUpdate) {
     if (!editor) return;
 
+    editor.addEventListener("keydown", (e) => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const anchorEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      const li = anchorEl?.closest("li");
+      const list = li?.closest("ul, ol");
+
+      if (e.key === "Enter" && e.shiftKey && li && list) {
+        e.preventDefault();
+        e.stopPropagation();
+        const newLi = document.createElement("li");
+        newLi.appendChild(document.createElement("br"));
+        if (li.nextSibling) list.insertBefore(newLi, li.nextSibling);
+        else list.appendChild(newLi);
+        const r = document.createRange();
+        r.setStart(newLi, 0);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        if (onUpdate) onUpdate();
+        return;
+      }
+
+      if (e.key === "Enter" && !e.shiftKey && !li) {
+        const headingOrQuote = anchorEl?.closest("h1, h2, h3, blockquote");
+        if (headingOrQuote && editor.contains(headingOrQuote)) {
+          const atEnd = range.collapsed && range.startOffset === (range.startContainer.textContent?.length || 0);
+          if (atEnd || headingOrQuote.textContent.trim() === "") {
+            e.preventDefault();
+            const nextDiv = document.createElement("div");
+            nextDiv.appendChild(document.createElement("br"));
+            headingOrQuote.after(nextDiv);
+            const r = document.createRange();
+            r.setStart(nextDiv, 0);
+            r.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(r);
+            if (onUpdate) onUpdate();
+            return;
+          }
+        }
+      }
+
+      if (e.key === "Backspace" && range.collapsed && li && list) {
+        const atStartOfLi = range.startOffset === 0 && (
+          range.startContainer === li || range.startContainer === li.firstChild ||
+          (li.firstChild?.nodeType === 3 && range.startContainer === li.firstChild)
+        );
+        if (atStartOfLi) {
+          e.preventDefault();
+          const div = document.createElement("div");
+          while (li.firstChild) div.appendChild(li.firstChild);
+          if (!div.firstChild) div.appendChild(document.createElement("br"));
+          const isOnly = list.children.length <= 1;
+          if (isOnly) {
+            list.replaceWith(div);
+          } else {
+            list.after(div);
+            li.remove();
+          }
+          const r = document.createRange();
+          r.setStart(div, 0);
+          r.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(r);
+          if (onUpdate) onUpdate();
+        }
+      }
+    });
+
     editor.addEventListener("input", (e) => {
-      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol")) {
+      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol, table, pre, blockquote")) {
         editor.innerHTML = "";
         return;
       }
@@ -4930,7 +5799,7 @@ class NoteApp {
         const range = sel.getRangeAt(0);
         const node = range.startContainer;
         if (node.nodeType === 3) {
-          const parentBlock = node.parentElement?.closest("div, p, h1, h2, h3, li") || editor;
+          const parentBlock = node.parentElement?.closest("div, p, h1, h2, h3, li, blockquote") || editor;
           const inList = parentBlock.tagName === "LI";
           const rawBefore = node.textContent.slice(0, range.startOffset);
           const lastNl = rawBefore.lastIndexOf("\n");
@@ -4946,6 +5815,8 @@ class NoteApp {
             } else if (textBefore === "1. ") {
               cmd = "insertOrderedList";
               charsToRemove = 3;
+            } else if (textBefore === "> ") {
+              cmd = "formatBlock"; cmdVal = "blockquote"; charsToRemove = 2;
             } else if (textBefore === "### ") {
               cmd = "formatBlock"; cmdVal = "h3"; charsToRemove = 4;
             } else if (textBefore === "## ") {
@@ -4975,6 +5846,7 @@ class NoteApp {
                   focusTarget = li;
                 } else if (cmd === "formatBlock") {
                   insertedEl = document.createElement(cmdVal);
+                  if (cmdVal === "blockquote") insertedEl.className = "note-quote";
                   insertedEl.appendChild(document.createElement("br"));
                   focusTarget = insertedEl;
                 } else {
@@ -4998,7 +5870,7 @@ class NoteApp {
           }
         }
       }
-      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol")) {
+      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol, table, pre, blockquote")) {
         editor.innerHTML = "";
       }
     });
@@ -5022,10 +5894,13 @@ class NoteApp {
     this.hideSelectionToolbar = hideToolbar;
 
     const clampToolbarPosition = (rect) => {
-      const tbW = this.textFormatToolbar.offsetWidth || 180;
-      const tbH = this.textFormatToolbar.offsetHeight || 38;
+      const tbW = this.textFormatToolbar.offsetWidth || 220;
+      const tbH = this.textFormatToolbar.offsetHeight || 40;
       const left = Math.min(Math.max(10, rect.left + (rect.width - tbW) / 2), window.innerWidth - tbW - 10);
-      const top = Math.max(10, rect.top - tbH - 10);
+      const isTouch = window.innerWidth <= 730 || window.matchMedia?.("(pointer: coarse)")?.matches;
+      const top = isTouch
+        ? Math.min(window.innerHeight - tbH - 12, Math.max(10, rect.bottom + 42))
+        : Math.max(10, rect.top - tbH - 10);
       this.textFormatToolbar.style.left = `${left}px`;
       this.textFormatToolbar.style.top = `${top}px`;
     };
@@ -5168,13 +6043,53 @@ class NoteApp {
       }
 
       restoreSavedRange();
+      const applyBlockWrap = (tagName, className = "") => {
+        const sel = window.getSelection();
+        const r = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        if (!r || r.collapsed) return;
+        const container = r.commonAncestorContainer;
+        const directEl = container.nodeType === 1 ? container : container.parentElement;
+        if (directEl === activeEditor) {
+          const el = document.createElement(tagName);
+          if (className) el.className = className;
+          const frag = r.extractContents();
+          el.appendChild(frag);
+          r.insertNode(el);
+          sel.removeAllRanges();
+          const newR = document.createRange();
+          newR.selectNodeContents(el);
+          sel.addRange(newR);
+        } else {
+          document.execCommand("formatBlock", false, tagName);
+        }
+      };
+
       if (fmt === "bold") {
         document.execCommand("bold");
       } else if (fmt === "italic") {
         document.execCommand("italic");
+      } else if (fmt === "underline") {
+        document.execCommand("underline");
+      } else if (fmt === "strike") {
+        document.execCommand("strikeThrough");
+      } else if (fmt === "inlinecode") {
+        const sel = window.getSelection();
+        const txt = sel?.toString() || "";
+        if (txt) {
+          document.execCommand("insertHTML", false, `<code>${this.escapeHtml(txt)}</code>`);
+        }
       } else if (fmt === "h1" || fmt === "h2" || fmt === "h3") {
-        document.execCommand("formatBlock", false, fmt);
-      } else if (fmt === "p") {
+        applyBlockWrap(fmt);
+      } else if (fmt === "quote") {
+        applyBlockWrap("blockquote", "note-quote");
+      } else if (fmt === "codeblock") {
+        const sel = window.getSelection();
+        const txt = sel?.toString() || "";
+        document.execCommand("insertHTML", false, `<pre class="note-codeblock">${this.escapeHtml(txt || "code")}</pre><div><br></div>`);
+      } else if (fmt === "table") {
+        const tableHtml = '<div class="note-table-wrap"><table class="note-table"><thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table></div><div><br></div>';
+        document.execCommand("insertHTML", false, tableHtml);
+      } else if (fmt === "text" || fmt === "p") {
         document.execCommand("formatBlock", false, "div");
       } else if (fmt === "ul") {
         document.execCommand("insertUnorderedList");
@@ -5204,46 +6119,78 @@ class NoteApp {
       const href = /^(?:https?|file):\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
       return `<a class="note-inline-link" href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
     });
-    out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
-    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, "<u>$1</u>");
+    out = out.replace(/`([^`\n]+)`/g, '<code class="note-inline-code">$1</code>');
+    out = out.replace(/~~([^~\n]+)~~/g, "<s>$1</s>");
+    out = out.replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+    out = out.replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
     return out;
   }
 
   formatNoteContent(content) {
     if (!content) return "";
     const lines = content.split("\n");
-    const formatted = lines.map(line => {
+    const formatted = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       const trimmed = line.trim();
+      if (trimmed.startsWith("```")) {
+        const codeLines = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(this.escapeHtml(lines[i]));
+          i++;
+        }
+        formatted.push(`<pre class="note-codeblock">${codeLines.join("\n")}</pre>`);
+        continue;
+      }
+      if (trimmed.startsWith("|") && trimmed.endsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+        const parseRow = r => r.trim().slice(1, -1).split(/(?<!\\)\|/).map(c => this.linkifyEscapedText(this.escapeHtml(c.replace(/\\\|/g, "|").trim())));
+        const headers = parseRow(trimmed);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+          bodyRows.push(parseRow(lines[i].trim()));
+          i++;
+        }
+        i--;
+        let tblHtml = '<div class="note-table-wrap"><table class="note-table"><thead><tr>'
+          + headers.map(h => `<th>${h}</th>`).join("")
+          + "</tr></thead><tbody>";
+        bodyRows.forEach(row => {
+          tblHtml += "<tr>" + headers.map((_, ci) => `<td>${row[ci] || ""}</td>`).join("") + "</tr>";
+        });
+        tblHtml += "</tbody></table></div>";
+        formatted.push(tblHtml);
+        continue;
+      }
       if (!trimmed) {
-        return '<div style="height: 6px;"></div>';
-      }
-      if (/^[-─]{3,}$/.test(trimmed)) {
-        return '<hr class="note-content-divider" />';
-      }
-      if (/^###\s+/.test(trimmed)) {
-        return `<div class="note-h3">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^###\s+/, "")))}</div>`;
-      }
-      if (/^##\s+/.test(trimmed)) {
-        return `<div class="note-h2">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^##\s+/, "")))}</div>`;
-      }
-      if (/^#\s+/.test(trimmed)) {
-        return `<div class="note-h1">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^#\s+/, "")))}</div>`;
-      }
-      // Bullet item
-      if (/^•\s+/.test(trimmed)) {
+        formatted.push('<div style="height: 6px;"></div>');
+      } else if (/^[-─]{3,}$/.test(trimmed)) {
+        formatted.push('<hr class="note-content-divider" />');
+      } else if (/^>\s?/.test(trimmed)) {
+        formatted.push(`<blockquote class="note-quote">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^>\s?/, "")))}</blockquote>`);
+      } else if (/^###\s+/.test(trimmed)) {
+        formatted.push(`<div class="note-h3">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^###\s+/, "")))}</div>`);
+      } else if (/^##\s+/.test(trimmed)) {
+        formatted.push(`<div class="note-h2">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^##\s+/, "")))}</div>`);
+      } else if (/^#\s+/.test(trimmed)) {
+        formatted.push(`<div class="note-h1">${this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^#\s+/, "")))}</div>`);
+      } else if (/^•\s+/.test(trimmed)) {
         const text = this.linkifyEscapedText(this.escapeHtml(trimmed.replace(/^•\s+/, "")));
-        return `<div class="list-bullet-item"><span class="list-bullet-dot"></span><span>${text}</span></div>`;
+        formatted.push(`<div class="list-bullet-item"><span class="list-bullet-dot"></span><span>${text}</span></div>`);
+      } else {
+        const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+        if (numMatch) {
+          const num = numMatch[1];
+          const text = this.linkifyEscapedText(this.escapeHtml(numMatch[2]));
+          formatted.push(`<div class="list-bullet-item"><span class="list-num-badge">${num}.</span><span>${text}</span></div>`);
+        } else {
+          formatted.push(`<div>${this.linkifyEscapedText(this.escapeHtml(line))}</div>`);
+        }
       }
-      // Numbered item
-      const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
-      if (numMatch) {
-        const num = numMatch[1];
-        const text = this.linkifyEscapedText(this.escapeHtml(numMatch[2]));
-        return `<div class="list-bullet-item"><span class="list-num-badge">${num}.</span><span>${text}</span></div>`;
-      }
-      return `<div>${this.linkifyEscapedText(this.escapeHtml(line))}</div>`;
-    });
+    }
     return formatted.join("");
   }
 
@@ -5356,12 +6303,24 @@ class NoteApp {
     this.editorAttachmentsStrip.innerHTML = "";
 
     this.currentAttachments.forEach((att) => {
+      if (att.type === "image" && att.dataUrl) {
+        const tile = document.createElement("div");
+        tile.className = "att-thumb-tile";
+        tile.innerHTML = `<img src="${att.dataUrl}" alt="${this.escapeHtml(att.name || "thumb")}" /><button type="button" class="att-thumb-remove" title="Remove">&times;</button>`;
+        tile.querySelector(".att-thumb-remove").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.removeEditorAttachment(att.id);
+        });
+        tile.addEventListener("click", () => this.openAttachmentLightbox(att));
+        this.editorAttachmentsStrip.appendChild(tile);
+        return;
+      }
       const chip = document.createElement("div");
       chip.className = "editor-attach-chip";
 
       let iconHtml = '<i class="fa-solid fa-paperclip"></i>';
       if (att.type === "image") {
-        iconHtml = att.dataUrl ? `<img src="${att.dataUrl}" alt="thumb" />` : '<i class="fa-regular fa-image"></i>';
+        iconHtml = '<i class="fa-regular fa-image"></i>';
       } else if (att.type === "audio") {
         iconHtml = '<i class="fa-solid fa-microphone" style="color:var(--primary);"></i>';
       } else if (att.type === "video") {
@@ -5379,7 +6338,6 @@ class NoteApp {
         this.removeEditorAttachment(att.id);
       });
 
-      // Click on chip previews full size
       chip.addEventListener("click", () => {
         this.openAttachmentLightbox(att);
       });
@@ -5448,7 +6406,7 @@ class NoteApp {
         const blob = new Blob(this.audioChunks, { type: this.mediaRecorder.mimeType || "audio/webm" });
         const reader = new FileReader();
         reader.onloadend = async () => {
-          const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
+          const dataUrl = reader.result;
           const id = "voice_" + Date.now();
           await this.saveMediaBlob(id, dataUrl);
           this.currentAttachments.push({
@@ -5678,6 +6636,8 @@ class NoteApp {
       this.lightboxCopyBtn.style.display = type === "image" ? "inline-flex" : "none";
     }
     if (this.lightboxDownloadBtn) {
+      this._lightboxCurrentSrc = mediaSrc;
+      this._lightboxCurrentName = filename || "media";
       this.lightboxDownloadBtn.style.display = "inline-flex";
       this.lightboxDownloadBtn.href = mediaSrc;
       this.lightboxDownloadBtn.download = filename || "media";
@@ -5836,6 +6796,7 @@ class NoteApp {
         const accountNotes = localStorage.getItem(`offline_notes_data_${uid}`);
         const accountCategories = localStorage.getItem(`offline_notes_categories_${uid}`);
         this.notes = accountNotes ? JSON.parse(accountNotes) : [];
+        this.trashedNotes = this.loadTrashedNotes(uid);
         this.categories = accountCategories ? JSON.parse(accountCategories) : ["Personal", "Work", "Ideas", "Important", "Study"];
         this.deletedNoteTombstones = this.loadDeletedNoteTombstones(uid);
         this.categoriesUpdatedAt = Number(localStorage.getItem(`codev_categories_updated_at_${uid}`) || 0);
@@ -5850,6 +6811,7 @@ class NoteApp {
       this.saveCategories(false);
       this.renderCategories();
       this.renderNotes();
+      this.renderTrashList();
 
       this.ensureRealtimeWatch(uid);
 
