@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=51" />
+  <link rel="stylesheet" href="style.css?v=52" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -66,11 +66,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <a href="https://hamza-gamal.github.io/note" class="brand" title="Codev Note">
-          <img src="logo.svg" alt="Codev Note logo" class="brand-logo-img brand-logo-default" />
-          <svg class="brand-logo-img brand-logo-chatgpt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2.75a4.25 4.25 0 0 1 3.68 2.13 4.25 4.25 0 0 1 5.07 4.78 4.25 4.25 0 0 1-1.39 6.62 4.25 4.25 0 0 1-3.68 4.97 4.25 4.25 0 0 1-7.36 0 4.25 4.25 0 0 1-3.68-4.97 4.25 4.25 0 0 1-1.39-6.62 4.25 4.25 0 0 1 5.07-4.78A4.25 4.25 0 0 1 12 2.75Z"/>
-            <path d="M8.5 9.25 12 7.25l3.5 2v4l-3.5 2-3.5-2v-4Z"/>
-          </svg>
+          <img src="logo.svg" alt="Codev Note logo" class="brand-logo-img" />
           <span class="brand-title" data-i18n="appName">Codev Note</span>
         </a>
         <div class="sidebar-header-actions">
@@ -151,7 +147,7 @@
             </span>
           </button>
           <div id="userProfileDropdown" class="user-profile-dropdown chatgpt-account-menu" style="display:none" role="menu">
-            <div class="user-dropdown-header">
+            <div class="user-dropdown-header" id="userDropdownProfileTrigger" role="button" tabindex="0" title="Profile">
               <div class="user-dropdown-avatar" id="dropdownAvatar"><i class="fa-solid fa-user"></i></div>
               <div class="user-dropdown-info">
                 <div class="user-dropdown-name" id="dropdownName">Local guest</div>
@@ -161,13 +157,10 @@
               <i class="fa-solid fa-chevron-right user-dropdown-chevron" aria-hidden="true"></i>
             </div>
             <div class="user-dropdown-divider"></div>
-            <button type="button" id="changeNameBtn" class="user-dropdown-item" style="display:none">
-              <i class="fa-regular fa-circle-user"></i><span data-i18n="profile">Profile</span>
-            </button>
             <button type="button" id="settingsOpenBtn" class="user-dropdown-item">
               <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
             </button>
-            <button type="button" id="dropdownSwitchAccountBtn" class="user-dropdown-item" style="display:none">
+            <button type="button" id="dropdownSwitchAccountBtn" class="user-dropdown-item">
               <i class="fa-solid fa-arrows-rotate"></i><span data-i18n="switchAccount">Switch Account</span>
               <i class="fa-solid fa-chevron-right user-dropdown-subarrow" aria-hidden="true"></i>
             </button>
@@ -190,11 +183,7 @@
     <button type="button" class="sidebar-resize-handle" id="sidebarResizeHandle" aria-label="Resize sidebar" title="Drag to resize sidebar"></button>
     <aside class="sidebar-rail" id="sidebarRail" aria-label="Quick navigation">
       <button type="button" class="rail-brand" id="railToggleBtn" title="Open sidebar" aria-label="Open sidebar">
-        <img src="logo.svg" alt="Codev Note" class="brand-logo-default" />
-        <svg class="brand-logo-chatgpt rail-chatgpt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2.75a4.25 4.25 0 0 1 3.68 2.13 4.25 4.25 0 0 1 5.07 4.78 4.25 4.25 0 0 1-1.39 6.62 4.25 4.25 0 0 1-3.68 4.97 4.25 4.25 0 0 1-7.36 0 4.25 4.25 0 0 1-3.68-4.97 4.25 4.25 0 0 1-1.39-6.62 4.25 4.25 0 0 1 5.07-4.78A4.25 4.25 0 0 1 12 2.75Z"/>
-          <path d="M8.5 9.25 12 7.25l3.5 2v4l-3.5 2-3.5-2v-4Z"/>
-        </svg>
+        <img src="logo.svg" alt="Codev Note" />
         <i class="fa-solid fa-angle-right rail-open-icon" aria-hidden="true"></i>
       </button>
       <button type="button" class="rail-action" id="railNewNoteBtn" title="New Note (.)" aria-label="New Note (.)">
@@ -216,8 +205,8 @@
           <path d="M16 5.2l3.8-.9 2.4 15.1-3.8.9Z"></path>
         </svg>
       </button>
-      <button type="button" class="rail-action" id="railCategoriesBtn" title="Categories" aria-label="Categories" aria-expanded="false">
-        <i class="fa-regular fa-folder"></i>
+      <button type="button" class="rail-action" id="railCategoriesBtn" title="Folders" aria-label="Folders" aria-expanded="false">
+        <i class="fa-regular fa-folder category-folder-icon" aria-hidden="true"></i>
       </button>
       <button type="button" class="rail-action" id="railRecentBtn" title="Recent notes" aria-label="Recent notes" aria-expanded="false">
         <i class="fa-solid fa-clock-rotate-left"></i>
@@ -246,7 +235,7 @@
 
       <!-- Content Container: Notes Grid & Editor Area -->
       <section class="content-body">
-        <!-- Bulk Multi-Select Bar (Lark-style Top Selection Bar) -->
+        <!-- Bulk Multi-Select Bar (Enhanced Actions) -->
         <div class="bulk-select-bar" id="bulkSelectBar" hidden>
           <div class="bulk-select-left">
             <button type="button" class="icon-btn bulk-close-x" id="bulkCancelBtn" aria-label="Exit selection"><i class="fa-solid fa-xmark"></i></button>
@@ -254,6 +243,12 @@
           </div>
           <div class="bulk-select-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="bulkSelectAllBtn" data-i18n="selectAll">Select all</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="bulkStarBtn" disabled title="Star selected"><i class="fa-regular fa-star"></i></button>
+            <button type="button" class="btn btn-secondary btn-sm" id="bulkCopyBtn" disabled title="Copy selected"><i class="fa-regular fa-copy"></i></button>
+            <div class="bulk-move-wrap" style="position:relative;">
+              <button type="button" class="btn btn-secondary btn-sm" id="bulkMoveFolderBtn" disabled title="Move to folder"><i class="fa-regular fa-folder"></i></button>
+              <div class="library-item-menu bulk-folder-menu" id="bulkFolderMenu" hidden></div>
+            </div>
             <button type="button" class="btn btn-danger btn-sm" id="bulkDeleteBtn" disabled><i class="fa-solid fa-trash-can"></i> <span data-i18n="deleteSelected">Delete</span></button>
           </div>
         </div>
@@ -286,11 +281,13 @@
                 <button type="button" class="library-filter" data-media-filter="audio" data-i18n="audio">Audio</button>
                 <button type="button" class="library-filter" data-media-filter="file" data-i18n="files">Files</button>
               </div>
-              <div class="library-folder-select-wrap">
-                <i class="fa-regular fa-folder" aria-hidden="true"></i>
-                <select id="libraryFolderSelect" class="library-folder-select" aria-label="Filter by folder">
-                  <option value="all" data-i18n="allFolders">All Folders</option>
-                </select>
+              <div class="library-folder-select-wrap" id="libraryFolderWrap">
+                <button type="button" class="library-folder-btn" id="libraryFolderBtn" aria-expanded="false">
+                  <i class="fa-regular fa-folder" aria-hidden="true"></i>
+                  <span id="libraryFolderLabel" data-i18n="allFolders">All Folders</span>
+                  <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;opacity:0.75;" aria-hidden="true"></i>
+                </button>
+                <div class="library-item-menu library-folder-menu" id="libraryFolderMenu" hidden role="menu"></div>
               </div>
             </div>
           </div>
@@ -371,6 +368,9 @@
                   <div class="chat-category-menu" id="chatCategoryMenu" hidden role="menu"></div>
                 </div>
                 <div id="chatInput" class="chat-composer-input rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></div>
+                <button type="button" class="chat-tool-btn chat-ai-btn" id="chatAiBtn" title="Codev AI" aria-label="Ask Codev AI">
+                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                </button>
                 <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
                   <i class="fa-solid fa-microphone" aria-hidden="true"></i>
                 </button>
@@ -718,6 +718,11 @@
           <button type="button" class="editor-tool-btn" id="togglePasswordBarBtn" title="Lock with Password / قفل برقم سري">
             <i class="fa-solid fa-lock"></i>
           </button>
+
+          <!-- Codev AI Assist -->
+          <button type="button" class="editor-tool-btn editor-ai-btn" id="editorAiBtn" title="Codev AI">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </button>
         </div>
 
         <!-- Stats & Actions on the Right -->
@@ -979,7 +984,7 @@
   <!-- Library Item Context Menu -->
   <div class="library-item-menu" id="libraryItemMenu" hidden role="menu">
     <button type="button" class="context-item" id="libMenuOpen"><i class="fa-regular fa-eye"></i><span data-i18n="viewNote">View</span></button>
-    <button type="button" class="context-item" id="libMenuOpenNote"><i class="fa-regular fa-note-sticky"></i><span data-i18n="openNote">Open Note</span></button>
+    <button type="button" class="context-item" id="libMenuOpenNote"><i class="fa-regular fa-folder"></i><span data-i18n="openNote">Open Note</span></button>
     <button type="button" class="context-item" id="libMenuDownload"><i class="fa-solid fa-download"></i><span data-i18n="download">Download</span></button>
     <button type="button" class="context-item" id="libMenuCopy"><i class="fa-regular fa-copy"></i><span data-i18n="copy">Copy</span></button>
     <button type="button" class="context-item" id="libMenuFav"><i class="fa-regular fa-star"></i><span id="libMenuFavLabel" data-i18n="addToFavorites">Add to Favorites</span></button>
@@ -1046,6 +1051,20 @@
     <button type="button" class="tft-btn" data-format="link" title="Link"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
     <button type="button" class="tft-btn" data-format="inlinecode" title="Inline code"><i class="fa-solid fa-code" aria-hidden="true"></i></button>
     <button type="button" class="tft-btn" data-format="table" title="Insert table"><i class="fa-solid fa-table" aria-hidden="true"></i></button>
+    <span class="tft-sep" aria-hidden="true"></span>
+    <div class="tft-ai-wrap">
+      <button type="button" class="tft-btn tft-ai-btn" id="tftAiBtn" aria-expanded="false" title="Codev AI">
+        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+        <span>AI</span>
+      </button>
+      <div class="tft-dropdown tft-ai-menu" id="tftAiMenu" hidden role="menu">
+        <button type="button" class="tft-drop-item" data-ai-skill="improve"><i class="fa-solid fa-sparkles"></i><span data-i18n="aiImprove">Improve writing</span></button>
+        <button type="button" class="tft-drop-item" data-ai-skill="fix"><i class="fa-solid fa-spell-check"></i><span data-i18n="aiFix">Fix spelling &amp; grammar</span></button>
+        <button type="button" class="tft-drop-item" data-ai-skill="summarize"><i class="fa-solid fa-align-left"></i><span data-i18n="aiSummarize">Summarize</span></button>
+        <button type="button" class="tft-drop-item" data-ai-skill="explain"><i class="fa-regular fa-lightbulb"></i><span data-i18n="aiExplain">Explain</span></button>
+        <button type="button" class="tft-drop-item" data-ai-skill="translate"><i class="fa-solid fa-language"></i><span data-i18n="aiTranslate">Translate (AR / EN)</span></button>
+      </div>
+    </div>
     <div class="tft-link-wrap" id="tftLinkWrap" hidden>
       <input type="url" id="tftLinkInput" class="tft-link-input" placeholder="https://example.com" />
       <button type="button" class="tft-btn tft-link-apply" id="tftLinkApplyBtn" title="Apply"><i class="fa-solid fa-check"></i></button>
@@ -1053,7 +1072,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=55"></script>
+  <script src="script.js?v=56"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

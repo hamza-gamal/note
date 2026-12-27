@@ -162,6 +162,16 @@ const TRANSLATIONS = {
     shortcutInUse: "This shortcut is already assigned.",
     unselectNote: "Unselect",
     chatWelcomeGreeting: "What would you like to note, {name}?",
+    aiImprove: "Improve writing",
+    aiFix: "Fix spelling & grammar",
+    aiSummarize: "Summarize",
+    aiExplain: "Explain",
+    aiTranslate: "Translate (AR / EN)",
+    addNewAccount: "+ Add another account",
+    aiThinking: "Codev AI is thinking...",
+    aiErrorToast: "Codev AI needs internet connection right now.",
+    starredBulkToast: "Updated star on {n} notes",
+    movedBulkToast: "Moved {n} notes to {cat}",
     lockedNotesSubtitle: "Notes secured with personal passwords.",
     lockedNoteHiddenTitle: "Locked Note",
     clickToUnlock: "Click to unlock and view content",
@@ -431,6 +441,16 @@ const TRANSLATIONS = {
     shortcutInUse: "هذا الاختصار مستخدم بالفعل.",
     unselectNote: "إلغاء التحديد",
     chatWelcomeGreeting: "بم تفكر يا {name}؟",
+    aiImprove: "تحسين الكتابة",
+    aiFix: "التدقيق اللغوي",
+    aiSummarize: "تلخيص",
+    aiExplain: "شرح",
+    aiTranslate: "ترجمة (عربي ↔ إنجليزي)",
+    addNewAccount: "+ إضافة حساب آخر",
+    aiThinking: "Codev AI جاري التفكير...",
+    aiErrorToast: "Codev AI يحتاج اتصال إنترنت حالياً.",
+    starredBulkToast: "تم تحديث النجمة لـ {n} ملاحظات",
+    movedBulkToast: "تم نقل {n} ملاحظات إلى {cat}",
     lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
     lockedNoteHiddenTitle: "ملاحظة مغلقة ومحمية",
     clickToUnlock: "اضغط لإدخال كلمة السر وعرض الملاحظة",
@@ -1171,6 +1191,10 @@ class NoteApp {
     this.bulkSelectAllBtn = document.getElementById("bulkSelectAllBtn");
     this.bulkDeleteBtn = document.getElementById("bulkDeleteBtn");
     this.bulkCancelBtn = document.getElementById("bulkCancelBtn");
+    this.bulkStarBtn = document.getElementById("bulkStarBtn");
+    this.bulkCopyBtn = document.getElementById("bulkCopyBtn");
+    this.bulkMoveFolderBtn = document.getElementById("bulkMoveFolderBtn");
+    this.bulkFolderMenu = document.getElementById("bulkFolderMenu");
     this.trashCountBadge = document.getElementById("trashCountBadge");
     this.trashToggleBtn = document.getElementById("trashToggleBtn");
     this.settingsTrashList = document.getElementById("settingsTrashList");
@@ -1356,7 +1380,13 @@ class NoteApp {
     this.lightboxDownloadBtn = document.getElementById("lightboxDownloadBtn");
 
     // Library Enhancements, Mini-Player, Chat Context & Shortcuts
-    this.libraryFolderSelect = document.getElementById("libraryFolderSelect");
+    this.libraryFolderBtn = document.getElementById("libraryFolderBtn");
+    this.libraryFolderLabel = document.getElementById("libraryFolderLabel");
+    this.libraryFolderMenu = document.getElementById("libraryFolderMenu");
+    this.chatAiBtn = document.getElementById("chatAiBtn");
+    this.editorAiBtn = document.getElementById("editorAiBtn");
+    this.tftAiBtn = document.getElementById("tftAiBtn");
+    this.tftAiMenu = document.getElementById("tftAiMenu");
     this.libraryItemMenu = document.getElementById("libraryItemMenu");
     this.libMenuOpen = document.getElementById("libMenuOpen");
     this.libMenuOpenNote = document.getElementById("libMenuOpenNote");
@@ -1609,11 +1639,26 @@ class NoteApp {
       });
     });
 
-    // Multi-Select & Bulk Delete Events
+    // Multi-Select & Bulk Action Events
     this.toggleSelectModeBtn?.addEventListener("click", () => this.toggleMultiSelect());
     this.bulkSelectAllBtn?.addEventListener("click", () => this.selectAllFilteredNotes());
+    this.bulkStarBtn?.addEventListener("click", () => this.starSelectedNotes());
+    this.bulkCopyBtn?.addEventListener("click", () => this.copySelectedNotes());
+    this.bulkMoveFolderBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.openBulkFolderMenu();
+    });
     this.bulkDeleteBtn?.addEventListener("click", () => this.deleteSelectedNotes());
     this.bulkCancelBtn?.addEventListener("click", () => this.toggleMultiSelect(false));
+    document.addEventListener("click", (e) => {
+      if (this.bulkFolderMenu && !this.bulkFolderMenu.hidden && !e.target.closest(".bulk-move-wrap")) {
+        this.bulkFolderMenu.hidden = true;
+      }
+      if (this.libraryFolderMenu && !this.libraryFolderMenu.hidden && !e.target.closest("#libraryFolderWrap")) {
+        this.libraryFolderMenu.hidden = true;
+        this.libraryFolderBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
     this.menuSelectNote?.addEventListener("click", () => {
       const id = this.activeContextMenuNoteId;
       this.closeContextMenu();
@@ -1656,11 +1701,16 @@ class NoteApp {
       this.openProfileModal();
     });
 
-    // Library Folder Filter & Library Item 3-Dot Menu
-    this.libraryFolderSelect?.addEventListener("change", () => {
-      this.libraryFolderFilter = this.libraryFolderSelect.value || "all";
-      this.renderMediaLibrary();
+    // Library Custom Folder Dropdown & Codev AI Actions
+    this.libraryFolderBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!this.libraryFolderMenu) return;
+      const next = this.libraryFolderMenu.hidden;
+      this.libraryFolderMenu.hidden = !next;
+      this.libraryFolderBtn.setAttribute("aria-expanded", String(next));
     });
+    this.chatAiBtn?.addEventListener("click", () => this.handleChatAiClick());
+    this.editorAiBtn?.addEventListener("click", () => this.handleEditorAiClick());
     document.addEventListener("click", (e) => {
       if (this.libraryItemMenu && !this.libraryItemMenu.hidden && !this.libraryItemMenu.contains(e.target) && !e.target.closest(".library-dots-btn")) {
         this.libraryItemMenu.hidden = true;
@@ -3155,11 +3205,20 @@ class NoteApp {
           <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(acc.name || acc.email)}</span>
         `;
         btn.addEventListener("click", () => {
-          if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+          this.closeProfileDropdown();
           this.quickSignInAccount(acc);
         });
         this.dropdownSavedAccounts.appendChild(btn);
       });
+      const addAccBtn = document.createElement("button");
+      addAccBtn.type = "button";
+      addAccBtn.className = "dropdown-add-account-btn";
+      addAccBtn.textContent = this.t("addNewAccount");
+      addAccBtn.addEventListener("click", () => {
+        this.closeProfileDropdown();
+        this.openAuthModal();
+      });
+      this.dropdownSavedAccounts.appendChild(addAccBtn);
     }
     if (this.settingsSavedAccountsWrap && this.settingsSavedAccountsList) {
       this.settingsSavedAccountsList.innerHTML = "";
@@ -3507,15 +3566,9 @@ class NoteApp {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `rail-popover-item${this.currentFilter === cat ? " active" : ""}`;
-          btn.innerHTML = `<i class="fa-regular fa-folder" aria-hidden="true"></i><span class="rail-popover-label">${this.escapeHtml(cat)}</span><span class="rail-popover-count">${count}</span>`;
+          btn.innerHTML = `<i class="${this.chatMode ? "fa-regular fa-comment" : "fa-regular fa-folder"}" aria-hidden="true"></i><span class="rail-popover-label">${this.escapeHtml(cat)}</span><span class="rail-popover-count">${count}</span>`;
           btn.addEventListener("click", () => {
-            document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
-            document.querySelector(`.category-nav-item[data-category="${CSS.escape(cat)}"]`)?.classList.add("active");
-            this.libraryBtn.classList.remove("active");
-            this.libraryBtn.setAttribute("aria-pressed", "false");
-            this.currentFilter = cat;
-            this.chatCategoryOverride = null;
-            this.renderNotes();
+            this.setFilter(cat);
             this.closeRailPopover();
           });
           list.appendChild(btn);
@@ -3814,7 +3867,7 @@ class NoteApp {
       }
       return;
     }
-    if (cleanRel.startsWith("/c/")) {
+    if (cleanRel.startsWith("/n/") || cleanRel.startsWith("/c/")) {
       this._pendingRouteNoteId = decodeURIComponent(cleanRel.slice(3));
       return;
     }
@@ -3869,7 +3922,7 @@ class NoteApp {
   pushRouteForNote(noteId) {
     try {
       const base = this.getBasePath();
-      const nextUrl = `${base}/c/${encodeURIComponent(noteId)}`;
+      const nextUrl = `${base}/n/${encodeURIComponent(noteId)}`;
       if (window.location.pathname !== nextUrl || window.location.hash) {
         history.pushState({ filter: this.currentFilter, noteId }, "", nextUrl);
       }
@@ -4094,7 +4147,7 @@ class NoteApp {
 
       btn.innerHTML = `
         <div class="category-nav-left" title="${this.escapeHtml(cat)}">
-          <i class="fa-regular fa-folder category-folder-icon" aria-hidden="true"></i>
+          <i class="${this.chatMode ? "fa-regular fa-comment" : "fa-regular fa-folder"} category-folder-icon" aria-hidden="true"></i>
           <span>${this.escapeHtml(cat)}</span>
         </div>
         <div class="category-nav-right">
@@ -4463,8 +4516,10 @@ class NoteApp {
 
     const metaEl = document.createElement("div");
     metaEl.className = "chat-bubble-meta";
-    const timeStr = new Date(note.updatedAt || note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    metaEl.innerHTML = `${note.pinned ? '<i class="fa-solid fa-thumbtack" style="color:var(--primary);"></i>' : ''}<span>${timeStr}</span>`;
+    const timeStr = new Date(note.createdAt || note.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const editedTag = note.updatedAt && note.createdAt && (this.timestampMillis(note.updatedAt) - this.timestampMillis(note.createdAt) > 2000)
+      ? `<span style="opacity:0.65;">(${this.currentLanguage === "ar" ? "معدل" : "edited"})</span>` : "";
+    metaEl.innerHTML = `${note.pinned ? '<i class="fa-solid fa-thumbtack" style="color:var(--primary);"></i>' : ''}${editedTag}<span>${timeStr}</span>`;
     bubble.appendChild(metaEl);
 
     bubble.addEventListener("contextmenu", (e) => {
@@ -4576,9 +4631,6 @@ class NoteApp {
     if (chronological.length === 0) {
       const empty = document.createElement("div");
       empty.className = "chat-empty-state";
-      const emblem = document.createElement("div");
-      emblem.className = "chat-empty-logo";
-      emblem.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75a4.25 4.25 0 0 1 3.68 2.13 4.25 4.25 0 0 1 5.07 4.78 4.25 4.25 0 0 1-1.39 6.62 4.25 4.25 0 0 1-3.68 4.97 4.25 4.25 0 0 1-7.36 0 4.25 4.25 0 0 1-3.68-4.97 4.25 4.25 0 0 1-1.39-6.62 4.25 4.25 0 0 1 5.07-4.78A4.25 4.25 0 0 1 12 2.75Z"/><path d="M8.5 9.25 12 7.25l3.5 2v4l-3.5 2-3.5-2v-4Z"/></svg>`;
       const title = document.createElement("h2");
       const userName = this.currentUser?.name?.trim();
       title.textContent = userName
@@ -4586,7 +4638,7 @@ class NoteApp {
         : this.t("chatWelcomeTitle");
       const description = document.createElement("p");
       description.textContent = this.t("chatWelcomeDescription");
-      empty.append(emblem, title, description);
+      empty.append(title, description);
       this.chatMessages.appendChild(empty);
       this._forceChatScroll = false;
       return;
@@ -4607,7 +4659,7 @@ class NoteApp {
       const orderedGroups = [...groups.entries()]
         .filter(([, groupNotes]) => groupNotes.length > 0)
         .map(([catName, groupNotes]) => {
-          const latestTs = Math.max(...groupNotes.map(n => this.timestampMillis(n.updatedAt || n.createdAt)));
+          const latestTs = Math.max(...groupNotes.map(n => this.timestampMillis(n.createdAt || n.updatedAt)));
           return { catName, groupNotes, latestTs };
         })
         .sort((a, b) => a.latestTs - b.latestTs);
@@ -4615,7 +4667,7 @@ class NoteApp {
       orderedGroups.forEach(({ catName, groupNotes }) => {
         const header = document.createElement("div");
         header.className = "chat-group-header";
-        header.innerHTML = `<span><i class="fa-regular fa-folder" aria-hidden="true"></i>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
+        header.innerHTML = `<span><i class="fa-regular fa-comment" aria-hidden="true"></i>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
         this.chatMessages.appendChild(header);
         groupNotes.forEach(note => {
           this.chatMessages.appendChild(this.createChatBubble(note));
@@ -4678,8 +4730,15 @@ class NoteApp {
     // Filter by view/category
     if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
+    const isChatView = Boolean(this.chatMode && !libraryMode);
     document.body.classList.toggle("library-active", libraryMode);
-    document.body.classList.toggle("chat-mode-active", Boolean(this.chatMode && !libraryMode));
+    document.body.classList.toggle("chat-mode-active", isChatView);
+    const railCatIco = this.railCategoriesBtn?.querySelector("i");
+    if (railCatIco) railCatIco.className = `${isChatView ? "fa-regular fa-comment" : "fa-regular fa-folder"} category-folder-icon`;
+    if (this._prevChatIconState !== isChatView) {
+      this._prevChatIconState = isChatView;
+      this.renderCategoriesNav();
+    }
     if (libraryMode) {
       list = [];
     } else if (this.currentFilter === "starred") {
@@ -4712,8 +4771,15 @@ class NoteApp {
     localStorage.setItem("note_media_filter", this.mediaFilter);
     if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
+    const isChatView = Boolean(this.chatMode && !libraryMode);
     document.body.classList.toggle("library-active", libraryMode);
-    document.body.classList.toggle("chat-mode-active", Boolean(this.chatMode && !libraryMode));
+    document.body.classList.toggle("chat-mode-active", isChatView);
+    const railCatIco = this.railCategoriesBtn?.querySelector("i");
+    if (railCatIco) railCatIco.className = `${isChatView ? "fa-regular fa-comment" : "fa-regular fa-folder"} category-folder-icon`;
+    if (this._prevChatIconState !== isChatView) {
+      this._prevChatIconState = isChatView;
+      this.renderCategoriesNav();
+    }
     if (libraryMode) {
       this.contentBody?.classList.remove("is-empty");
       this.notesGrid.hidden = true;
@@ -4805,17 +4871,26 @@ class NoteApp {
     if (!this.mediaLibraryGrid || !this.mediaLibraryEmpty) return;
     this.mediaLibraryGrid.innerHTML = "";
 
-    if (this.libraryFolderSelect) {
-      const prev = this.libraryFolderFilter || "all";
-      this.libraryFolderSelect.innerHTML = `<option value="all">${this.escapeHtml(this.t("allFolders"))}</option>`;
-      this.categories.forEach(cat => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        this.libraryFolderSelect.appendChild(opt);
-      });
-      this.libraryFolderSelect.value = this.categories.includes(prev) ? prev : "all";
-      this.libraryFolderFilter = this.libraryFolderSelect.value;
+    if (this.libraryFolderMenu && this.libraryFolderLabel) {
+      const activeCat = this.categories.includes(this.libraryFolderFilter) ? this.libraryFolderFilter : "all";
+      this.libraryFolderFilter = activeCat;
+      this.libraryFolderLabel.textContent = activeCat === "all" ? this.t("allFolders") : activeCat;
+      this.libraryFolderMenu.innerHTML = "";
+      const mkOpt = (val, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `context-item library-folder-option${val === activeCat ? " active" : ""}`;
+        b.innerHTML = `<i class="${val === "all" ? "fa-solid fa-layer-group" : "fa-regular fa-folder"}"></i><span>${this.escapeHtml(label)}</span>`;
+        b.addEventListener("click", () => {
+          this.libraryFolderFilter = val;
+          this.libraryFolderMenu.hidden = true;
+          this.libraryFolderBtn?.setAttribute("aria-expanded", "false");
+          this.renderMediaLibrary();
+        });
+        return b;
+      };
+      this.libraryFolderMenu.appendChild(mkOpt("all", this.t("allFolders")));
+      this.categories.forEach(cat => this.libraryFolderMenu.appendChild(mkOpt(cat, cat)));
     }
 
     const mediaItems = this.notes
@@ -5241,9 +5316,63 @@ class NoteApp {
     if (this.bulkSelectedCount) {
       this.bulkSelectedCount.textContent = this.currentLanguage === "ar" ? `تم تحديد ${count}` : `${count} selected`;
     }
-    if (this.bulkDeleteBtn) {
-      this.bulkDeleteBtn.disabled = count === 0;
+    const disabled = count === 0;
+    if (this.bulkDeleteBtn) this.bulkDeleteBtn.disabled = disabled;
+    if (this.bulkStarBtn) this.bulkStarBtn.disabled = disabled;
+    if (this.bulkCopyBtn) this.bulkCopyBtn.disabled = disabled;
+    if (this.bulkMoveFolderBtn) this.bulkMoveFolderBtn.disabled = disabled;
+  }
+
+  starSelectedNotes() {
+    if (!this.selectedNoteIds.size) return;
+    const targetNotes = this.notes.filter(n => this.selectedNoteIds.has(n.id));
+    const allStarred = targetNotes.every(n => n.starred);
+    targetNotes.forEach(n => { n.starred = !allStarred; });
+    this.saveNotes();
+    this.render();
+    this.showToast(this.t("starredBulkToast").replace("{n}", String(targetNotes.length)));
+  }
+
+  async copySelectedNotes() {
+    if (!this.selectedNoteIds.size) return;
+    const targetNotes = this.notes.filter(n => this.selectedNoteIds.has(n.id));
+    const text = targetNotes
+      .filter(n => !n.password || n._unlocked)
+      .map(n => `${n.title && n.title !== "Untitled" ? n.title + "\n" : ""}${n.content || ""}`.trim())
+      .filter(Boolean)
+      .join("\n\n---\n\n");
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      this.showToast(this.t("copiedSuccess"));
+    } catch {
+      this.showToast(this.t("copyFailed"));
     }
+  }
+
+  openBulkFolderMenu() {
+    if (!this.bulkFolderMenu || !this.selectedNoteIds.size) return;
+    const next = this.bulkFolderMenu.hidden;
+    this.bulkFolderMenu.innerHTML = "";
+    this.categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "context-item";
+      btn.innerHTML = `<i class="fa-regular fa-folder"></i><span>${this.escapeHtml(cat)}</span>`;
+      btn.addEventListener("click", () => {
+        const count = this.selectedNoteIds.size;
+        this.notes.forEach(n => {
+          if (this.selectedNoteIds.has(n.id)) n.category = cat;
+        });
+        this.bulkFolderMenu.hidden = true;
+        this.toggleMultiSelect(false);
+        this.saveNotes();
+        this.render();
+        this.showToast(this.t("movedBulkToast").replace("{n}", String(count)).replace("{cat}", cat));
+      });
+      this.bulkFolderMenu.appendChild(btn);
+    });
+    this.bulkFolderMenu.hidden = !next;
   }
 
   deleteSelectedNotes() {
@@ -6422,6 +6551,7 @@ class NoteApp {
     this.tftTextTypeBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       if (!this.tftDropdown) return;
+      if (this.tftAiMenu) this.tftAiMenu.hidden = true;
       const open = this.tftDropdown.hidden;
       if (open) {
         const tbRect = this.textFormatToolbar.getBoundingClientRect();
@@ -6431,6 +6561,45 @@ class NoteApp {
       }
       this.tftDropdown.hidden = !open;
       this.tftTextTypeBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    this.tftAiBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!this.tftAiMenu) return;
+      if (this.tftDropdown) this.tftDropdown.hidden = true;
+      const open = this.tftAiMenu.hidden;
+      if (open) {
+        const tbRect = this.textFormatToolbar.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - tbRect.bottom;
+        const spaceAbove = tbRect.top;
+        this.tftAiMenu.classList.toggle("open-up", spaceBelow < 220 && spaceAbove > spaceBelow);
+      }
+      this.tftAiMenu.hidden = !open;
+      this.tftAiBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    this.tftAiMenu?.addEventListener("click", async (e) => {
+      const skillBtn = e.target.closest("[data-ai-skill]");
+      if (!skillBtn || !activeEditor) return;
+      e.stopPropagation();
+      const skill = skillBtn.dataset.aiSkill;
+      const selText = savedRange ? savedRange.toString().trim() : "";
+      if (!selText) return;
+      this.tftAiMenu.hidden = true;
+      this.tftAiBtn?.classList.add("is-thinking");
+      this.showToast(this.t("aiThinking"));
+      try {
+        const result = await this.askCodevAI(selText, skill);
+        if (result) {
+          restoreSavedRange();
+          document.execCommand("insertText", false, result);
+          activeEditor.dispatchEvent(new Event("input", { bubbles: true }));
+          this.hideToast();
+        }
+      } finally {
+        this.tftAiBtn?.classList.remove("is-thinking");
+        hideToolbar();
+      }
     });
 
     this.tftLinkApplyBtn?.addEventListener("click", (e) => {
@@ -6542,9 +6711,109 @@ class NoteApp {
 
     document.addEventListener("mousedown", (e) => {
       if (!this.textFormatToolbar.hidden && !this.textFormatToolbar.contains(e.target) && !activeEditor?.contains(e.target)) {
+        if (this.tftAiMenu) this.tftAiMenu.hidden = true;
         hideToolbar();
       }
     });
+  }
+
+  async askCodevAI(inputText, mode = "assist") {
+    const prompts = {
+      improve: "Rewrite and improve clarity, tone, and formatting of the user's text while keeping the exact same language (Arabic or English). Return only the improved text cleanly without extra chatter.",
+      fix: "Fix spelling, punctuation, and grammar errors in the user's text while keeping the same language (Arabic or English). Return only the corrected text.",
+      summarize: "Summarize the key points clearly and concisely in the same language (Arabic or English) using clean bullet points if helpful.",
+      explain: "Explain this clearly and simply in the same language (Arabic or English) with a helpful example if useful.",
+      translate: "Translate accurately: if the text is in Arabic, translate to natural English; if in English or another language, translate to natural Egyptian/Modern Arabic. Return only the translation.",
+      assist: "You are Codev AI, the smart built-in assistant inside Codev Note. Answer concisely, helpfully, and cleanly using Markdown tables/bullets when appropriate, matching the user's language (Arabic or English)."
+    };
+    const systemPrompt = prompts[mode] || prompts.assist;
+    try {
+      const resp = await fetch("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: inputText }
+          ]
+        })
+      });
+      if (!resp.ok) throw new Error("AI request failed");
+      const text = (await resp.text()).trim();
+      return text;
+    } catch {
+      this.showToast(this.t("aiErrorToast"));
+      return null;
+    }
+  }
+
+  async handleChatAiClick() {
+    if (!this.chatInput) return;
+    const prompt = this.getEditorText(this.chatInput).trim();
+    if (!prompt) {
+      this.chatInput.focus();
+      this.showToast(this.currentLanguage === "ar" ? "اكتب سؤالك لـ Codev AI أولاً" : "Type a prompt for Codev AI first");
+      return;
+    }
+    this.chatAiBtn?.classList.add("is-thinking");
+    this.showToast(this.t("aiThinking"));
+    try {
+      const answer = await this.askCodevAI(prompt, "assist");
+      if (answer) {
+        const now = new Date().toISOString();
+        const targetCategory = this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)
+          ? this.chatCategoryOverride
+          : (this.categories.includes(this.currentFilter) ? this.currentFilter : (this.categories[0] || "Personal"));
+        this.sendChatMessage(true);
+        const aiNote = {
+          id: "note_ai_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: "Codev AI",
+          content: answer,
+          category: targetCategory,
+          color: "default",
+          starred: false,
+          pinned: false,
+          password: null,
+          attachments: [],
+          bgImage: "none",
+          bgCustom: null,
+          createdAt: new Date(Date.now() + 2).toISOString(),
+          updatedAt: new Date(Date.now() + 2).toISOString()
+        };
+        this.notes.unshift(aiNote);
+        this._forceChatScroll = true;
+        this.saveNotes();
+        this.render();
+        this.hideToast();
+      }
+    } finally {
+      this.chatAiBtn?.classList.remove("is-thinking");
+    }
+  }
+
+  async handleEditorAiClick() {
+    if (!this.noteContentInput) return;
+    const content = this.getEditorText(this.noteContentInput).trim();
+    const title = this.noteTitleInput?.value.trim() || "";
+    const query = content || title;
+    if (!query) {
+      this.noteContentInput.focus();
+      this.showToast(this.currentLanguage === "ar" ? "اكتب عنوان أو فكرة ليساعدك Codev AI" : "Write a topic or draft for Codev AI first");
+      return;
+    }
+    this.editorAiBtn?.classList.add("is-thinking");
+    this.showToast(this.t("aiThinking"));
+    try {
+      const reply = await this.askCodevAI(query, content ? "improve" : "assist");
+      if (reply) {
+        this.setEditorText(this.noteContentInput, reply);
+        this.updateTextStats();
+        this.hideToast();
+      }
+    } finally {
+      this.editorAiBtn?.classList.remove("is-thinking");
+    }
   }
 
   linkifyEscapedText(escapedText) {
