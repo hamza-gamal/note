@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=52" />
+  <link rel="stylesheet" href="style.css?v=53" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -338,6 +338,11 @@
           <div class="chat-messages" id="chatMessages"></div>
           <form class="chat-composer" id="chatComposerForm">
             <div class="chat-composer-box">
+              <div class="chat-edit-banner" id="chatEditBanner" hidden>
+                <span class="chat-edit-badge"><i class="fa-solid fa-pen" aria-hidden="true"></i> <span data-i18n="editingNote">Editing note</span></span>
+                <span class="chat-edit-preview" id="chatEditPreview"></span>
+                <button type="button" class="chat-title-close" id="chatEditCancelBtn" title="Cancel edit" aria-label="Cancel edit"><i class="fa-solid fa-xmark"></i></button>
+              </div>
               <div class="chat-title-wrap" id="chatTitleWrap" hidden>
                 <input type="text" id="chatTitleInput" class="chat-title-input" placeholder="Title (optional)..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
                 <button type="button" class="chat-title-close" id="chatTitleCloseBtn" aria-label="Hide title"><i class="fa-solid fa-xmark"></i></button>
@@ -684,6 +689,33 @@
             <button type="button" class="bg-pill" data-bg="music" title="Music / موسيقى" aria-label="Music background"><span class="bg-thumb"></span></button>
             <button type="button" class="bg-pill bg-custom-btn" id="bgCustomUploadBtn" title="Upload a photo / ارفع صورة" aria-label="Upload a background photo"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></button>
             <input type="file" id="bgCustomInput" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Notion-Style Codev AI Popover inside Editor -->
+      <div class="editor-ai-popover" id="editorAiPopover" hidden>
+        <div class="editor-ai-header">
+          <span class="editor-ai-brand"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Codev AI</span>
+          <button type="button" class="icon-btn editor-ai-close" id="editorAiCloseBtn" aria-label="Close Codev AI"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="editor-ai-prompt-row">
+          <input type="text" id="editorAiPromptInput" class="editor-ai-prompt-input" placeholder="Ask Codev AI anything about this note..." data-i18n-placeholder="aiPromptPlaceholder" autocomplete="off" />
+          <button type="button" class="btn btn-primary editor-ai-send-btn" id="editorAiSendBtn" title="Ask Codev AI"><i class="fa-solid fa-arrow-up"></i></button>
+        </div>
+        <div class="editor-ai-skills" id="editorAiSkills">
+          <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="improve"><i class="fa-solid fa-sparkles"></i><span data-i18n="aiImprove">Improve writing</span></button>
+          <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="fix"><i class="fa-solid fa-spell-check"></i><span data-i18n="aiFix">Fix spelling</span></button>
+          <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="summarize"><i class="fa-solid fa-align-left"></i><span data-i18n="aiSummarize">Summarize</span></button>
+          <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="explain"><i class="fa-regular fa-lightbulb"></i><span data-i18n="aiExplain">Explain</span></button>
+          <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="translate"><i class="fa-solid fa-language"></i><span data-i18n="aiTranslate">Translate</span></button>
+        </div>
+        <div class="editor-ai-result-wrap" id="editorAiResultWrap" hidden>
+          <div class="editor-ai-result-body" id="editorAiResultBody"></div>
+          <div class="editor-ai-result-actions">
+            <button type="button" class="btn btn-primary editor-ai-act-btn" id="editorAiReplaceBtn"><i class="fa-solid fa-check"></i><span data-i18n="aiReplace">Replace</span></button>
+            <button type="button" class="btn btn-secondary editor-ai-act-btn" id="editorAiInsertBtn"><i class="fa-solid fa-plus"></i><span data-i18n="aiInsertBelow">Insert below</span></button>
+            <button type="button" class="btn btn-secondary editor-ai-act-btn" id="editorAiDiscardBtn"><i class="fa-solid fa-xmark"></i><span data-i18n="cancel">Discard</span></button>
           </div>
         </div>
       </div>
@@ -1058,6 +1090,10 @@
         <span>AI</span>
       </button>
       <div class="tft-dropdown tft-ai-menu" id="tftAiMenu" hidden role="menu">
+        <div class="tft-ai-custom-row">
+          <input type="text" id="tftAiCustomInput" class="tft-ai-custom-input" placeholder="Ask Codev AI..." data-i18n-placeholder="aiCustomShort" autocomplete="off" />
+          <button type="button" class="tft-ai-custom-go" id="tftAiCustomGo" aria-label="Ask AI"><i class="fa-solid fa-arrow-up"></i></button>
+        </div>
         <button type="button" class="tft-drop-item" data-ai-skill="improve"><i class="fa-solid fa-sparkles"></i><span data-i18n="aiImprove">Improve writing</span></button>
         <button type="button" class="tft-drop-item" data-ai-skill="fix"><i class="fa-solid fa-spell-check"></i><span data-i18n="aiFix">Fix spelling &amp; grammar</span></button>
         <button type="button" class="tft-drop-item" data-ai-skill="summarize"><i class="fa-solid fa-align-left"></i><span data-i18n="aiSummarize">Summarize</span></button>
@@ -1072,7 +1108,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=56"></script>
+  <script src="script.js?v=57"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

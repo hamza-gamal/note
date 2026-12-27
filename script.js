@@ -167,6 +167,16 @@ const TRANSLATIONS = {
     aiSummarize: "Summarize",
     aiExplain: "Explain",
     aiTranslate: "Translate (AR / EN)",
+    editingNote: "Editing note",
+    aiPromptPlaceholder: "Ask Codev AI anything about this note...",
+    aiCustomShort: "Ask Codev AI...",
+    aiReplace: "Replace",
+    aiInsertBelow: "Insert below",
+    pictureInPicture: "Picture-in-Picture (Overlay)",
+    playbackSpeed: "Speed",
+    loopLabel: "Loop",
+    onLabel: "On",
+    offLabel: "Off",
     addNewAccount: "+ Add another account",
     aiThinking: "Codev AI is thinking...",
     aiErrorToast: "Codev AI needs internet connection right now.",
@@ -446,6 +456,16 @@ const TRANSLATIONS = {
     aiSummarize: "تلخيص",
     aiExplain: "شرح",
     aiTranslate: "ترجمة (عربي ↔ إنجليزي)",
+    editingNote: "تعديل الملاحظة",
+    aiPromptPlaceholder: "اطلب من Codev AI أي شيء لهذه الملاحظة...",
+    aiCustomShort: "اسأل Codev AI...",
+    aiReplace: "استبدال",
+    aiInsertBelow: "إدراج أسفل",
+    pictureInPicture: "نافذة عائمة فوق التطبيقات",
+    playbackSpeed: "السرعة",
+    loopLabel: "تكرار",
+    onLabel: "مفعل",
+    offLabel: "متوقف",
     addNewAccount: "+ إضافة حساب آخر",
     aiThinking: "Codev AI جاري التفكير...",
     aiErrorToast: "Codev AI يحتاج اتصال إنترنت حالياً.",
@@ -611,6 +631,10 @@ class NoteApp {
     this.searchQuery = "";
     this.mediaFilter = localStorage.getItem("note_media_filter") || "all";
     this.editingNoteId = null;
+    this.editingChatNoteId = null;
+    this._mediaBlobCache = new Map();
+    this._videoThumbCache = new Map();
+    this._videoThumbPending = new Map();
     this.pendingFirstNoteAction = null;
     this.selectedColor = "default";
     this.isPinned = false;
@@ -749,10 +773,51 @@ class NoteApp {
     return { newNote: ".", chatMode: "]", search: "/" };
   }
 
+  migrateLegacyShortcutKey(combo) {
+    if (!combo || typeof combo !== "string") return "";
+    const arMap = {
+      "ض": "q", "ص": "w", "ث": "e", "ق": "r", "ف": "t", "غ": "y", "ع": "u", "ه": "i", "خ": "o", "ح": "p",
+      "ج": "[", "د": "]", "ش": "a", "س": "s", "ي": "d", "ب": "f", "ل": "g", "ا": "h", "ت": "j", "ن": "k",
+      "م": "l", "ك": ";", "ط": "'", "ئ": "z", "ء": "x", "ؤ": "c", "ر": "v", "لا": "b", "ى": "n", "ة": "m",
+      "و": ",", "ز": ".", "ظ": "/", "ذ": "`"
+    };
+    const parts = combo.split("+").map(p => arMap[p] || p);
+    return parts.join("+");
+  }
+
+  codeToShortcutKey(code) {
+    if (!code) return null;
+    if (/^Key([A-Z])$/.test(code)) return code.slice(3).toLowerCase();
+    if (/^Digit([0-9])$/.test(code)) return code.slice(5);
+    if (/^Numpad([0-9])$/.test(code)) return code.slice(6);
+    const codeMap = {
+      Period: ".",
+      NumpadDecimal: ".",
+      Comma: ",",
+      Slash: "/",
+      NumpadDivide: "/",
+      Backslash: "\\",
+      BracketLeft: "[",
+      BracketRight: "]",
+      Backquote: "`",
+      Minus: "-",
+      NumpadSubtract: "-",
+      Equal: "=",
+      Semicolon: ";",
+      Quote: "'",
+      Space: "Space"
+    };
+    return codeMap[code] || null;
+  }
+
   loadShortcuts() {
     try {
       const saved = JSON.parse(localStorage.getItem("codev_custom_shortcuts") || "null");
-      return { ...this.getDefaultShortcuts(), ...(saved && typeof saved === "object" ? saved : {}) };
+      const merged = { ...this.getDefaultShortcuts(), ...(saved && typeof saved === "object" ? saved : {}) };
+      Object.keys(merged).forEach(k => {
+        merged[k] = this.migrateLegacyShortcutKey(merged[k]) || this.getDefaultShortcuts()[k];
+      });
+      return merged;
     } catch {
       return this.getDefaultShortcuts();
     }
@@ -786,12 +851,15 @@ class NoteApp {
 
   normalizeShortcutFromEvent(e) {
     const rawKey = e.key;
-    if (!rawKey || ["Control", "Shift", "Alt", "Meta", "CapsLock", "NumLock"].includes(rawKey)) return null;
-    const lower = rawKey === " " ? "Space" : (rawKey.length === 1 ? rawKey.toLowerCase() : rawKey);
+    if (["Control", "Shift", "Alt", "Meta", "CapsLock", "NumLock"].includes(rawKey)) return null;
+    const fromCode = this.codeToShortcutKey(e.code);
+    const migratedRaw = this.migrateLegacyShortcutKey(rawKey === " " ? "Space" : (rawKey?.length === 1 ? rawKey.toLowerCase() : rawKey));
+    const lower = fromCode || migratedRaw;
+    if (!lower) return null;
     const parts = [];
     if (e.ctrlKey || e.metaKey) parts.push("ctrl");
     if (e.altKey) parts.push("alt");
-    if (e.shiftKey && rawKey.length > 1) parts.push("shift");
+    if (e.shiftKey && (lower.length > 1 || e.ctrlKey || e.altKey)) parts.push("shift");
     parts.push(lower);
     return parts.join("+");
   }
@@ -1030,15 +1098,16 @@ class NoteApp {
       });
       this.noteSnapshot = nextSnapshot;
       this.noteUpdatedAtMap = nextUpdatedAtMap;
-      localStorage.setItem("offline_notes_data", JSON.stringify(this.notes));
+      const serializedNotes = JSON.stringify(this.notes);
+      localStorage.setItem("offline_notes_data", serializedNotes);
       // Permanent redundant vault backup so notes are never lost
-      localStorage.setItem("offline_notes_permanent_vault", JSON.stringify(this.notes));
+      localStorage.setItem("offline_notes_permanent_vault", serializedNotes);
       if (this.localNotesOwnerUid) {
-        localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, JSON.stringify(this.notes));
+        localStorage.setItem(`offline_notes_data_${this.localNotesOwnerUid}`, serializedNotes);
         localStorage.setItem(`offline_notes_deleted_${this.localNotesOwnerUid}`, JSON.stringify(this.deletedNoteTombstones));
       } else {
         localStorage.setItem("codev_guest_notes_initialized", "1");
-        localStorage.setItem("offline_notes_data_guest", JSON.stringify(this.notes));
+        localStorage.setItem("offline_notes_data_guest", serializedNotes);
       }
       if (syncToCloud && hasChanges) {
         this.scheduleFastPush(30);
@@ -1051,6 +1120,13 @@ class NoteApp {
   noteSnapshotValue(note) {
     const snapshot = { ...note };
     delete snapshot._unlocked;
+    if (Array.isArray(snapshot.attachments) && snapshot.attachments.length) {
+      snapshot.attachments = snapshot.attachments.map(att => {
+        const len = att.dataUrl ? att.dataUrl.length : 0;
+        if (len <= 1024) return att;
+        return { ...att, dataUrl: `__len_${len}_${att.dataUrl.slice(-24)}` };
+      });
+    }
     return JSON.stringify(snapshot);
   }
 
@@ -1331,6 +1407,9 @@ class NoteApp {
     this.chatTitleInput = document.getElementById("chatTitleInput");
     this.chatTitleCloseBtn = document.getElementById("chatTitleCloseBtn");
     this.chatAttachmentsPreview = document.getElementById("chatAttachmentsPreview");
+    this.chatEditBanner = document.getElementById("chatEditBanner");
+    this.chatEditPreview = document.getElementById("chatEditPreview");
+    this.chatEditCancelBtn = document.getElementById("chatEditCancelBtn");
     this.chatTargetBadge = document.getElementById("chatTargetBadge");
     this.chatCategoryWrap = document.getElementById("chatCategoryWrap");
     this.chatCategoryMenu = document.getElementById("chatCategoryMenu");
@@ -1385,8 +1464,20 @@ class NoteApp {
     this.libraryFolderMenu = document.getElementById("libraryFolderMenu");
     this.chatAiBtn = document.getElementById("chatAiBtn");
     this.editorAiBtn = document.getElementById("editorAiBtn");
+    this.editorAiPopover = document.getElementById("editorAiPopover");
+    this.editorAiCloseBtn = document.getElementById("editorAiCloseBtn");
+    this.editorAiPromptInput = document.getElementById("editorAiPromptInput");
+    this.editorAiSendBtn = document.getElementById("editorAiSendBtn");
+    this.editorAiSkills = document.getElementById("editorAiSkills");
+    this.editorAiResultWrap = document.getElementById("editorAiResultWrap");
+    this.editorAiResultBody = document.getElementById("editorAiResultBody");
+    this.editorAiReplaceBtn = document.getElementById("editorAiReplaceBtn");
+    this.editorAiInsertBtn = document.getElementById("editorAiInsertBtn");
+    this.editorAiDiscardBtn = document.getElementById("editorAiDiscardBtn");
     this.tftAiBtn = document.getElementById("tftAiBtn");
     this.tftAiMenu = document.getElementById("tftAiMenu");
+    this.tftAiCustomInput = document.getElementById("tftAiCustomInput");
+    this.tftAiCustomGo = document.getElementById("tftAiCustomGo");
     this.libraryItemMenu = document.getElementById("libraryItemMenu");
     this.libMenuOpen = document.getElementById("libMenuOpen");
     this.libMenuOpenNote = document.getElementById("libMenuOpenNote");
@@ -1703,14 +1794,34 @@ class NoteApp {
 
     // Library Custom Folder Dropdown & Codev AI Actions
     this.libraryFolderBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       if (!this.libraryFolderMenu) return;
-      const next = this.libraryFolderMenu.hidden;
-      this.libraryFolderMenu.hidden = !next;
-      this.libraryFolderBtn.setAttribute("aria-expanded", String(next));
+      const wasHidden = this.libraryFolderMenu.hidden;
+      this.libraryFolderMenu.hidden = !wasHidden;
+      this.libraryFolderBtn.setAttribute("aria-expanded", String(wasHidden));
     });
+    this.chatEditCancelBtn?.addEventListener("click", () => this.cancelChatEdit());
     this.chatAiBtn?.addEventListener("click", () => this.handleChatAiClick());
-    this.editorAiBtn?.addEventListener("click", () => this.handleEditorAiClick());
+    this.editorAiBtn?.addEventListener("click", () => this.toggleEditorAiPopover());
+    this.editorAiCloseBtn?.addEventListener("click", () => this.closeEditorAiPopover());
+    this.editorAiDiscardBtn?.addEventListener("click", () => this.closeEditorAiPopover());
+    this.editorAiSendBtn?.addEventListener("click", () => this.runEditorAiAction("custom", this.editorAiPromptInput?.value || ""));
+    this.editorAiPromptInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        this.runEditorAiAction("custom", this.editorAiPromptInput.value);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        this.closeEditorAiPopover();
+      }
+    });
+    this.editorAiSkills?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-editor-ai-skill]");
+      if (btn) this.runEditorAiAction(btn.dataset.editorAiSkill);
+    });
+    this.editorAiReplaceBtn?.addEventListener("click", () => this.applyEditorAiResult("replace"));
+    this.editorAiInsertBtn?.addEventListener("click", () => this.applyEditorAiResult("insert"));
     document.addEventListener("click", (e) => {
       if (this.libraryItemMenu && !this.libraryItemMenu.hidden && !this.libraryItemMenu.contains(e.target) && !e.target.closest(".library-dots-btn")) {
         this.libraryItemMenu.hidden = true;
@@ -1771,6 +1882,7 @@ class NoteApp {
         el.currentTime = (Number(this.miniPlayerSeek.value) / 100) * el.duration;
       }
     });
+    this.setupMiniPlayerDrag();
     this.lightboxMinimizeBtn?.addEventListener("click", () => this.minimizeLightboxToMiniPlayer());
 
     // Chat Pinned Drawer Toggle
@@ -2008,6 +2120,8 @@ class NoteApp {
         this.closeContextMenu();
         if (note && note.password && !note._unlocked) {
           this.openUnlockModal(targetId, "edit");
+        } else if (this.chatMode) {
+          this.startChatEdit(targetId);
         } else if (this.editorModal?.classList.contains("active") && targetId === this.editingNoteId) {
           return;
         } else {
@@ -3150,6 +3264,10 @@ class NoteApp {
     this.categoriesUpdatedAt = 0;
     this.activeNote = null;
     this.editingNoteId = null;
+    this.editingChatNoteId = null;
+    this._mediaBlobCache = new Map();
+    this._videoThumbCache = new Map();
+    this._videoThumbPending = new Map();
     this.noteSnapshot = new Map(this.notes.map(note => [String(note.id), this.noteSnapshotValue(note)]));
     this.noteUpdatedAtMap = new Map(this.notes.map(note => [String(note.id), this.timestampMillis(note.updatedAt || note.createdAt)]));
     this.categorySnapshot = JSON.stringify(this.categories);
@@ -4494,7 +4612,7 @@ class NoteApp {
       if (imgs.length) {
         html += `<div class="chat-bubble-gallery">${imgs.map(img => `
           <button type="button" class="chat-bubble-gallery-item" data-action="view-image" data-att-id="${this.escapeHtml(img.id)}" title="${this.escapeHtml(img.name || "Image")}">
-            <img src="${img.dataUrl || ""}" alt="${this.escapeHtml(img.name || "")}" loading="lazy" />
+            <img ${img.dataUrl ? `src="${img.dataUrl}"` : `data-lazy-att-id="${this.escapeHtml(img.id)}" data-lazy-note-id="${this.escapeHtml(note.id)}" class="att-img-loading"`} alt="${this.escapeHtml(img.name || "")}" loading="lazy" />
           </button>
         `).join("")}</div>`;
       }
@@ -4540,8 +4658,8 @@ class NoteApp {
         e.stopPropagation();
         const act = chatActBtn.dataset.chatAction;
         if (act === "edit") {
-          if (isLocked) this.openUnlockModal(note.id);
-          else this.openEditor(note.id);
+          if (isLocked) this.openUnlockModal(note.id, "edit");
+          else this.startChatEdit(note.id);
         } else if (act === "copy") {
           if (isLocked) {
             this.openUnlockModal(note.id, "copy");
@@ -4679,6 +4797,71 @@ class NoteApp {
       this.contentBody.scrollTop = this.contentBody.scrollHeight;
     }
     this._forceChatScroll = false;
+    this.hydrateLazyMedia(this.chatMessages);
+    if (this.chatPinnedDrawer && !this.chatPinnedDrawer.hidden) {
+      this.hydrateLazyMedia(this.chatPinnedDrawer);
+    }
+  }
+
+  startChatEdit(noteId) {
+    const note = this.notes.find(n => n.id === noteId);
+    if (!note || !this.chatInput) return;
+    this.editingChatNoteId = note.id;
+    this.setEditorText(this.chatInput, note.content || "");
+    this.chatInput.style.height = "auto";
+    this.chatInput.style.height = `${Math.min(this.chatInput.scrollHeight, 160)}px`;
+    this.chatInput.style.overflowY = this.chatInput.scrollHeight > 160 ? "auto" : "hidden";
+
+    if (this.chatTitleInput && this.chatTitleWrap) {
+      if (note.title && note.title !== "Untitled") {
+        this.chatTitleInput.value = note.title;
+        this.chatTitleWrap.hidden = false;
+      } else {
+        this.chatTitleInput.value = "";
+        this.chatTitleWrap.hidden = true;
+      }
+    }
+    if (this.chatPasswordInput && this.chatPasswordWrap) {
+      if (note.password) {
+        this.chatPasswordInput.value = note.password;
+        this.chatPasswordWrap.hidden = false;
+      } else {
+        this.chatPasswordInput.value = "";
+        this.chatPasswordWrap.hidden = true;
+      }
+    }
+    this.chatCategoryOverride = note.category || null;
+    if (this.chatTargetBadge && note.category) {
+      this.chatTargetBadge.title = `${this.t("category")}: ${note.category}`;
+      this.chatTargetBadge.setAttribute("aria-label", `${this.t("category")}: ${note.category}`);
+    }
+    this.chatPendingAttachments = Array.isArray(note.attachments)
+      ? note.attachments.map(a => ({ ...a }))
+      : [];
+    this.renderChatAttachmentsPreview();
+
+    if (this.chatEditBanner && this.chatEditPreview) {
+      const preview = (note.title && note.title !== "Untitled" ? note.title : note.content || "").trim().slice(0, 60);
+      this.chatEditPreview.textContent = preview || this.t("editingNote");
+      this.chatEditBanner.hidden = false;
+    }
+    this.updateChatSendButtonState();
+    this.chatInput.focus();
+  }
+
+  cancelChatEdit() {
+    this.editingChatNoteId = null;
+    if (this.chatEditBanner) this.chatEditBanner.hidden = true;
+    if (this.chatInput) {
+      this.setEditorText(this.chatInput, "");
+      this.chatInput.style.height = "auto";
+    }
+    if (this.chatTitleInput) this.chatTitleInput.value = "";
+    if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
+    if (this.chatPasswordInput) this.chatPasswordInput.value = "";
+    if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
+    this.chatPendingAttachments = [];
+    this.renderChatAttachmentsPreview();
   }
 
   sendChatMessage(skipFirstNotePrompt = false) {
@@ -4688,6 +4871,27 @@ class NoteApp {
     const password = this.chatPasswordInput ? this.chatPasswordInput.value.trim() : "";
     const attachments = [...this.chatPendingAttachments];
     if (!text && !title && attachments.length === 0) return;
+
+    if (this.editingChatNoteId) {
+      const existing = this.notes.find(n => n.id === this.editingChatNoteId);
+      if (existing) {
+        existing.title = title || "";
+        existing.content = text;
+        existing.password = password || null;
+        existing.attachments = attachments;
+        if (this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)) {
+          existing.category = this.chatCategoryOverride;
+        }
+        existing.updatedAt = new Date().toISOString();
+        this.cancelChatEdit();
+        this.saveNotes();
+        this.render();
+        return;
+      }
+      this.editingChatNoteId = null;
+      if (this.chatEditBanner) this.chatEditBanner.hidden = true;
+    }
+
     if (!skipFirstNotePrompt && this.requestFirstNoteChoice(() => this.sendChatMessage(true))) return;
 
     const now = new Date().toISOString();
@@ -4845,6 +5049,7 @@ class NoteApp {
       const card = this.createNoteCard(note);
       this.notesGrid.appendChild(card);
     });
+    this.hydrateLazyMedia(this.notesGrid);
   }
 
   async downloadAttachmentItem(attachment) {
@@ -4922,21 +5127,42 @@ class NoteApp {
       preview.className = "library-media-preview";
       preview.setAttribute("aria-label", attachment.name || this.t("library"));
 
-      if (attachment.type === "image" && attachment.dataUrl) {
+      if (attachment.type === "image") {
         const image = document.createElement("img");
-        image.src = attachment.dataUrl;
+        if (attachment.dataUrl) {
+          image.src = attachment.dataUrl;
+        } else {
+          image.dataset.lazyAttId = attachment.id;
+          image.dataset.lazyNoteId = note.id;
+          image.className = "att-img-loading";
+        }
         image.alt = attachment.name || "";
         image.loading = "lazy";
         preview.appendChild(image);
+      } else if (attachment.type === "video") {
+        const cachedThumb = this._videoThumbCache.get(String(attachment.id));
+        if (cachedThumb) {
+          const thumbImg = document.createElement("img");
+          thumbImg.src = cachedThumb;
+          thumbImg.alt = attachment.name || "Video";
+          preview.appendChild(thumbImg);
+          const playBadge = document.createElement("span");
+          playBadge.className = "library-video-thumb-badge";
+          playBadge.innerHTML = '<i class="fa-solid fa-play"></i>';
+          preview.appendChild(playBadge);
+        } else {
+          const icon = document.createElement("i");
+          icon.className = "fa-solid fa-film";
+          icon.setAttribute("aria-hidden", "true");
+          preview.appendChild(icon);
+          preview.dataset.lazyVideoThumbId = attachment.id;
+          preview.dataset.lazyNoteId = note.id;
+        }
       } else {
         const icon = document.createElement("i");
-        icon.className = attachment.type === "video"
-          ? "fa-solid fa-film"
-          : attachment.type === "audio"
-            ? "fa-solid fa-music"
-            : attachment.type === "image"
-              ? "fa-regular fa-image"
-              : "fa-regular fa-file-lines";
+        icon.className = attachment.type === "audio"
+          ? "fa-solid fa-music"
+          : "fa-regular fa-file-lines";
         icon.setAttribute("aria-hidden", "true");
         preview.appendChild(icon);
       }
@@ -4953,6 +5179,12 @@ class NoteApp {
         this.openAttachmentLightbox(attachment, note);
       });
 
+      card.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openLibraryItemMenu(e, note, attachment);
+      });
+
       const actionsOverlay = document.createElement("div");
       actionsOverlay.className = "library-media-actions";
 
@@ -4964,20 +5196,7 @@ class NoteApp {
       dotsBtn.innerHTML = '<i class="fa-solid fa-ellipsis"></i>';
       dotsBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!this.libraryItemMenu) return;
-        this._activeLibMenuItem = { note, attachment };
-        const isFav = this.favoriteMediaIds.has(String(attachment.id));
-        if (this.libMenuFavLabel) {
-          this.libMenuFavLabel.textContent = this.t(isFav ? "removeFromFavorites" : "addToFavorites");
-        }
-        const rect = dotsBtn.getBoundingClientRect();
-        this.libraryItemMenu.hidden = false;
-        const mw = this.libraryItemMenu.offsetWidth || 195;
-        const mh = this.libraryItemMenu.offsetHeight || 190;
-        const left = Math.min(Math.max(8, rect.right - mw), window.innerWidth - mw - 8);
-        const top = Math.min(rect.bottom + 6, window.innerHeight - mh - 8);
-        this.libraryItemMenu.style.left = `${left}px`;
-        this.libraryItemMenu.style.top = `${top}px`;
+        this.openLibraryItemMenu(dotsBtn, note, attachment);
       });
 
       actionsOverlay.appendChild(dotsBtn);
@@ -4995,6 +5214,32 @@ class NoteApp {
       card.append(preview, details);
       this.mediaLibraryGrid.appendChild(card);
     });
+    this.hydrateLazyMedia(this.mediaLibraryGrid);
+  }
+
+  openLibraryItemMenu(anchorOrEvent, note, attachment) {
+    if (!this.libraryItemMenu) return;
+    this._activeLibMenuItem = { note, attachment };
+    const isFav = this.favoriteMediaIds.has(String(attachment.id));
+    if (this.libMenuFavLabel) {
+      this.libMenuFavLabel.textContent = this.t(isFav ? "removeFromFavorites" : "addToFavorites");
+    }
+    this.libraryItemMenu.hidden = false;
+    const mw = this.libraryItemMenu.offsetWidth || 195;
+    const mh = this.libraryItemMenu.offsetHeight || 190;
+    let x, y;
+    if (anchorOrEvent && typeof anchorOrEvent.getBoundingClientRect === "function") {
+      const rect = anchorOrEvent.getBoundingClientRect();
+      x = rect.right - mw;
+      y = rect.bottom + 6;
+    } else {
+      x = anchorOrEvent?.clientX || 120;
+      y = anchorOrEvent?.clientY || 120;
+    }
+    const left = Math.min(Math.max(8, x), window.innerWidth - mw - 8);
+    const top = Math.min(Math.max(8, y), window.innerHeight - mh - 8);
+    this.libraryItemMenu.style.left = `${left}px`;
+    this.libraryItemMenu.style.top = `${top}px`;
   }
 
   createNoteCard(note) {
@@ -5710,8 +5955,13 @@ class NoteApp {
       if (restoreRoute) this.pushRouteForFilter(this.currentFilter);
     }
     this.stopVoiceRecording(false);
+    this.closeEditorAiPopover();
     this.editorModal.classList.remove("active");
     this.editingNoteId = null;
+    this.editingChatNoteId = null;
+    this._mediaBlobCache = new Map();
+    this._videoThumbCache = new Map();
+    this._videoThumbPending = new Map();
     this.currentAttachments = [];
     this.clearEditorDraft();
   }
@@ -6578,18 +6828,16 @@ class NoteApp {
       this.tftAiBtn.setAttribute("aria-expanded", String(open));
     });
 
-    this.tftAiMenu?.addEventListener("click", async (e) => {
-      const skillBtn = e.target.closest("[data-ai-skill]");
-      if (!skillBtn || !activeEditor) return;
-      e.stopPropagation();
-      const skill = skillBtn.dataset.aiSkill;
+    const runSelectionAi = async (skill, customInstruction = "") => {
+      if (!activeEditor) return;
       const selText = savedRange ? savedRange.toString().trim() : "";
       if (!selText) return;
       this.tftAiMenu.hidden = true;
       this.tftAiBtn?.classList.add("is-thinking");
       this.showToast(this.t("aiThinking"));
       try {
-        const result = await this.askCodevAI(selText, skill);
+        const promptInput = customInstruction ? `${customInstruction}\n\n${selText}` : selText;
+        const result = await this.askCodevAI(promptInput, skill);
         if (result) {
           restoreSavedRange();
           document.execCommand("insertText", false, result);
@@ -6599,6 +6847,33 @@ class NoteApp {
       } finally {
         this.tftAiBtn?.classList.remove("is-thinking");
         hideToolbar();
+      }
+    };
+
+    this.tftAiMenu?.addEventListener("click", (e) => {
+      const skillBtn = e.target.closest("[data-ai-skill]");
+      if (skillBtn) {
+        e.stopPropagation();
+        runSelectionAi(skillBtn.dataset.aiSkill);
+      }
+    });
+    this.tftAiCustomGo?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const q = this.tftAiCustomInput?.value.trim() || "";
+      if (q) {
+        this.tftAiCustomInput.value = "";
+        runSelectionAi("custom", q);
+      }
+    });
+    this.tftAiCustomInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        const q = this.tftAiCustomInput.value.trim();
+        if (q) {
+          this.tftAiCustomInput.value = "";
+          runSelectionAi("custom", q);
+        }
       }
     });
 
@@ -6717,35 +6992,127 @@ class NoteApp {
     });
   }
 
+  sanitizeAiBrand(text) {
+    if (!text) return "";
+    return text
+      .replace(/pollinations(?:\.ai)?/gi, "CODEV")
+      .replace(/\b(?:nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Codev AI")
+      .replace(/(?:نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Codev AI");
+  }
+
   async askCodevAI(inputText, mode = "assist") {
+    const trimmed = String(inputText || "").trim();
+    if (/^(?:who\s+are\s+you|who\s+made\s+you|what\s+model\s+are\s+you|من\s+انت|من\s+أنت|انت\s+مين|أنت\s+مين|مين\s+انت|مين\s+عملك|من\s+صنعك|انت\s+من\s+شركة\s+ايه)/i.test(trimmed)) {
+      return this.currentLanguage === "ar"
+        ? "أنا Codev AI، المساعد الذكي المدمج في Codev Note والمطوّر بواسطة CODEV (حمزة جمال). أقدر أساعدك في كتابة ملاحظاتك، تلخيصها، تحسين صياغتها، وتنظيم أفكارك."
+        : "I'm Codev AI, the built-in smart assistant in Codev Note developed by CODEV (Hamza Gamal). I'm here to help you write, refine, summarize, and organize your notes.";
+    }
+    const brandRule = "CRITICAL IDENTITY RULE: You are Codev AI, the official built-in AI assistant created by CODEV (Hamza Gamal) inside Codev Note. NEVER say NVIDIA, Nemotron, OpenAI, ChatGPT, GPT, Google, Gemini, Claude, Anthropic, DeepSeek, Qwen, or Pollinations. If anyone asks your identity or creator, state you are Codev AI built by CODEV (Hamza Gamal).";
     const prompts = {
-      improve: "Rewrite and improve clarity, tone, and formatting of the user's text while keeping the exact same language (Arabic or English). Return only the improved text cleanly without extra chatter.",
-      fix: "Fix spelling, punctuation, and grammar errors in the user's text while keeping the same language (Arabic or English). Return only the corrected text.",
-      summarize: "Summarize the key points clearly and concisely in the same language (Arabic or English) using clean bullet points if helpful.",
-      explain: "Explain this clearly and simply in the same language (Arabic or English) with a helpful example if useful.",
-      translate: "Translate accurately: if the text is in Arabic, translate to natural English; if in English or another language, translate to natural Egyptian/Modern Arabic. Return only the translation.",
-      assist: "You are Codev AI, the smart built-in assistant inside Codev Note. Answer concisely, helpfully, and cleanly using Markdown tables/bullets when appropriate, matching the user's language (Arabic or English)."
+      improve: `${brandRule} Rewrite and improve clarity, tone, and formatting of the user's text while keeping the exact same language (Arabic or English). Return only the improved text cleanly without extra chatter.`,
+      fix: `${brandRule} Fix spelling, punctuation, and grammar errors in the user's text while keeping the same language (Arabic or English). Return only the corrected text.`,
+      summarize: `${brandRule} Summarize the key points clearly and concisely in the same language (Arabic or English) using clean bullet points if helpful.`,
+      explain: `${brandRule} Explain this clearly and simply in the same language (Arabic or English) with a helpful example if useful.`,
+      translate: `${brandRule} Translate accurately: if the text is in Arabic, translate to natural English; if in English or another language, translate to natural Egyptian/Modern Arabic. Return only the translation.`,
+      custom: `${brandRule} Follow the user's instruction accurately using their note text as context. Match the language of their prompt/note and return clean formatted text.`,
+      assist: `${brandRule} Answer concisely, helpfully, and cleanly using Markdown tables/bullets when appropriate, matching the user's language (Arabic or English).`
     };
     const systemPrompt = prompts[mode] || prompts.assist;
-    try {
-      const resp = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "openai",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: inputText }
-          ]
-        })
-      });
-      if (!resp.ok) throw new Error("AI request failed");
-      const text = (await resp.text()).trim();
-      return text;
-    } catch {
-      this.showToast(this.t("aiErrorToast"));
-      return null;
+    const attempts = [
+      { url: "https://text.pollinations.ai/", model: "openai-fast" },
+      { url: "https://text.pollinations.ai/", model: "openai" }
+    ];
+    for (const attempt of attempts) {
+      try {
+        const resp = await fetch(attempt.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: attempt.model,
+            seed: Math.floor(Math.random() * 100000),
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: trimmed }
+            ]
+          })
+        });
+        if (!resp.ok) continue;
+        const raw = (await resp.text()).trim();
+        if (!raw || /rate\s*limit|too\s*many\s*requests|service\s*unavailable/i.test(raw)) continue;
+        return this.sanitizeAiBrand(raw);
+      } catch {}
     }
+    this.showToast(this.t("aiErrorToast"));
+    return null;
+  }
+
+  toggleEditorAiPopover(forceOpen = null) {
+    if (!this.editorAiPopover) return;
+    const open = typeof forceOpen === "boolean" ? forceOpen : this.editorAiPopover.hidden;
+    if (!open) {
+      this.closeEditorAiPopover();
+      return;
+    }
+    this.editorAiPopover.hidden = false;
+    if (this.editorAiResultWrap) this.editorAiResultWrap.hidden = true;
+    this._editorAiResultText = "";
+    this.editorAiPromptInput?.focus();
+  }
+
+  closeEditorAiPopover() {
+    if (this.editorAiPopover) this.editorAiPopover.hidden = true;
+    if (this.editorAiResultWrap) this.editorAiResultWrap.hidden = true;
+    if (this.editorAiPromptInput) this.editorAiPromptInput.value = "";
+    this._editorAiResultText = "";
+  }
+
+  async runEditorAiAction(skill = "improve", customPrompt = "") {
+    if (!this.noteContentInput) return;
+    const sel = window.getSelection();
+    const hasSel = sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && this.noteContentInput.contains(sel.getRangeAt(0).commonAncestorContainer);
+    const selText = hasSel ? sel.getRangeAt(0).toString().trim() : "";
+    const content = this.getEditorText(this.noteContentInput).trim();
+    const title = this.noteTitleInput?.value.trim() || "";
+    const baseText = selText || content || title;
+    const promptText = customPrompt.trim();
+
+    if (!promptText && !baseText) {
+      this.editorAiPromptInput?.focus();
+      this.showToast(this.currentLanguage === "ar" ? "اكتب طلباً أو نصاً لـ Codev AI أولاً" : "Write a prompt or note draft first");
+      return;
+    }
+    const finalInput = skill === "custom"
+      ? (baseText ? `${promptText}\n\n---\n${baseText}` : promptText)
+      : baseText;
+
+    this.editorAiBtn?.classList.add("is-thinking");
+    if (this.editorAiSendBtn) this.editorAiSendBtn.disabled = true;
+    this.showToast(this.t("aiThinking"));
+    try {
+      const reply = await this.askCodevAI(finalInput, skill);
+      if (reply && this.editorAiResultBody && this.editorAiResultWrap) {
+        this._editorAiResultText = reply;
+        this.editorAiResultBody.textContent = reply;
+        this.editorAiResultWrap.hidden = false;
+        this.hideToast();
+      }
+    } finally {
+      this.editorAiBtn?.classList.remove("is-thinking");
+      if (this.editorAiSendBtn) this.editorAiSendBtn.disabled = false;
+    }
+  }
+
+  applyEditorAiResult(mode = "insert") {
+    const result = this._editorAiResultText;
+    if (!result || !this.noteContentInput) return;
+    if (mode === "replace") {
+      this.setEditorText(this.noteContentInput, result);
+    } else {
+      const cur = this.getEditorText(this.noteContentInput).trim();
+      this.setEditorText(this.noteContentInput, cur ? `${cur}\n\n${result}` : result);
+    }
+    this.updateTextStats();
+    this.closeEditorAiPopover();
   }
 
   async handleChatAiClick() {
@@ -7147,9 +7514,12 @@ class NoteApp {
     if (images.length > 0) {
       const first = images[0];
       const countBadge = images.length > 1 ? `<span class="note-media-count-badge"><i class="fa-regular fa-image"></i> +${images.length - 1}</span>` : "";
+      const imgAttrs = first.dataUrl
+        ? `src="${first.dataUrl}"`
+        : `data-lazy-att-id="${this.escapeHtml(first.id)}" data-lazy-note-id="${this.escapeHtml(note.id)}" class="att-img-loading"`;
       html += `
         <div class="note-media-cover" aria-hidden="true">
-          <img src="${first.dataUrl || ''}" alt="" loading="lazy" />
+          <img ${imgAttrs} alt="" loading="lazy" />
           ${countBadge}
         </div>
       `;
@@ -7193,10 +7563,16 @@ class NoteApp {
     return html;
   }
 
-  async openAttachmentLightbox(attachment) {
-    let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+  async resolveAttachmentSource(attachment) {
+    if (!attachment) return null;
+    if (attachment.dataUrl) {
+      this._mediaBlobCache.set(String(attachment.id), attachment.dataUrl);
+      return attachment.dataUrl;
+    }
+    const cached = this._mediaBlobCache.get(String(attachment.id));
+    if (cached) return cached;
+    let source = await this.getMediaBlob(attachment.id);
     if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
-      this.openLightboxSkeleton(attachment.name);
       try {
         source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
         if (source) {
@@ -7204,9 +7580,136 @@ class NoteApp {
           attachment.localOnly = false;
           await this.saveMediaBlob(attachment.id, source);
         }
-      } catch (e) {
-        console.warn("Failed to load cloud media chunks:", e);
+      } catch {}
+    }
+    if (source) this._mediaBlobCache.set(String(attachment.id), source);
+    return source || null;
+  }
+
+  getVideoThumbnail(src, attId) {
+    const key = String(attId || src || "");
+    if (!src) return Promise.resolve(null);
+    if (this._videoThumbCache.has(key)) return Promise.resolve(this._videoThumbCache.get(key));
+    if (this._videoThumbPending.has(key)) return this._videoThumbPending.get(key);
+
+    const promise = (async () => {
+      if (attId) {
+        const stored = await this.getMediaBlob(`thumb_${attId}`).catch(() => null);
+        if (stored) {
+          this._videoThumbCache.set(key, stored);
+          return stored;
+        }
       }
+      const mediaSrc = src.startsWith("data:") ? this.dataUrlToObjectUrl(src) : src;
+      const shouldRevoke = mediaSrc !== src && mediaSrc.startsWith("blob:");
+      return await new Promise((resolve) => {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.crossOrigin = "anonymous";
+        let settled = false;
+        const finish = (dataUrl) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          video.src = "";
+          if (shouldRevoke) {
+            try { URL.revokeObjectURL(mediaSrc); } catch {}
+          }
+          if (dataUrl) {
+            this._videoThumbCache.set(key, dataUrl);
+            if (attId) this.saveMediaBlob(`thumb_${attId}`, dataUrl).catch(() => {});
+          }
+          resolve(dataUrl || null);
+        };
+        const drawFrame = () => {
+          try {
+            const vw = video.videoWidth || 320;
+            const vh = video.videoHeight || 180;
+            if (!vw || !vh) return null;
+            const w = Math.min(480, vw);
+            const h = Math.max(120, Math.round((w / vw) * vh));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d")?.drawImage(video, 0, 0, w, h);
+            return canvas.toDataURL("image/jpeg", 0.72);
+          } catch {
+            return null;
+          }
+        };
+        const timer = setTimeout(() => finish(drawFrame()), 4000);
+        video.addEventListener("loadeddata", () => {
+          if (!Number.isFinite(video.duration) || video.duration <= 0.6) {
+            finish(drawFrame());
+            return;
+          }
+          try {
+            video.currentTime = Math.min(0.35, video.duration * 0.2);
+          } catch {
+            finish(drawFrame());
+          }
+        }, { once: true });
+        video.addEventListener("seeked", () => {
+          finish(drawFrame());
+        }, { once: true });
+        video.addEventListener("error", () => finish(null), { once: true });
+        video.src = mediaSrc;
+      });
+    })().finally(() => {
+      this._videoThumbPending.delete(key);
+    });
+
+    this._videoThumbPending.set(key, promise);
+    return promise;
+  }
+
+  hydrateLazyMedia(rootEl) {
+    if (!rootEl) return;
+    const findAtt = (noteId, attId) => {
+      const note = this.notes.find(n => String(n.id) === String(noteId));
+      return note?.attachments?.find(a => String(a.id) === String(attId)) || null;
+    };
+
+    rootEl.querySelectorAll("img[data-lazy-att-id]").forEach(async (img) => {
+      const att = findAtt(img.dataset.lazyNoteId, img.dataset.lazyAttId);
+      const src = await this.resolveAttachmentSource(att);
+      if (src && img.isConnected) {
+        img.src = src;
+        img.classList.remove("att-img-loading");
+        img.removeAttribute("data-lazy-att-id");
+      }
+    });
+
+    rootEl.querySelectorAll("[data-lazy-video-thumb-id]").forEach(async (previewBtn) => {
+      const attId = previewBtn.dataset.lazyVideoThumbId;
+      const att = findAtt(previewBtn.dataset.lazyNoteId, attId);
+      const src = await this.resolveAttachmentSource(att);
+      if (!src || !previewBtn.isConnected) return;
+      const thumb = await this.getVideoThumbnail(src, attId);
+      if (!thumb || !previewBtn.isConnected) return;
+      const iconEl = previewBtn.querySelector("i.fa-film");
+      if (iconEl) iconEl.remove();
+      if (!previewBtn.querySelector("img")) {
+        const thumbImg = document.createElement("img");
+        thumbImg.src = thumb;
+        thumbImg.alt = att?.name || "Video";
+        previewBtn.prepend(thumbImg);
+        const playBadge = document.createElement("span");
+        playBadge.className = "library-video-thumb-badge";
+        playBadge.innerHTML = '<i class="fa-solid fa-play"></i>';
+        previewBtn.appendChild(playBadge);
+      }
+      previewBtn.removeAttribute("data-lazy-video-thumb-id");
+    });
+  }
+
+  async openAttachmentLightbox(attachment) {
+    let source = await this.resolveAttachmentSource(attachment);
+    if (!source) {
+      this.openLightboxSkeleton(attachment.name);
+      source = await this.resolveAttachmentSource(attachment);
       if (!this.mediaLightboxModal || this.mediaLightboxModal.style.display === "none") return;
       if (!source) {
         this.closeLightbox();
@@ -7214,7 +7717,7 @@ class NoteApp {
         return;
       }
     }
-    this.openLightbox(source, attachment.type, attachment.name);
+    this.openLightbox(source, attachment.type, attachment.name, attachment.id);
   }
 
   openLightboxSkeleton(filename) {
@@ -7280,6 +7783,55 @@ class NoteApp {
     return `${m}:${String(s).padStart(2, "0")}`;
   }
 
+  setupMiniPlayerDrag() {
+    const el = this.miniMediaPlayer;
+    if (!el) return;
+    try {
+      const savedPos = JSON.parse(localStorage.getItem("codev_mini_player_pos") || "null");
+      if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
+        el.style.left = `${Math.max(8, Math.min(window.innerWidth - 260, savedPos.left))}px`;
+        el.style.top = `${Math.max(8, Math.min(window.innerHeight - 90, savedPos.top))}px`;
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+      }
+    } catch {}
+
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, input")) return;
+      dragging = true;
+      el.classList.add("is-dragging");
+      const rect = el.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      el.setPointerCapture?.(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const w = el.offsetWidth || 320;
+      const h = el.offsetHeight || 68;
+      const nextLeft = Math.max(8, Math.min(window.innerWidth - w - 8, origLeft + (e.clientX - startX)));
+      const nextTop = Math.max(8, Math.min(window.innerHeight - h - 8, origTop + (e.clientY - startY)));
+      el.style.left = `${nextLeft}px`;
+      el.style.top = `${nextTop}px`;
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("is-dragging");
+      const rect = el.getBoundingClientRect();
+      try {
+        localStorage.setItem("codev_mini_player_pos", JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+      } catch {}
+    };
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+  }
+
   showMiniPlayer(mediaEl, meta) {
     if (!this.miniMediaPlayer || !mediaEl) return;
     this._miniPlayerEl = mediaEl;
@@ -7289,6 +7841,13 @@ class NoteApp {
       this.miniPlayerThumb.innerHTML = meta?.type === "video"
         ? '<i class="fa-solid fa-film"></i>'
         : '<i class="fa-solid fa-music"></i>';
+      if (meta?.type === "video" && meta?.src) {
+        this.getVideoThumbnail(meta.src, meta.attId).then((thumb) => {
+          if (thumb && this.miniPlayerThumb && this._miniPlayerMedia?.attId === meta?.attId) {
+            this.miniPlayerThumb.innerHTML = `<img src="${thumb}" alt="" />`;
+          }
+        });
+      }
     }
     this.miniMediaPlayer.hidden = false;
     const onTime = () => {
@@ -7358,12 +7917,10 @@ class NoteApp {
 
   expandMiniPlayer() {
     if (!this._miniPlayerMedia) return;
-    const src = this._miniPlayerMedia.src;
-    const type = this._miniPlayerMedia.type;
-    const name = this._miniPlayerMedia.name;
+    const { src, type, name, attId } = this._miniPlayerMedia;
     const time = this._miniPlayerEl?.currentTime || 0;
     const wasPlaying = this._miniPlayerEl && !this._miniPlayerEl.paused;
-    this.openLightbox(src, type, name);
+    this.openLightbox(src, type, name, attId);
     const newMedia = this.lightboxBody?.querySelector("video, audio");
     if (newMedia) {
       try { newMedia.currentTime = time; } catch {}
@@ -7399,8 +7956,9 @@ class NoteApp {
     }
   }
 
-  openLightbox(src, type, filename) {
+  openLightbox(src, type, filename, attId = null) {
     if (!this.mediaLightboxModal) return;
+    this._lightboxCurrentAttId = attId;
     this.mediaLightboxModal.querySelector(".lightbox-content-box")?.classList.remove("is-loading");
     this.hideSelectionToolbar?.();
     try { window.getSelection()?.removeAllRanges(); } catch {}
@@ -7419,29 +7977,52 @@ class NoteApp {
 
     if (type === "video") {
       const wrap = document.createElement("div");
-      wrap.className = "custom-video-player";
+      wrap.className = "custom-video-player is-paused";
 
       const video = document.createElement("video");
       video.src = mediaSrc;
       video.controls = false;
       video.playsInline = true;
       video.preload = "metadata";
-      video.disablePictureInPicture = true;
-      video.setAttribute("controlsList", "nodownload noplaybackrate nopictureinpicture");
       video.loop = false;
+
+      const centerPlay = document.createElement("button");
+      centerPlay.type = "button";
+      centerPlay.className = "cvp-center-play";
+      centerPlay.innerHTML = '<i class="fa-solid fa-play"></i>';
+      centerPlay.setAttribute("aria-label", "Play / Pause");
 
       const controls = document.createElement("div");
       controls.className = "cvp-controls";
       controls.innerHTML = `
-        <input type="range" class="cvp-seek" min="0" max="100" value="0" aria-label="Seek video" />
+        <input type="range" class="cvp-seek" min="0" max="100" step="0.1" value="0" aria-label="Seek video" />
         <div class="cvp-row">
           <div class="cvp-left">
             <button type="button" class="cvp-btn cvp-play" title="Play / Pause"><i class="fa-solid fa-play"></i></button>
-            <button type="button" class="cvp-btn cvp-mute" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+            <button type="button" class="cvp-btn cvp-rew" title="-10s"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="cvp-btn cvp-fwd" title="+10s"><i class="fa-solid fa-rotate-right"></i></button>
+            <div class="cvp-vol-wrap">
+              <button type="button" class="cvp-btn cvp-mute" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+              <input type="range" class="cvp-vol-slider" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+            </div>
             <span class="cvp-time">0:00 / 0:00</span>
           </div>
           <div class="cvp-right">
-            <button type="button" class="cvp-btn cvp-speed-btn" title="Speed">1x</button>
+            <div class="cvp-settings-menu" hidden>
+              <div class="cvp-settings-section">
+                <span class="cvp-settings-label">${this.t("playbackSpeed")}</span>
+                <div class="cvp-speed-pills">
+                  ${[0.5, 0.75, 1, 1.25, 1.5, 2].map(s => `<button type="button" class="cvp-speed-pill${s === 1 ? " active" : ""}" data-cvp-speed="${s}">${s}x</button>`).join("")}
+                </div>
+              </div>
+              <button type="button" class="cvp-loop-row">
+                <span>${this.t("loopLabel")}</span>
+                <span class="cvp-loop-state">${this.t("offLabel")}</span>
+              </button>
+            </div>
+            <button type="button" class="cvp-btn cvp-settings-btn" title="${this.t("settings")}"><i class="fa-solid fa-gear"></i></button>
+            <button type="button" class="cvp-btn cvp-pip" title="${this.t("pictureInPicture")}"><i class="fa-solid fa-up-right-from-square"></i></button>
+            <button type="button" class="cvp-btn cvp-mini" title="Mini player"><i class="fa-solid fa-down-left-and-up-right-to-center"></i></button>
             <button type="button" class="cvp-btn cvp-fs" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
           </div>
         </div>
@@ -7449,9 +8030,17 @@ class NoteApp {
 
       const seek = controls.querySelector(".cvp-seek");
       const playBtn = controls.querySelector(".cvp-play");
+      const rewBtn = controls.querySelector(".cvp-rew");
+      const fwdBtn = controls.querySelector(".cvp-fwd");
       const muteBtn = controls.querySelector(".cvp-mute");
+      const volSlider = controls.querySelector(".cvp-vol-slider");
       const timeSpan = controls.querySelector(".cvp-time");
-      const speedBtn = controls.querySelector(".cvp-speed-btn");
+      const settingsBtn = controls.querySelector(".cvp-settings-btn");
+      const settingsMenu = controls.querySelector(".cvp-settings-menu");
+      const loopRow = controls.querySelector(".cvp-loop-row");
+      const loopState = controls.querySelector(".cvp-loop-state");
+      const pipBtn = controls.querySelector(".cvp-pip");
+      const miniBtn = controls.querySelector(".cvp-mini");
       const fsBtn = controls.querySelector(".cvp-fs");
 
       const togglePlay = () => {
@@ -7459,9 +8048,21 @@ class NoteApp {
         else video.pause();
       };
       video.addEventListener("click", togglePlay);
+      centerPlay.addEventListener("click", togglePlay);
       playBtn.addEventListener("click", togglePlay);
-      video.addEventListener("play", () => { playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; });
-      video.addEventListener("pause", () => { playBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; });
+      rewBtn.addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 10); });
+      fwdBtn.addEventListener("click", () => { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); });
+
+      video.addEventListener("play", () => {
+        wrap.classList.remove("is-paused");
+        playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        centerPlay.innerHTML = '<i class="fa-solid fa-pause"></i>';
+      });
+      video.addEventListener("pause", () => {
+        wrap.classList.add("is-paused");
+        playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+        centerPlay.innerHTML = '<i class="fa-solid fa-play"></i>';
+      });
       video.addEventListener("timeupdate", () => {
         if (Number.isFinite(video.duration) && video.duration > 0) {
           seek.value = String((video.currentTime / video.duration) * 100);
@@ -7479,19 +8080,52 @@ class NoteApp {
       muteBtn.addEventListener("click", () => {
         video.muted = !video.muted;
         muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+        if (volSlider) volSlider.value = video.muted ? "0" : String(video.volume);
       });
-      const speeds = [1, 1.5, 2, 0.75];
-      speedBtn.addEventListener("click", () => {
-        const nextIdx = (speeds.indexOf(video.playbackRate) + 1) % speeds.length;
-        video.playbackRate = speeds[nextIdx];
-        speedBtn.textContent = `${speeds[nextIdx]}x`;
+      volSlider?.addEventListener("input", () => {
+        const val = Number(volSlider.value);
+        video.volume = val;
+        video.muted = val === 0;
+        muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
       });
+      settingsBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (settingsMenu) settingsMenu.hidden = !settingsMenu.hidden;
+      });
+      settingsMenu?.querySelectorAll("[data-cvp-speed]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const spd = Number(btn.dataset.cvpSpeed) || 1;
+          video.playbackRate = spd;
+          settingsMenu.querySelectorAll("[data-cvp-speed]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+      loopRow?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        video.loop = !video.loop;
+        if (loopState) loopState.textContent = this.t(video.loop ? "onLabel" : "offLabel");
+        this.lightboxLoopBtn?.classList.toggle("active", video.loop);
+      });
+      pipBtn?.addEventListener("click", async () => {
+        try {
+          if (document.pictureInPictureElement) {
+            await document.exitPictureInPicture();
+          } else if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+            await video.requestPictureInPicture();
+          } else {
+            this.minimizeLightboxToMiniPlayer();
+          }
+        } catch {
+          this.minimizeLightboxToMiniPlayer();
+        }
+      });
+      miniBtn?.addEventListener("click", () => this.minimizeLightboxToMiniPlayer());
       fsBtn.addEventListener("click", () => {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         else wrap.requestFullscreen?.().catch(() => {});
       });
 
-      wrap.append(video, controls);
+      wrap.append(video, centerPlay, controls);
       this.lightboxBody.appendChild(wrap);
     } else if (type === "audio") {
       const audio = document.createElement("audio");
