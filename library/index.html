@@ -5,8 +5,10 @@
   <title>Codev Note — Library</title>
   <script>
     (function () {
-      var target = "../#/library";
-      try { window.location.replace(target); } catch (e) { window.location.href = target; }
+      try {
+        sessionStorage.setItem("codev_spa_redirect", location.pathname + location.search + location.hash);
+      } catch (e) {}
+      location.replace("../");
     })();
   </script>
 </head>

@@ -196,14 +196,14 @@
 }
 
 .search-modal-card {
-  width: min(720px, 100%);
+  width: min(700px, 100%);
   max-height: min(68vh, 580px);
   overflow: hidden;
-  padding: 16px 18px 18px;
-  border: 1px solid #303030;
-  border-radius: 16px;
-  background: #1b1b1b;
-  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65);
+  padding: 8px 18px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: #212124;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
   transform: translateY(-6px);
   transition: transform 0.16s ease;
 }
@@ -1322,7 +1322,7 @@ html[dir="rtl"] .dropdown-menu { left: 0; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 1000;
+  z-index: 2500 !important;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.24s ease;
@@ -6372,15 +6372,17 @@ body.sidebar-collapsed .sidebar-rail {
 }
 
 .search-modal-input-wrap {
-  padding-inline: 10px;
-  border: 1px solid #343434;
-  border-radius: 9px;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  padding-inline: 2px;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  transition: border-color 0.16s ease;
 }
 
 .search-modal-input-wrap:focus-within {
-  border-color: #505050;
-  background: #1d1d1d;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: transparent !important;
 }
 
 .search-modal .search-modal-input-wrap input:focus-visible {
@@ -8232,14 +8234,22 @@ body[data-theme="light"] .tft-drop-item:hover { background: #f4f4f5; }
   color: #fff;
 }
 
-/* ChatGPT-Style Account Menu Dropdown */
+/* ChatGPT-Style Account Menu Dropdown (strictly bounded inside sidebar & rail viewport) */
 .user-profile-dropdown.chatgpt-account-menu {
-  width: 268px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 8px;
   border-radius: 16px;
   background: #212126;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  z-index: 1800 !important;
+}
+.user-profile-dropdown.rail-anchored.chatgpt-account-menu {
+  width: 256px !important;
+  max-width: calc(100vw - 74px) !important;
+  z-index: 1800 !important;
 }
 body[data-theme="light"] .user-profile-dropdown.chatgpt-account-menu {
   background: #ffffff;
@@ -8532,24 +8542,12 @@ body[data-theme="light"] .shortcut-key-pill {
   margin-top: 6px;
 }
 
-/* WhatsApp-style Multi-Select Bar & Note Checkboxes */
-.select-mode-pill {
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--text-main);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-.select-mode-pill.active,
-.select-mode-pill:hover {
-  background: rgba(225, 29, 72, 0.16);
-  border-color: rgba(225, 29, 72, 0.5);
-}
+/* Lark-style Multi-Select Bar (Clean Top Header Bar) & Circular Check Rings */
 .bulk-select-bar[hidden] { display: none !important; }
 .bulk-select-bar {
   position: sticky;
-  top: 8px;
-  z-index: 25;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8558,19 +8556,32 @@ body[data-theme="light"] .shortcut-key-pill {
   padding: 10px 14px;
   margin-bottom: 14px;
   border-radius: 14px;
-  background: rgba(23, 23, 28, 0.94);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(225, 29, 72, 0.45);
+  background: rgba(20, 20, 24, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
 }
+body[data-theme="light"] .bulk-select-bar {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #e5e7eb;
+}
+.bulk-select-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bulk-close-x {
+  width: 32px;
+  height: 32px;
+}
 .bulk-select-count {
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 .bulk-select-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .note-select-indicator {
   display: none;
@@ -8580,13 +8591,15 @@ body[data-theme="light"] .shortcut-key-pill {
   z-index: 4;
   width: 22px;
   height: 22px;
-  border-radius: 7px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  background: rgba(12, 12, 16, 0.72);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(12, 12, 16, 0.65);
+  backdrop-filter: blur(4px);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   place-items: center;
   pointer-events: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 body.multi-select-active .note-card {
   position: relative;
@@ -8597,13 +8610,14 @@ body.multi-select-active .note-select-indicator {
 }
 .note-card.is-selected,
 .chat-bubble.is-selected {
-  outline: 2px solid #e11d48 !important;
-  background: rgba(225, 29, 72, 0.12) !important;
+  outline: 1.5px solid rgba(225, 29, 72, 0.72) !important;
+  background: rgba(225, 29, 72, 0.08) !important;
 }
 .note-card.is-selected .note-select-indicator,
 .chat-bubble.is-selected .note-select-indicator {
   background: #e11d48;
-  border-color: #fb7185;
+  border-color: #ffffff;
+  transform: scale(1.06);
 }
 body.multi-select-active .chat-bubble {
   position: relative;
@@ -8761,3 +8775,436 @@ body[data-theme="light"] .note-table th {
   overflow-x: auto;
   white-space: pre-wrap;
 }
+
+/* =========================================================
+   FINAL POLISH: ChatGPT Logo Swap, Card Cap, Library Menu, Lark Video + Mini-Player
+   ========================================================= */
+
+/* ChatGPT Brand Emblem ONLY in Chat Mode */
+.brand-logo-chatgpt {
+  display: none;
+  color: #f4f4f5;
+}
+body[data-theme="light"] .brand-logo-chatgpt {
+  color: #111827;
+}
+body.chat-mode-active .brand-logo-default {
+  display: none !important;
+}
+body.chat-mode-active .brand-logo-chatgpt {
+  display: block !important;
+}
+.rail-brand .rail-chatgpt-svg {
+  width: 24px;
+  height: 24px;
+}
+.rail-brand:hover .brand-logo-chatgpt {
+  opacity: 0;
+}
+.chat-empty-logo {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+}
+.chat-empty-logo svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Uniform Grid Card Height Limit */
+.note-card {
+  max-height: 360px;
+}
+.note-card-body {
+  max-height: 215px;
+  overflow: hidden;
+  position: relative;
+}
+.note-card-text {
+  max-height: 150px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+}
+
+/* Horizontal Scroll Carousel Edge Fade Shadow */
+.editor-attachments-strip,
+.chat-attachments-preview,
+.chat-bubble-gallery {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), rgba(0, 0, 0, 0.18) 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 26px), rgba(0, 0, 0, 0.18) 100%);
+}
+html[dir="rtl"] .editor-attachments-strip,
+html[dir="rtl"] .chat-attachments-preview,
+html[dir="rtl"] .chat-bubble-gallery {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 26px), rgba(0, 0, 0, 0.18) 100%);
+  mask-image: linear-gradient(to left, #000 calc(100% - 26px), rgba(0, 0, 0, 0.18) 100%);
+}
+.editor-attachments-strip::-webkit-scrollbar,
+.chat-attachments-preview::-webkit-scrollbar,
+.chat-bubble-gallery::-webkit-scrollbar {
+  height: 5px;
+}
+.editor-attachments-strip::-webkit-scrollbar-thumb,
+.chat-attachments-preview::-webkit-scrollbar-thumb,
+.chat-bubble-gallery::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+/* Chat Bubble Multi-Image Row (No +17 Hiding) */
+.chat-bubble-gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: thin;
+}
+.chat-bubble-gallery-item {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141418;
+  padding: 0;
+  cursor: pointer;
+}
+.chat-bubble-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Chat Mode Top Active Folder & Pinned Drawer */
+.chat-top-context {
+  position: sticky;
+  top: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 8px;
+  padding: 6px 4px;
+  background: linear-gradient(to bottom, var(--bg-main) 78%, transparent);
+}
+.chat-active-folder-pill,
+.chat-pinned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(28, 28, 34, 0.9);
+  backdrop-filter: blur(8px);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.chat-pinned-pill {
+  cursor: pointer;
+  color: #fb7185;
+  border-color: rgba(225, 29, 72, 0.35);
+}
+.chat-pinned-pill[hidden] { display: none !important; }
+.chat-pinned-drawer[hidden] { display: none !important; }
+.chat-pinned-drawer {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(225, 29, 72, 0.3);
+  background: rgba(24, 24, 29, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* Context Menu Quick Icon Bar at Top */
+.context-quick-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 2px;
+}
+.context-quick-btn {
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.context-quick-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.context-quick-btn.active {
+  background: rgba(225, 29, 72, 0.22);
+  color: #fb7185;
+}
+
+/* Settings Shortcut Recorder & Reset */
+.settings-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.settings-group-header h3 { margin-bottom: 0; }
+.btn-link-reset {
+  border: 0;
+  background: transparent;
+  color: #fb7185;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-link-reset:hover { text-decoration: underline; }
+.shortcut-recorder-btn {
+  cursor: pointer;
+  min-width: 58px;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.shortcut-recorder-btn:hover {
+  border-color: rgba(225, 29, 72, 0.6);
+}
+.shortcut-recorder-btn.is-recording {
+  background: rgba(225, 29, 72, 0.2);
+  border-color: #e11d48;
+  color: #fb7185;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+}
+
+/* Library Folder Dropdown & 3-Dots Item Menu */
+.library-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.library-folder-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #17171b;
+  color: var(--text-main);
+  font-size: 0.8rem;
+}
+.library-folder-select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.library-folder-select option {
+  background: #1b1b20;
+  color: #f4f4f5;
+}
+.library-item-menu[hidden] { display: none !important; }
+.library-item-menu {
+  position: fixed;
+  z-index: 10060;
+  min-width: 195px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #212126;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.library-fav-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(14, 14, 18, 0.78);
+  color: #fbbf24;
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Custom Lark-Style Video Player inside Lightbox + Ambient Glow */
+.custom-video-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 88vw;
+  max-height: 78vh;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(225, 29, 72, 0.16);
+}
+.custom-video-player video {
+  max-width: 88vw;
+  max-height: 78vh;
+  display: block;
+}
+.cvp-controls {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 28px 14px 12px;
+  background: linear-gradient(to top, rgba(8, 8, 12, 0.92), rgba(8, 8, 12, 0.55) 60%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.2s ease;
+}
+.cvp-seek {
+  width: 100%;
+  accent-color: #e11d48;
+  cursor: pointer;
+  height: 4px;
+}
+.cvp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cvp-left, .cvp-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cvp-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+  font-size: 0.8rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.cvp-btn:hover { background: #e11d48; color: #fff; }
+.cvp-speed-btn { width: auto; padding: 0 8px; font-size: 0.74rem; font-weight: 700; }
+.cvp-time {
+  font-size: 0.75rem;
+  color: #e4e4e7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Persistent Floating Mini-Player (ActiveTheory Ambient Glow + Background Play) */
+.mini-media-player[hidden] { display: none !important; }
+.mini-media-player {
+  position: fixed;
+  bottom: 18px;
+  inset-inline-end: 18px;
+  z-index: 9500;
+  width: min(360px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  background: rgba(16, 16, 22, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(225, 29, 72, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+.mini-player-glow {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 25% 50%, rgba(225, 29, 72, 0.22), transparent 60%);
+  pointer-events: none;
+  animation: miniGlowPulse 4s ease-in-out infinite alternate;
+}
+@keyframes miniGlowPulse {
+  0% { opacity: 0.5; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+.mini-player-media-thumb {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  background: rgba(225, 29, 72, 0.18);
+  color: #fb7185;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.mini-player-info {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mini-player-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f4f4f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-player-seek {
+  width: 100%;
+  height: 3px;
+  accent-color: #e11d48;
+  cursor: pointer;
+}
+.mini-player-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.mini-p-btn {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #d4d4d8;
+  font-size: 0.74rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.mini-p-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.mini-p-play { background: #e11d48; color: #fff; border-radius: 50%; }
+.mini-p-play:hover { background: #be123c; }

@@ -13,7 +13,7 @@ const TRANSLATIONS = {
     views: "Views",
     allNotes: "All Notes",
     starredNotes: "Starred",
-    categories: "Categories",
+    categories: "Folders",
     actions: "Actions",
     exportBackup: "Backup Notes (JSON)",
     importBackup: "Restore Notes",
@@ -35,9 +35,9 @@ const TRANSLATIONS = {
     searchRecent: "Recent notes",
     searchResults: "Search results",
     searchNoResults: "No notes found.",
-    renameCategory: "Rename category",
-    deleteCategory: "Delete category",
-    categoryOptions: "Category options",
+    renameCategory: "Rename folder",
+    deleteCategory: "Delete folder",
+    categoryOptions: "Folder options",
     allNotesTitle: "All Notes",
     allNotesSubtitle: "Saved locally as a guest — sign in anytime to sync & back up across devices.",
     starredNotesTitle: "Starred Notes",
@@ -151,6 +151,17 @@ const TRANSLATIONS = {
     fmtCodeBlock: "Code block",
     fmtTable: "Insert Table",
     pinnedBottomLabel: "Pinned",
+    favoritesFilter: "Favorites",
+    allFolders: "All Folders",
+    viewNote: "View",
+    openNote: "Open Note",
+    addToFavorites: "Add to Favorites",
+    removeFromFavorites: "Remove from Favorites",
+    resetDefaults: "Reset",
+    shortcutReserved: "This key is reserved by browser/Windows.",
+    shortcutInUse: "This shortcut is already assigned.",
+    unselectNote: "Unselect",
+    chatWelcomeGreeting: "What would you like to note, {name}?",
     lockedNotesSubtitle: "Notes secured with personal passwords.",
     lockedNoteHiddenTitle: "Locked Note",
     clickToUnlock: "Click to unlock and view content",
@@ -271,7 +282,7 @@ const TRANSLATIONS = {
     views: "طرق العرض",
     allNotes: "كل الملاحظات",
     starredNotes: "المميزة بنجمة",
-    categories: "التصنيفات",
+    categories: "المجلدات",
     actions: "الإجراءات",
     exportBackup: "نسخ احتياطي (JSON)",
     importBackup: "استعادة الملاحظات",
@@ -293,9 +304,9 @@ const TRANSLATIONS = {
     searchRecent: "الملاحظات الأخيرة",
     searchResults: "نتائج البحث",
     searchNoResults: "مفيش ملاحظات هنا.",
-    renameCategory: "إعادة تسمية التصنيف",
-    deleteCategory: "حذف التصنيف",
-    categoryOptions: "خيارات التصنيف",
+    renameCategory: "إعادة تسمية المجلد",
+    deleteCategory: "حذف المجلد",
+    categoryOptions: "خيارات المجلد",
     allNotesTitle: "كل الملاحظات",
     allNotesSubtitle: "تُحفظ محلياً كضيف — سجّل الدخول في أي وقت للمزامنة والنسخ الاحتياطي بين أجهزتك.",
     starredNotesTitle: "الملاحظات المميزة بنجمة",
@@ -409,6 +420,17 @@ const TRANSLATIONS = {
     fmtCodeBlock: "مربع كود",
     fmtTable: "إدراج جدول",
     pinnedBottomLabel: "مثبت",
+    favoritesFilter: "المفضلة",
+    allFolders: "كل المجلدات",
+    viewNote: "عرض",
+    openNote: "فتح الملاحظة",
+    addToFavorites: "إضافة للمفضلة",
+    removeFromFavorites: "إزالة من المفضلة",
+    resetDefaults: "استعادة الافتراضي",
+    shortcutReserved: "هذا الاختصار محجوز للمتصفح أو ويندوز.",
+    shortcutInUse: "هذا الاختصار مستخدم بالفعل.",
+    unselectNote: "إلغاء التحديد",
+    chatWelcomeGreeting: "بم تفكر يا {name}؟",
     lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
     lockedNoteHiddenTitle: "ملاحظة مغلقة ومحمية",
     clickToUnlock: "اضغط لإدخال كلمة السر وعرض الملاحظة",
@@ -581,6 +603,12 @@ class NoteApp {
     this.isMultiSelectMode = false;
     this._forceChatScroll = true;
     this._confirmResolve = null;
+    this.customShortcuts = this.loadShortcuts();
+    this.favoriteMediaIds = this.loadFavoriteMediaIds();
+    this.libraryFolderFilter = "all";
+    this.recordingShortcutAction = null;
+    this._miniPlayerMedia = null;
+    this._miniPlayerEl = null;
 
     // Media & Voice Recorder State
     this.currentAttachments = [];
@@ -685,10 +713,97 @@ class NoteApp {
     this.applyInitialRoute();
     window.addEventListener("popstate", (e) => this.handlePopState(e));
     this.syncSavedFilterUI();
+    this.renderShortcutUI();
     this.render();
+    if (this._pendingRouteNoteId) {
+      const targetNote = this.notes.find(n => String(n.id) === String(this._pendingRouteNoteId));
+      this._pendingRouteNoteId = null;
+      if (targetNote) this.openEditor(targetNote.id, false);
+    }
     this.restoreEditorDraft();
     this.renderSavedAccounts();
     this.renderTrashList();
+  }
+
+  getDefaultShortcuts() {
+    return { newNote: ".", chatMode: "]", search: "/" };
+  }
+
+  loadShortcuts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("codev_custom_shortcuts") || "null");
+      return { ...this.getDefaultShortcuts(), ...(saved && typeof saved === "object" ? saved : {}) };
+    } catch {
+      return this.getDefaultShortcuts();
+    }
+  }
+
+  saveShortcuts() {
+    try {
+      localStorage.setItem("codev_custom_shortcuts", JSON.stringify(this.customShortcuts));
+    } catch {}
+    this.markSettingsDirty?.();
+  }
+
+  formatShortcutLabel(combo) {
+    if (!combo) return ".";
+    return combo.split("+").map(p => (p.length === 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1))).join(" + ");
+  }
+
+  renderShortcutUI() {
+    document.querySelectorAll(".shortcut-recorder-btn").forEach(btn => {
+      const act = btn.dataset.shortcutAction;
+      const val = this.customShortcuts[act] || this.getDefaultShortcuts()[act];
+      btn.textContent = this.formatShortcutLabel(val);
+      btn.classList.toggle("is-recording", this.recordingShortcutAction === act);
+    });
+    const newHint = this.formatShortcutLabel(this.customShortcuts.newNote);
+    if (this.newNoteShortcutHint) this.newNoteShortcutHint.textContent = newHint;
+    if (this.newNoteBtn) this.newNoteBtn.title = `${this.t("newNote")} (${newHint})`;
+    if (this.railNewNoteBtn) this.railNewNoteBtn.title = `${this.t("newNote")} (${newHint})`;
+    if (this.mobileNewNoteBtn) this.mobileNewNoteBtn.title = `${this.t("newNote")} (${newHint})`;
+  }
+
+  normalizeShortcutFromEvent(e) {
+    const rawKey = e.key;
+    if (!rawKey || ["Control", "Shift", "Alt", "Meta", "CapsLock", "NumLock"].includes(rawKey)) return null;
+    const lower = rawKey === " " ? "Space" : (rawKey.length === 1 ? rawKey.toLowerCase() : rawKey);
+    const parts = [];
+    if (e.ctrlKey || e.metaKey) parts.push("ctrl");
+    if (e.altKey) parts.push("alt");
+    if (e.shiftKey && rawKey.length > 1) parts.push("shift");
+    parts.push(lower);
+    return parts.join("+");
+  }
+
+  isReservedSystemShortcut(combo, e) {
+    if (!combo) return true;
+    const key = (e.key || "").toLowerCase();
+    if (e.metaKey) return true;
+    if (/^f([1-9]|1[0-2])$/.test(key)) return true;
+    if (["escape", "tab", "enter", "backspace", "delete", " "].includes(key) && !e.ctrlKey && !e.altKey) return true;
+    const blockedCombos = new Set([
+      "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s",
+      "ctrl+r", "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+f", "ctrl+p", "ctrl+l",
+      "ctrl+h", "ctrl+j", "alt+tab", "alt+f4"
+    ]);
+    return blockedCombos.has(combo.toLowerCase());
+  }
+
+  loadFavoriteMediaIds() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("codev_favorite_media") || "[]");
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  saveFavoriteMediaIds() {
+    try {
+      localStorage.setItem("codev_favorite_media", JSON.stringify([...this.favoriteMediaIds]));
+    } catch {}
+    this.markSettingsDirty?.();
   }
 
   // Saved Accounts & Trash Persistence Helpers
@@ -1235,9 +1350,35 @@ class NoteApp {
     this.lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
     this.lightboxBody = document.getElementById("lightboxBody");
     this.lightboxFilename = document.getElementById("lightboxFilename");
+    this.lightboxMinimizeBtn = document.getElementById("lightboxMinimizeBtn");
     this.lightboxLoopBtn = document.getElementById("lightboxLoopBtn");
     this.lightboxCopyBtn = document.getElementById("lightboxCopyBtn");
     this.lightboxDownloadBtn = document.getElementById("lightboxDownloadBtn");
+
+    // Library Enhancements, Mini-Player, Chat Context & Shortcuts
+    this.libraryFolderSelect = document.getElementById("libraryFolderSelect");
+    this.libraryItemMenu = document.getElementById("libraryItemMenu");
+    this.libMenuOpen = document.getElementById("libMenuOpen");
+    this.libMenuOpenNote = document.getElementById("libMenuOpenNote");
+    this.libMenuDownload = document.getElementById("libMenuDownload");
+    this.libMenuCopy = document.getElementById("libMenuCopy");
+    this.libMenuFav = document.getElementById("libMenuFav");
+    this.libMenuFavLabel = document.getElementById("libMenuFavLabel");
+    this.miniMediaPlayer = document.getElementById("miniMediaPlayer");
+    this.miniPlayerThumb = document.getElementById("miniPlayerThumb");
+    this.miniPlayerTitle = document.getElementById("miniPlayerTitle");
+    this.miniPlayerSeek = document.getElementById("miniPlayerSeek");
+    this.miniPlayerPrevBtn = document.getElementById("miniPlayerPrevBtn");
+    this.miniPlayerPlayBtn = document.getElementById("miniPlayerPlayBtn");
+    this.miniPlayerNextBtn = document.getElementById("miniPlayerNextBtn");
+    this.miniPlayerExpandBtn = document.getElementById("miniPlayerExpandBtn");
+    this.miniPlayerCloseBtn = document.getElementById("miniPlayerCloseBtn");
+    this.resetShortcutsBtn = document.getElementById("resetShortcutsBtn");
+    this.newNoteShortcutHint = document.getElementById("newNoteShortcutHint");
+    this.chatActiveFolderName = document.getElementById("chatActiveFolderName");
+    this.chatPinnedToggleBtn = document.getElementById("chatPinnedToggleBtn");
+    this.chatPinnedCountText = document.getElementById("chatPinnedCountText");
+    this.chatPinnedDrawer = document.getElementById("chatPinnedDrawer");
   }
 
   // Bind Event Listeners
@@ -1476,7 +1617,13 @@ class NoteApp {
     this.menuSelectNote?.addEventListener("click", () => {
       const id = this.activeContextMenuNoteId;
       this.closeContextMenu();
-      this.toggleMultiSelect(true, id);
+      if (!id) return;
+      if (this.isMultiSelectMode && this.selectedNoteIds.has(id)) {
+        this.toggleNoteSelection(id);
+        if (this.selectedNoteIds.size === 0) this.toggleMultiSelect(false);
+      } else {
+        this.toggleMultiSelect(true, id);
+      }
     });
 
     // Trash & Confirm Modal Events
@@ -1500,6 +1647,114 @@ class NoteApp {
       if (!this.dropdownSavedAccounts) return;
       this.dropdownSavedAccounts.hidden = !this.dropdownSavedAccounts.hidden;
       if (!this.dropdownSavedAccounts.hidden) this.renderSavedAccounts();
+    });
+
+    // Click dropdown header to open Profile
+    this.userProfileDropdown?.querySelector(".user-dropdown-header")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.closeProfileDropdown();
+      this.openProfileModal();
+    });
+
+    // Library Folder Filter & Library Item 3-Dot Menu
+    this.libraryFolderSelect?.addEventListener("change", () => {
+      this.libraryFolderFilter = this.libraryFolderSelect.value || "all";
+      this.renderMediaLibrary();
+    });
+    document.addEventListener("click", (e) => {
+      if (this.libraryItemMenu && !this.libraryItemMenu.hidden && !this.libraryItemMenu.contains(e.target) && !e.target.closest(".library-dots-btn")) {
+        this.libraryItemMenu.hidden = true;
+      }
+    });
+    this.libMenuOpen?.addEventListener("click", () => {
+      const ctx = this._activeLibMenuItem;
+      if (this.libraryItemMenu) this.libraryItemMenu.hidden = true;
+      if (ctx) this.openAttachmentLightbox(ctx.attachment, ctx.note);
+    });
+    this.libMenuOpenNote?.addEventListener("click", () => {
+      const ctx = this._activeLibMenuItem;
+      if (this.libraryItemMenu) this.libraryItemMenu.hidden = true;
+      if (ctx?.note) {
+        this.openEditor(ctx.note.id);
+      }
+    });
+    this.libMenuDownload?.addEventListener("click", async () => {
+      const ctx = this._activeLibMenuItem;
+      if (this.libraryItemMenu) this.libraryItemMenu.hidden = true;
+      if (!ctx) return;
+      await this.downloadAttachmentItem(ctx.attachment);
+    });
+    this.libMenuCopy?.addEventListener("click", async () => {
+      const ctx = this._activeLibMenuItem;
+      if (this.libraryItemMenu) this.libraryItemMenu.hidden = true;
+      if (!ctx) return;
+      if (ctx.attachment.type === "image") {
+        const src = ctx.attachment.dataUrl || await this.getMediaBlob(ctx.attachment.id);
+        await this.copyImageToClipboard(src);
+      } else {
+        try {
+          await navigator.clipboard?.writeText(ctx.attachment.name || ctx.note?.title || "");
+          this.showToast(this.currentLanguage === "ar" ? "تم النسخ!" : "Copied!");
+        } catch {}
+      }
+    });
+    this.libMenuFav?.addEventListener("click", () => {
+      const ctx = this._activeLibMenuItem;
+      if (this.libraryItemMenu) this.libraryItemMenu.hidden = true;
+      if (!ctx?.attachment) return;
+      const attId = String(ctx.attachment.id);
+      if (this.favoriteMediaIds.has(attId)) this.favoriteMediaIds.delete(attId);
+      else this.favoriteMediaIds.add(attId);
+      this.saveFavoriteMediaIds();
+      this.renderMediaLibrary();
+    });
+
+    // Mini-Player Controls
+    this.miniPlayerPlayBtn?.addEventListener("click", () => this.toggleMiniPlayerPlayback());
+    this.miniPlayerPrevBtn?.addEventListener("click", () => this.stepMiniPlayerTrack(-1));
+    this.miniPlayerNextBtn?.addEventListener("click", () => this.stepMiniPlayerTrack(1));
+    this.miniPlayerExpandBtn?.addEventListener("click", () => this.expandMiniPlayer());
+    this.miniPlayerCloseBtn?.addEventListener("click", () => this.closeMiniPlayer());
+    this.miniPlayerSeek?.addEventListener("input", () => {
+      const el = this._miniPlayerEl;
+      if (el && Number.isFinite(el.duration) && el.duration > 0) {
+        el.currentTime = (Number(this.miniPlayerSeek.value) / 100) * el.duration;
+      }
+    });
+    this.lightboxMinimizeBtn?.addEventListener("click", () => this.minimizeLightboxToMiniPlayer());
+
+    // Chat Pinned Drawer Toggle
+    this.chatPinnedToggleBtn?.addEventListener("click", () => {
+      if (!this.chatPinnedDrawer) return;
+      const next = this.chatPinnedDrawer.hidden;
+      this.chatPinnedDrawer.hidden = !next;
+      this.chatPinnedToggleBtn.setAttribute("aria-expanded", String(next));
+    });
+
+    // Settings Shortcut Recorder (CapCut-style fast capture + conflict validator)
+    document.querySelectorAll(".shortcut-recorder-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.shortcutAction;
+        clearTimeout(this._shortcutCaptureTimer);
+        if (this.recordingShortcutAction === action) {
+          this.recordingShortcutAction = null;
+          this.renderShortcutUI();
+          return;
+        }
+        this.recordingShortcutAction = action;
+        this.renderShortcutUI();
+        btn.textContent = this.currentLanguage === "ar" ? "اضغط مفتاحاً..." : "Press key...";
+        this._shortcutCaptureTimer = setTimeout(() => {
+          this.recordingShortcutAction = null;
+          this.renderShortcutUI();
+        }, 2800);
+      });
+    });
+    this.resetShortcutsBtn?.addEventListener("click", () => {
+      this.customShortcuts = this.getDefaultShortcuts();
+      this.recordingShortcutAction = null;
+      this.saveShortcuts();
+      this.renderShortcutUI();
     });
 
     // Intercept Lightbox Download for native Save As picker
@@ -1886,16 +2141,11 @@ class NoteApp {
       });
     }
     if (this.changeNameBtn && this.profileModal && this.profileNameInput) {
-      this.changeNameBtn.addEventListener("click", () => {
-        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
-        this.authBtn?.setAttribute("aria-expanded", "false");
+      this.changeNameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.closeProfileDropdown();
         if (window.innerWidth <= 730) this.toggleSidebar(false);
-        this.syncProfileModalUI();
-        this.profileModal.classList.add("active");
-        setTimeout(() => {
-          this.profileNameInput.focus();
-          this.profileNameInput.select();
-        }, 80);
+        this.openProfileModal();
       });
     }
     this.profileModalCloseBtn?.addEventListener("click", () => this.profileModal?.classList.remove("active"));
@@ -2055,11 +2305,13 @@ class NoteApp {
       });
     }
 
-    // Close auth dropdown on outside click or Esc
+    // Close auth dropdown on outside click or Esc (supports BOTH sidebar & rail triggers)
     window.addEventListener("click", (e) => {
-      if (this.userProfileDropdown && !this.userProfileDropdown.contains(e.target) && !this.authBtn.contains(e.target)) {
-        this.userProfileDropdown.style.display = "none";
-        this.authBtn.setAttribute("aria-expanded", "false");
+      if (this.userProfileDropdown
+        && !this.userProfileDropdown.contains(e.target)
+        && !this.authBtn?.contains(e.target)
+        && !this.railAuthBtn?.contains(e.target)) {
+        this.closeProfileDropdown();
       }
       if (e.target === this.authModal) {
         this.closeAuthModal();
@@ -2081,32 +2333,83 @@ class NoteApp {
     });
 
     window.addEventListener("keydown", (e) => {
-      const key = e.key.toLowerCase();
+      if (this.recordingShortcutAction) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          this.recordingShortcutAction = null;
+          clearTimeout(this._shortcutCaptureTimer);
+          this.renderShortcutUI();
+          return;
+        }
+        const combo = this.normalizeShortcutFromEvent(e);
+        if (!combo) return;
+        if (this.isReservedSystemShortcut(combo, e)) {
+          this.showToast(this.t("shortcutReserved"));
+          return;
+        }
+        const conflict = Object.entries(this.customShortcuts).find(([act, keyVal]) => act !== this.recordingShortcutAction && keyVal === combo);
+        if (conflict) {
+          this.showToast(this.t("shortcutInUse"));
+          return;
+        }
+        this.customShortcuts[this.recordingShortcutAction] = combo;
+        this.recordingShortcutAction = null;
+        clearTimeout(this._shortcutCaptureTimer);
+        this.saveShortcuts();
+        this.renderShortcutUI();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        this.closeSearch();
+        this.closeProfileDropdown();
+        this.settingsModal.classList.remove("active");
+        this.profileModal?.classList.remove("active");
+        this.closeAuthModal();
+        this.closeGoogleOAuthModal();
+        this.closeCategoryPicker();
+        return;
+      }
+
       const target = e.target;
       const isTypingTarget = target instanceof HTMLElement
         && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
       if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === "Period" || e.key === ".")) {
         e.preventDefault();
         e.stopPropagation();
-        if (!this.editorModal?.classList.contains("active")) {
-          this.openEditor();
-        }
+        if (!this.editorModal?.classList.contains("active")) this.openEditor();
         return;
       }
-      if ((key === "/" || e.code === "Slash") && !isTypingTarget && !e.ctrlKey && !e.metaKey && !e.altKey) {
+
+      const combo = this.normalizeShortcutFromEvent(e);
+      if (!combo) return;
+      const hasModifier = combo.includes("+");
+      if (isTypingTarget && !hasModifier) return;
+
+      if (combo === this.customShortcuts.newNote || (!isTypingTarget && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === ".")) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!this.editorModal?.classList.contains("active")) this.openEditor();
+        return;
+      }
+      if (combo === this.customShortcuts.chatMode) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.chatMode = !this.chatMode;
+        localStorage.setItem("note_chat_mode", String(this.chatMode));
+        if (this.chatModeToggle) this.chatModeToggle.checked = this.chatMode;
+        this.markSettingsDirty();
+        this._forceChatScroll = true;
+        this.renderNotes();
+        return;
+      }
+      if (combo === this.customShortcuts.search) {
         e.preventDefault();
         e.stopPropagation();
         this.openSearch();
         return;
-      }
-      if (e.key === "Escape") {
-        this.closeSearch();
-        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
-        this.authBtn.setAttribute("aria-expanded", "false");
-        this.settingsModal.classList.remove("active");
-        this.closeAuthModal();
-        this.closeGoogleOAuthModal();
-        this.closeCategoryPicker();
       }
     }, true);
   }
@@ -2163,9 +2466,34 @@ class NoteApp {
     }
   }
 
+  closeProfileDropdown() {
+    if (!this.userProfileDropdown) return;
+    this.userProfileDropdown.style.display = "none";
+    if (this.dropdownSavedAccounts) this.dropdownSavedAccounts.hidden = true;
+    if (this.userProfileDropdown.classList.contains("rail-anchored")) {
+      this.userProfileDropdown.classList.remove("rail-anchored");
+      this.authBtn?.parentElement?.appendChild(this.userProfileDropdown);
+    }
+    this.authBtn?.setAttribute("aria-expanded", "false");
+  }
+
+  openProfileModal() {
+    if (!this.profileModal) return;
+    this.syncProfileModalUI();
+    this.profileModal.classList.add("active");
+    setTimeout(() => {
+      this.profileNameInput?.focus();
+      this.profileNameInput?.select();
+    }, 80);
+  }
+
   handleAuthBtnClick(e) {
     e.stopPropagation();
     if (!this.userProfileDropdown) return;
+    if (this.userProfileDropdown.classList.contains("rail-anchored")) {
+      this.userProfileDropdown.classList.remove("rail-anchored");
+      this.authBtn?.parentElement?.appendChild(this.userProfileDropdown);
+    }
     const isHidden = this.userProfileDropdown.style.display === "none" || !this.userProfileDropdown.style.display;
     this.userProfileDropdown.style.display = isHidden ? "block" : "none";
     this.authBtn.setAttribute("aria-expanded", String(isHidden));
@@ -3431,7 +3759,7 @@ class NoteApp {
       const icon = document.createElement("i");
       icon.className = note.password && !note._unlocked
         ? "fa-solid fa-lock"
-        : "fa-regular fa-note-sticky";
+        : (this.chatMode ? "fa-regular fa-comment" : "fa-regular fa-note-sticky");
       icon.setAttribute("aria-hidden", "true");
 
       const title = document.createElement("span");
@@ -3450,11 +3778,44 @@ class NoteApp {
     });
   }
 
+  getBasePath() {
+    if (typeof window === "undefined") return "";
+    if (window.location.hostname.endsWith("github.io")) {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts.length > 0 ? `/${parts[0]}` : "/note";
+    }
+    return "";
+  }
+
   applyInitialRoute() {
-    const path = (window.location.pathname || "").toLowerCase();
+    try {
+      const spaRedirect = sessionStorage.getItem("codev_spa_redirect");
+      if (spaRedirect) {
+        sessionStorage.removeItem("codev_spa_redirect");
+        history.replaceState(null, "", spaRedirect);
+      }
+    } catch {}
+    const base = this.getBasePath();
+    let relPath = window.location.pathname || "/";
+    if (base && relPath.toLowerCase().startsWith(base.toLowerCase())) {
+      relPath = relPath.slice(base.length) || "/";
+    }
+    const cleanRel = relPath.replace(/\/+$/, "") || "/";
     const hash = window.location.hash || "";
-    if (path.endsWith("/library") || path.endsWith("/library/") || hash === "#/library" || hash === "#library") {
+
+    if (cleanRel.toLowerCase() === "/library" || hash === "#/library" || hash === "#library") {
       this.currentFilter = "library";
+      return;
+    }
+    if (cleanRel.startsWith("/f/")) {
+      const cat = decodeURIComponent(cleanRel.slice(3));
+      if (cat === "all" || cat === "starred" || cat === "locked" || this.categories.includes(cat)) {
+        this.currentFilter = cat;
+      }
+      return;
+    }
+    if (cleanRel.startsWith("/c/")) {
+      this._pendingRouteNoteId = decodeURIComponent(cleanRel.slice(3));
       return;
     }
     if (hash.startsWith("#cat=")) {
@@ -3469,6 +3830,13 @@ class NoteApp {
 
   handlePopState(event) {
     const targetFilter = event?.state?.filter;
+    if (event?.state?.noteId) {
+      this.openEditor(event.state.noteId, false);
+      return;
+    }
+    if (this.editorModal?.classList.contains("active")) {
+      this.closeEditor(false);
+    }
     if (targetFilter) {
       this.setFilter(targetFilter, false);
     } else {
@@ -3476,18 +3844,34 @@ class NoteApp {
       this.syncSavedFilterUI();
       this.renderCategoriesNav();
       this.renderNotes();
+      if (this._pendingRouteNoteId) {
+        const nid = this._pendingRouteNoteId;
+        this._pendingRouteNoteId = null;
+        this.openEditor(nid, false);
+      }
     }
   }
 
   pushRouteForFilter(filter) {
     try {
-      const nextHash = filter === "library"
-        ? "#/library"
+      const base = this.getBasePath();
+      const nextUrl = filter === "library"
+        ? `${base}/library`
         : filter === "all"
-          ? "#all"
-          : `#cat=${encodeURIComponent(filter)}`;
-      if (window.location.hash !== nextHash) {
-        history.pushState({ filter }, "", nextHash);
+          ? `${base}/`
+          : `${base}/f/${encodeURIComponent(filter)}`;
+      if (window.location.pathname !== nextUrl || window.location.hash) {
+        history.pushState({ filter }, "", nextUrl);
+      }
+    } catch {}
+  }
+
+  pushRouteForNote(noteId) {
+    try {
+      const base = this.getBasePath();
+      const nextUrl = `${base}/c/${encodeURIComponent(noteId)}`;
+      if (window.location.pathname !== nextUrl || window.location.hash) {
+        history.pushState({ filter: this.currentFilter, noteId }, "", nextUrl);
       }
     } catch {}
   }
@@ -4051,7 +4435,20 @@ class NoteApp {
 
     if (!isLocked && note.attachments && note.attachments.length) {
       const attWrap = document.createElement("div");
-      attWrap.innerHTML = this.renderCardAttachments(note);
+      const imgs = note.attachments.filter(a => a.type === "image");
+      const otherAtts = note.attachments.filter(a => a.type !== "image");
+      let html = "";
+      if (imgs.length) {
+        html += `<div class="chat-bubble-gallery">${imgs.map(img => `
+          <button type="button" class="chat-bubble-gallery-item" data-action="view-image" data-att-id="${this.escapeHtml(img.id)}" title="${this.escapeHtml(img.name || "Image")}">
+            <img src="${img.dataUrl || ""}" alt="${this.escapeHtml(img.name || "")}" loading="lazy" />
+          </button>
+        `).join("")}</div>`;
+      }
+      if (otherAtts.length) {
+        html += this.renderCardAttachments({ ...note, attachments: otherAtts });
+      }
+      attWrap.innerHTML = html;
       bubble.appendChild(attWrap);
     }
 
@@ -4150,40 +4547,59 @@ class NoteApp {
     const chronological = [...(notesList || [])].sort(
       (a, b) => this.timestampMillis(a.createdAt || a.updatedAt) - this.timestampMillis(b.createdAt || b.updatedAt)
     );
-    const unpinned = chronological.filter(n => !n.pinned);
-    const pinnedBottom = chronological.filter(n => n.pinned);
+    const pinnedNotes = chronological.filter(n => n.pinned);
+
+    // Active Folder Pill at Top + Sticky Collapsible Pinned Drawer
+    if (this.chatActiveFolderName) {
+      this.chatActiveFolderName.textContent = inCategoryThread
+        ? this.currentFilter
+        : this.currentFilter === "starred"
+          ? this.t("starredNotes")
+          : this.currentFilter === "locked"
+            ? this.t("lockedFolder")
+            : this.t("allNotes");
+    }
+    if (this.chatPinnedToggleBtn && this.chatPinnedDrawer && this.chatPinnedCountText) {
+      this.chatPinnedToggleBtn.hidden = pinnedNotes.length === 0;
+      this.chatPinnedCountText.textContent = `${this.t("pinnedBottomLabel")} (${pinnedNotes.length})`;
+      this.chatPinnedDrawer.innerHTML = "";
+      if (pinnedNotes.length === 0) {
+        this.chatPinnedDrawer.hidden = true;
+      } else {
+        pinnedNotes.forEach(pn => {
+          this.chatPinnedDrawer.appendChild(this.createChatBubble(pn));
+        });
+      }
+    }
 
     this.chatWorkspace?.classList.toggle("is-chat-empty", chronological.length === 0);
     if (chronological.length === 0) {
       const empty = document.createElement("div");
       empty.className = "chat-empty-state";
+      const emblem = document.createElement("div");
+      emblem.className = "chat-empty-logo";
+      emblem.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75a4.25 4.25 0 0 1 3.68 2.13 4.25 4.25 0 0 1 5.07 4.78 4.25 4.25 0 0 1-1.39 6.62 4.25 4.25 0 0 1-3.68 4.97 4.25 4.25 0 0 1-7.36 0 4.25 4.25 0 0 1-3.68-4.97 4.25 4.25 0 0 1-1.39-6.62 4.25 4.25 0 0 1 5.07-4.78A4.25 4.25 0 0 1 12 2.75Z"/><path d="M8.5 9.25 12 7.25l3.5 2v4l-3.5 2-3.5-2v-4Z"/></svg>`;
       const title = document.createElement("h2");
-      title.textContent = this.t("chatWelcomeTitle");
+      const userName = this.currentUser?.name?.trim();
+      title.textContent = userName
+        ? this.t("chatWelcomeGreeting").replace("{name}", userName)
+        : this.t("chatWelcomeTitle");
       const description = document.createElement("p");
       description.textContent = this.t("chatWelcomeDescription");
-      empty.append(title, description);
+      empty.append(emblem, title, description);
       this.chatMessages.appendChild(empty);
       this._forceChatScroll = false;
       return;
     }
 
     if (inCategoryThread) {
-      unpinned.forEach(note => {
+      chronological.forEach(note => {
         this.chatMessages.appendChild(this.createChatBubble(note));
       });
-      if (pinnedBottom.length) {
-        const pinDiv = document.createElement("div");
-        pinDiv.className = "chat-pinned-divider";
-        pinDiv.innerHTML = `<i class="fa-solid fa-thumbtack"></i> <span>${this.t("pinnedBottomLabel")}</span>`;
-        this.chatMessages.appendChild(pinDiv);
-        pinnedBottom.forEach(note => {
-          this.chatMessages.appendChild(this.createChatBubble(note));
-        });
-      }
     } else {
       const groups = new Map();
       this.categories.forEach(cat => groups.set(cat, []));
-      unpinned.forEach(note => {
+      chronological.forEach(note => {
         const key = note.category || this.categories[0] || "Personal";
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(note);
@@ -4205,16 +4621,6 @@ class NoteApp {
           this.chatMessages.appendChild(this.createChatBubble(note));
         });
       });
-
-      if (pinnedBottom.length) {
-        const pinDiv = document.createElement("div");
-        pinDiv.className = "chat-pinned-divider";
-        pinDiv.innerHTML = `<i class="fa-solid fa-thumbtack"></i> <span>${this.t("pinnedBottomLabel")}</span>`;
-        this.chatMessages.appendChild(pinDiv);
-        pinnedBottom.forEach(note => {
-          this.chatMessages.appendChild(this.createChatBubble(note));
-        });
-      }
     }
 
     if (this.contentBody && (this._forceChatScroll || wasNearBottom)) {
@@ -4273,6 +4679,7 @@ class NoteApp {
     if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
     document.body.classList.toggle("library-active", libraryMode);
+    document.body.classList.toggle("chat-mode-active", Boolean(this.chatMode && !libraryMode));
     if (libraryMode) {
       list = [];
     } else if (this.currentFilter === "starred") {
@@ -4306,6 +4713,7 @@ class NoteApp {
     if (this.chatWorkspace) this.chatWorkspace.hidden = true;
     const libraryMode = this.currentFilter === "library";
     document.body.classList.toggle("library-active", libraryMode);
+    document.body.classList.toggle("chat-mode-active", Boolean(this.chatMode && !libraryMode));
     if (libraryMode) {
       this.contentBody?.classList.remove("is-empty");
       this.notesGrid.hidden = true;
@@ -4373,16 +4781,52 @@ class NoteApp {
     });
   }
 
+  async downloadAttachmentItem(attachment) {
+    if (!attachment) return;
+    let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+    if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
+      this.showToast(this.currentLanguage === "ar" ? "جاري تحضير الملف للحفظ..." : "Preparing file...");
+      try {
+        source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
+        if (source) {
+          attachment.dataUrl = source;
+          await this.saveMediaBlob(attachment.id, source);
+        }
+      } catch {}
+    }
+    if (!source) {
+      this.showToast(this.t("cloudMediaLocalOnly"));
+      return;
+    }
+    await this.downloadFileWithPicker(source, attachment.name || "media");
+  }
+
   renderMediaLibrary() {
     if (!this.mediaLibraryGrid || !this.mediaLibraryEmpty) return;
     this.mediaLibraryGrid.innerHTML = "";
 
+    if (this.libraryFolderSelect) {
+      const prev = this.libraryFolderFilter || "all";
+      this.libraryFolderSelect.innerHTML = `<option value="all">${this.escapeHtml(this.t("allFolders"))}</option>`;
+      this.categories.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        this.libraryFolderSelect.appendChild(opt);
+      });
+      this.libraryFolderSelect.value = this.categories.includes(prev) ? prev : "all";
+      this.libraryFolderFilter = this.libraryFolderSelect.value;
+    }
+
     const mediaItems = this.notes
       .filter(note => !note.password || note._unlocked)
+      .filter(note => !this.libraryFolderFilter || this.libraryFolderFilter === "all" || note.category === this.libraryFolderFilter)
       .flatMap(note => (note.attachments || []).map(attachment => ({ note, attachment })))
       .filter(({ note, attachment }) => {
         const type = ["image", "video", "audio"].includes(attachment.type) ? attachment.type : "file";
-        const matchesType = this.mediaFilter === "all" || this.mediaFilter === type;
+        const isFav = this.favoriteMediaIds.has(String(attachment.id));
+        const matchesType = this.mediaFilter === "all"
+          || (this.mediaFilter === "favorites" ? isFav : this.mediaFilter === type);
         const query = this.searchQuery;
         const matchesSearch = !query
           || (attachment.name || "").toLowerCase().includes(query)
@@ -4422,60 +4866,46 @@ class NoteApp {
         preview.appendChild(icon);
       }
 
+      if (this.favoriteMediaIds.has(String(attachment.id))) {
+        const favBadge = document.createElement("span");
+        favBadge.className = "library-fav-badge";
+        favBadge.innerHTML = '<i class="fa-solid fa-star"></i>';
+        preview.appendChild(favBadge);
+      }
+
       preview.addEventListener("click", (e) => {
         if (e.target.closest(".library-media-actions")) return;
-        this.openAttachmentLightbox(attachment);
+        this.openAttachmentLightbox(attachment, note);
       });
 
       const actionsOverlay = document.createElement("div");
       actionsOverlay.className = "library-media-actions";
 
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "library-action-btn";
-      copyBtn.title = this.t("copy");
-      copyBtn.setAttribute("aria-label", this.t("copy"));
-      copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
-      copyBtn.addEventListener("click", async (e) => {
+      const dotsBtn = document.createElement("button");
+      dotsBtn.type = "button";
+      dotsBtn.className = "library-action-btn library-dots-btn";
+      dotsBtn.title = this.t("actions");
+      dotsBtn.setAttribute("aria-label", this.t("actions"));
+      dotsBtn.innerHTML = '<i class="fa-solid fa-ellipsis"></i>';
+      dotsBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (attachment.type === "image") {
-          const src = attachment.dataUrl || await this.getMediaBlob(attachment.id);
-          await this.copyImageToClipboard(src);
-        } else {
-          try {
-            await navigator.clipboard?.writeText(attachment.name || note.title || "");
-            this.showToast(this.currentLanguage === "ar" ? "تم النسخ!" : "Copied!");
-          } catch {}
+        if (!this.libraryItemMenu) return;
+        this._activeLibMenuItem = { note, attachment };
+        const isFav = this.favoriteMediaIds.has(String(attachment.id));
+        if (this.libMenuFavLabel) {
+          this.libMenuFavLabel.textContent = this.t(isFav ? "removeFromFavorites" : "addToFavorites");
         }
+        const rect = dotsBtn.getBoundingClientRect();
+        this.libraryItemMenu.hidden = false;
+        const mw = this.libraryItemMenu.offsetWidth || 195;
+        const mh = this.libraryItemMenu.offsetHeight || 190;
+        const left = Math.min(Math.max(8, rect.right - mw), window.innerWidth - mw - 8);
+        const top = Math.min(rect.bottom + 6, window.innerHeight - mh - 8);
+        this.libraryItemMenu.style.left = `${left}px`;
+        this.libraryItemMenu.style.top = `${top}px`;
       });
 
-      const saveBtn = document.createElement("button");
-      saveBtn.type = "button";
-      saveBtn.className = "library-action-btn";
-      saveBtn.title = this.t("download");
-      saveBtn.setAttribute("aria-label", this.t("download"));
-      saveBtn.innerHTML = '<i class="fa-solid fa-download"></i>';
-      saveBtn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        let source = attachment.dataUrl || await this.getMediaBlob(attachment.id);
-        if (!source && attachment.cloudChunked && attachment.chunkCount && this.currentUser?.firebaseUid && window.CodevFirebase?.loadMediaChunks) {
-          this.showToast(this.currentLanguage === "ar" ? "جاري تحضير الملف للحفظ..." : "Preparing file...");
-          try {
-            source = await window.CodevFirebase.loadMediaChunks(this.currentUser.firebaseUid, attachment.id, attachment.chunkCount);
-            if (source) {
-              attachment.dataUrl = source;
-              await this.saveMediaBlob(attachment.id, source);
-            }
-          } catch {}
-        }
-        if (!source) {
-          this.showToast(this.t("cloudMediaLocalOnly"));
-          return;
-        }
-        await this.downloadFileWithPicker(source, attachment.name || "media");
-      });
-
-      actionsOverlay.append(copyBtn, saveBtn);
+      actionsOverlay.appendChild(dotsBtn);
       preview.appendChild(actionsOverlay);
 
       const details = document.createElement("div");
@@ -4626,6 +5056,13 @@ class NoteApp {
     this.activeContextMenuNoteId = noteId;
     this.noteMenu.dataset.view = "main";
     this.menuCopy.setAttribute("aria-expanded", "false");
+    const isSel = Boolean(this.isMultiSelectMode && this.selectedNoteIds.has(noteId));
+    if (this.menuSelectNote) {
+      this.menuSelectNote.classList.toggle("active", isSel);
+      this.menuSelectNote.title = this.t(isSel ? "unselectNote" : "selectNotes");
+      const ico = this.menuSelectNote.querySelector("i");
+      if (ico) ico.className = isSel ? "fa-solid fa-circle-check" : "fa-regular fa-circle-check";
+    }
     const noteImage = this.notes.find(note => note.id === noteId)?.attachments?.find(item => item.type === "image");
     this.activeContextMenuImgSrc = imgSrc || noteImage?.dataUrl || (noteImage ? `media:${noteImage.id}` : null);
     if (this.menuCopyImg) this.menuCopyImg.hidden = !this.activeContextMenuImgSrc;
@@ -4996,11 +5433,12 @@ class NoteApp {
   }
 
   // --- Editor Modal ---
-  openEditor(noteId = null) {
+  openEditor(noteId = null, pushRoute = true) {
     this.closeContextMenu();
     this.updateModalCategories();
     this.editingNoteId = noteId;
     if (this.modalOptionsBtn) this.modalOptionsBtn.hidden = !noteId;
+    if (noteId && pushRoute) this.pushRouteForNote(noteId);
 
     // Reset password field to password type
     if (this.notePasswordInput) {
@@ -5132,7 +5570,7 @@ class NoteApp {
     this._draftSaveTimer = setTimeout(() => this.saveEditorDraft(), 250);
   }
 
-  closeEditor() {
+  closeEditor(restoreRoute = true) {
     // If a note with a password was opened/unlocked, relock it when closing editor
     if (this.editingNoteId) {
       const note = this.notes.find(n => n.id === this.editingNoteId);
@@ -5140,6 +5578,7 @@ class NoteApp {
         delete note._unlocked;
         this.renderNotes();
       }
+      if (restoreRoute) this.pushRouteForFilter(this.currentFilter);
     }
     this.stopVoiceRecording(false);
     this.editorModal.classList.remove("active");
@@ -6520,7 +6959,6 @@ class NoteApp {
   }
 
   playVoiceNote(playerEl, attId) {
-    // Find note attachment
     let foundAtt = null;
     for (const note of this.notes) {
       if (note.attachments) {
@@ -6530,7 +6968,7 @@ class NoteApp {
     }
     if (!foundAtt) return;
 
-    const playBtn = playerEl.querySelector(".note-voice-play-btn i");
+    const playBtn = playerEl?.querySelector(".note-voice-play-btn i");
 
     if (this.activeAudio && this.activeAudio._playerEl === playerEl) {
       if (this.activeAudio.paused) {
@@ -6540,6 +6978,7 @@ class NoteApp {
         this.activeAudio.pause();
         if (playBtn) playBtn.className = "fa-solid fa-play";
       }
+      this.syncMiniPlayerState();
       return;
     }
 
@@ -6552,14 +6991,128 @@ class NoteApp {
     audio._playerEl = playerEl;
     audio._playBtn = playBtn;
     this.activeAudio = audio;
+    this._miniPlayerMedia = { src: foundAtt.dataUrl, type: "audio", name: foundAtt.name || "Voice Note", attId };
+    this._miniPlayerEl = audio;
+    this.showMiniPlayer(audio, this._miniPlayerMedia);
 
     if (playBtn) playBtn.className = "fa-solid fa-pause";
-    audio.play();
+    audio.play().catch(() => {});
 
     audio.onended = () => {
       if (playBtn) playBtn.className = "fa-solid fa-play";
-      this.activeAudio = null;
+      this.syncMiniPlayerState();
     };
+  }
+
+  formatPlayerTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  showMiniPlayer(mediaEl, meta) {
+    if (!this.miniMediaPlayer || !mediaEl) return;
+    this._miniPlayerEl = mediaEl;
+    this._miniPlayerMedia = meta;
+    if (this.miniPlayerTitle) this.miniPlayerTitle.textContent = meta?.name || "Media";
+    if (this.miniPlayerThumb) {
+      this.miniPlayerThumb.innerHTML = meta?.type === "video"
+        ? '<i class="fa-solid fa-film"></i>'
+        : '<i class="fa-solid fa-music"></i>';
+    }
+    this.miniMediaPlayer.hidden = false;
+    const onTime = () => {
+      if (!this.miniPlayerSeek || !Number.isFinite(mediaEl.duration) || mediaEl.duration <= 0) return;
+      this.miniPlayerSeek.value = String((mediaEl.currentTime / mediaEl.duration) * 100);
+    };
+    mediaEl.addEventListener("timeupdate", onTime);
+    mediaEl.addEventListener("play", () => this.syncMiniPlayerState());
+    mediaEl.addEventListener("pause", () => this.syncMiniPlayerState());
+    this.syncMiniPlayerState();
+  }
+
+  syncMiniPlayerState() {
+    if (!this.miniPlayerPlayBtn || !this._miniPlayerEl) return;
+    const ico = this.miniPlayerPlayBtn.querySelector("i");
+    if (ico) ico.className = this._miniPlayerEl.paused ? "fa-solid fa-play" : "fa-solid fa-pause";
+  }
+
+  toggleMiniPlayerPlayback() {
+    const el = this._miniPlayerEl;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
+    this.syncMiniPlayerState();
+  }
+
+  stepMiniPlayerTrack(dir = 1) {
+    const playable = this.notes
+      .filter(n => !n.password || n._unlocked)
+      .flatMap(n => (n.attachments || []).filter(a => a.type === "audio" || a.type === "video"));
+    if (!playable.length) return;
+    const curIdx = playable.findIndex(a => a.id === this._miniPlayerMedia?.attId);
+    const nextIdx = (curIdx === -1 ? 0 : (curIdx + dir + playable.length) % playable.length);
+    const next = playable[nextIdx];
+    if (!next) return;
+    const startTime = 0;
+    const src = next.dataUrl;
+    if (!src) {
+      this.openAttachmentLightbox(next);
+      return;
+    }
+    if (this._miniPlayerEl) {
+      try { this._miniPlayerEl.pause(); } catch {}
+    }
+    const el = next.type === "video" ? document.createElement("video") : new Audio();
+    el.src = src;
+    el.currentTime = startTime;
+    this._miniPlayerEl = el;
+    this.activeAudio = el;
+    this.showMiniPlayer(el, { src, type: next.type, name: next.name || next.type, attId: next.id });
+    el.play().catch(() => {});
+  }
+
+  minimizeLightboxToMiniPlayer() {
+    const video = this.lightboxBody?.querySelector("video");
+    const audio = this.lightboxBody?.querySelector("audio");
+    const mediaEl = video || audio;
+    if (!mediaEl) return;
+    const src = this._lightboxCurrentSrc || mediaEl.src;
+    const name = this._lightboxCurrentName || this.lightboxFilename?.textContent || "Media";
+    this._detachedMediaEl = mediaEl;
+    this._miniPlayerMedia = { src, type: video ? "video" : "audio", name, attId: this._lightboxCurrentAttId || null };
+    this.showMiniPlayer(mediaEl, this._miniPlayerMedia);
+    mediaEl.play?.().catch(() => {});
+    if (this.mediaLightboxModal) this.mediaLightboxModal.style.display = "none";
+  }
+
+  expandMiniPlayer() {
+    if (!this._miniPlayerMedia) return;
+    const src = this._miniPlayerMedia.src;
+    const type = this._miniPlayerMedia.type;
+    const name = this._miniPlayerMedia.name;
+    const time = this._miniPlayerEl?.currentTime || 0;
+    const wasPlaying = this._miniPlayerEl && !this._miniPlayerEl.paused;
+    this.openLightbox(src, type, name);
+    const newMedia = this.lightboxBody?.querySelector("video, audio");
+    if (newMedia) {
+      try { newMedia.currentTime = time; } catch {}
+      if (wasPlaying) newMedia.play?.().catch(() => {});
+    }
+  }
+
+  closeMiniPlayer() {
+    if (this._miniPlayerEl) {
+      try { this._miniPlayerEl.pause(); } catch {}
+    }
+    if (this.activeAudio && this.activeAudio === this._miniPlayerEl) {
+      if (this.activeAudio._playBtn) this.activeAudio._playBtn.className = "fa-solid fa-play";
+      this.activeAudio = null;
+    }
+    this._miniPlayerEl = null;
+    this._miniPlayerMedia = null;
+    if (this.miniMediaPlayer) this.miniMediaPlayer.hidden = true;
   }
 
   // Lightbox
@@ -6596,15 +7149,81 @@ class NoteApp {
       : src;
 
     if (type === "video") {
+      const wrap = document.createElement("div");
+      wrap.className = "custom-video-player";
+
       const video = document.createElement("video");
       video.src = mediaSrc;
-      video.controls = true;
+      video.controls = false;
       video.playsInline = true;
       video.preload = "metadata";
       video.disablePictureInPicture = true;
       video.setAttribute("controlsList", "nodownload noplaybackrate nopictureinpicture");
       video.loop = false;
-      this.lightboxBody.appendChild(video);
+
+      const controls = document.createElement("div");
+      controls.className = "cvp-controls";
+      controls.innerHTML = `
+        <input type="range" class="cvp-seek" min="0" max="100" value="0" aria-label="Seek video" />
+        <div class="cvp-row">
+          <div class="cvp-left">
+            <button type="button" class="cvp-btn cvp-play" title="Play / Pause"><i class="fa-solid fa-play"></i></button>
+            <button type="button" class="cvp-btn cvp-mute" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+            <span class="cvp-time">0:00 / 0:00</span>
+          </div>
+          <div class="cvp-right">
+            <button type="button" class="cvp-btn cvp-speed-btn" title="Speed">1x</button>
+            <button type="button" class="cvp-btn cvp-fs" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+          </div>
+        </div>
+      `;
+
+      const seek = controls.querySelector(".cvp-seek");
+      const playBtn = controls.querySelector(".cvp-play");
+      const muteBtn = controls.querySelector(".cvp-mute");
+      const timeSpan = controls.querySelector(".cvp-time");
+      const speedBtn = controls.querySelector(".cvp-speed-btn");
+      const fsBtn = controls.querySelector(".cvp-fs");
+
+      const togglePlay = () => {
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
+      };
+      video.addEventListener("click", togglePlay);
+      playBtn.addEventListener("click", togglePlay);
+      video.addEventListener("play", () => { playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; });
+      video.addEventListener("pause", () => { playBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; });
+      video.addEventListener("timeupdate", () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          seek.value = String((video.currentTime / video.duration) * 100);
+          timeSpan.textContent = `${this.formatPlayerTime(video.currentTime)} / ${this.formatPlayerTime(video.duration)}`;
+        }
+      });
+      video.addEventListener("loadedmetadata", () => {
+        timeSpan.textContent = `0:00 / ${this.formatPlayerTime(video.duration)}`;
+      });
+      seek.addEventListener("input", () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = (Number(seek.value) / 100) * video.duration;
+        }
+      });
+      muteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+      });
+      const speeds = [1, 1.5, 2, 0.75];
+      speedBtn.addEventListener("click", () => {
+        const nextIdx = (speeds.indexOf(video.playbackRate) + 1) % speeds.length;
+        video.playbackRate = speeds[nextIdx];
+        speedBtn.textContent = `${speeds[nextIdx]}x`;
+      });
+      fsBtn.addEventListener("click", () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else wrap.requestFullscreen?.().catch(() => {});
+      });
+
+      wrap.append(video, controls);
+      this.lightboxBody.appendChild(wrap);
     } else if (type === "audio") {
       const audio = document.createElement("audio");
       audio.src = mediaSrc;
@@ -6626,6 +7245,9 @@ class NoteApp {
     }
 
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
+    if (this.lightboxMinimizeBtn) {
+      this.lightboxMinimizeBtn.style.display = (type === "video" || type === "audio") ? "inline-flex" : "none";
+    }
     if (this.lightboxLoopBtn) {
       this.lightboxLoopBtn.style.display = type === "video" ? "inline-flex" : "none";
       this.lightboxLoopBtn.classList.remove("active");
@@ -6644,36 +7266,6 @@ class NoteApp {
     }
 
     this.mediaLightboxModal.style.display = "flex";
-  }
-
-  async copyImageToClipboard(src) {
-    if (!src) return;
-    try {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = src;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth || img.width || 1;
-      canvas.height = img.naturalHeight || img.height || 1;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-      if (blob && navigator.clipboard && typeof ClipboardItem !== "undefined") {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        this.showToast(this.currentLanguage === "ar" ? "تم نسخ الصورة!" : "Image copied!");
-        return;
-      }
-    } catch {}
-    try {
-      await navigator.clipboard?.writeText(src);
-      this.showToast(this.currentLanguage === "ar" ? "تم نسخ رابط الصورة!" : "Image link copied!");
-    } catch {
-      this.showToast(this.currentLanguage === "ar" ? "تعذر نسخ الصورة في هذا المتصفح" : "Could not copy image here");
-    }
   }
 
   closeLightbox() {
@@ -6999,6 +7591,8 @@ class NoteApp {
       recentOrder: this.getRecentNotesOrder(),
       categoriesCollapsed: localStorage.getItem("note_categories_collapsed") === "true",
       recentCollapsed: localStorage.getItem("note_recent_collapsed") === "true",
+      customShortcuts: this.customShortcuts,
+      favoriteMediaIds: [...this.favoriteMediaIds],
       settingsUpdatedAt,
       lastDeviceId: this.getDeviceId()
     };
@@ -7015,6 +7609,17 @@ class NoteApp {
 
     let uiChanged = false;
     localStorage.setItem("note_settings_updated_at", String(remoteTs));
+
+    if (remoteSettings.customShortcuts && typeof remoteSettings.customShortcuts === "object") {
+      this.customShortcuts = { ...this.getDefaultShortcuts(), ...remoteSettings.customShortcuts };
+      localStorage.setItem("codev_custom_shortcuts", JSON.stringify(this.customShortcuts));
+      this.renderShortcutUI?.();
+    }
+    if (Array.isArray(remoteSettings.favoriteMediaIds)) {
+      this.favoriteMediaIds = new Set(remoteSettings.favoriteMediaIds);
+      localStorage.setItem("codev_favorite_media", JSON.stringify(remoteSettings.favoriteMediaIds));
+      uiChanged = true;
+    }
 
     if (remoteSettings.theme && remoteSettings.theme !== this.currentTheme) {
       this.applyTheme(remoteSettings.theme, false);
