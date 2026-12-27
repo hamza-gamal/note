@@ -832,6 +832,7 @@ class NoteApp {
     this.railNewNoteBtn = document.getElementById("railNewNoteBtn");
     this.railSearchBtn = document.getElementById("railSearchBtn");
     this.railAllNotesBtn = document.getElementById("railAllNotesBtn");
+    this.railStarredBtn = document.getElementById("railStarredBtn");
     this.railCategoriesBtn = document.getElementById("railCategoriesBtn");
     this.railRecentBtn = document.getElementById("railRecentBtn");
     this.railPopover = document.getElementById("railPopover");
@@ -1089,6 +1090,7 @@ class NoteApp {
     this.lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
     this.lightboxBody = document.getElementById("lightboxBody");
     this.lightboxFilename = document.getElementById("lightboxFilename");
+    this.lightboxLoopBtn = document.getElementById("lightboxLoopBtn");
     this.lightboxCopyBtn = document.getElementById("lightboxCopyBtn");
     this.lightboxDownloadBtn = document.getElementById("lightboxDownloadBtn");
   }
@@ -1139,6 +1141,15 @@ class NoteApp {
       this.libraryBtn.classList.remove("active");
       this.libraryBtn.setAttribute("aria-pressed", "false");
       this.currentFilter = "all";
+      this.chatCategoryOverride = null;
+      this.renderNotes();
+    });
+    this.railStarredBtn?.addEventListener("click", () => {
+      document.querySelectorAll(".sidebar-nav .nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelector('.sidebar-nav .nav-item[data-filter="starred"]')?.classList.add("active");
+      this.libraryBtn.classList.remove("active");
+      this.libraryBtn.setAttribute("aria-pressed", "false");
+      this.currentFilter = "starred";
       this.chatCategoryOverride = null;
       this.renderNotes();
     });
@@ -1205,12 +1216,34 @@ class NoteApp {
     });
     this.chatInput?.addEventListener("paste", (e) => {
       const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+      let pastedImage = false;
       if (items) {
         for (let i = 0; i < items.length; i++) {
           if (items[i].type && items[i].type.startsWith("image/")) {
-            return;
+            const blob = items[i].getAsFile();
+            if (blob) {
+              pastedImage = true;
+              const reader = new FileReader();
+              reader.onload = async () => {
+                const dataUrl = await this.compressImageDataUrl(reader.result);
+                this.chatPendingAttachments.push({
+                  id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                  type: "image",
+                  name: blob.name || `image_${Date.now()}.png`,
+                  mimeType: blob.type || "image/png",
+                  size: blob.size || 0,
+                  dataUrl
+                });
+                this.renderChatAttachmentsPreview();
+              };
+              reader.readAsDataURL(blob);
+            }
           }
         }
+      }
+      if (pastedImage) {
+        e.preventDefault();
+        return;
       }
       const text = (e.clipboardData || window.clipboardData)?.getData("text/plain");
       if (typeof text === "string") {
@@ -1832,6 +1865,15 @@ class NoteApp {
     if (this.lightboxOverlay) {
       this.lightboxOverlay.addEventListener("click", () => this.closeLightbox());
     }
+    if (this.lightboxLoopBtn) {
+      this.lightboxLoopBtn.addEventListener("click", () => {
+        const video = this.lightboxBody?.querySelector("video");
+        if (!video) return;
+        video.loop = !video.loop;
+        this.lightboxLoopBtn.classList.toggle("active", video.loop);
+        this.lightboxLoopBtn.setAttribute("aria-pressed", String(video.loop));
+      });
+    }
     if (this.lightboxCopyBtn) {
       this.lightboxCopyBtn.addEventListener("click", async () => {
         const img = this.lightboxBody?.querySelector("img");
@@ -1876,6 +1918,14 @@ class NoteApp {
       const target = e.target;
       const isTypingTarget = target instanceof HTMLElement
         && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === "Period" || e.key === ".")) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!this.editorModal?.classList.contains("active")) {
+          this.openEditor();
+        }
+        return;
+      }
       if ((key === "/" || e.code === "Slash") && !isTypingTarget && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
@@ -3330,11 +3380,14 @@ class NoteApp {
     });
 
     if (this.categories.length > 5) {
+      const remaining = this.categories.length - 5;
       const showMoreButton = document.createElement("button");
       showMoreButton.type = "button";
       showMoreButton.className = "category-show-more";
       showMoreButton.setAttribute("aria-expanded", String(this.categoriesExpanded));
-      showMoreButton.textContent = this.t(this.categoriesExpanded ? "showLess" : "showMore");
+      showMoreButton.textContent = this.categoriesExpanded
+        ? this.t("showLess")
+        : (this.currentLanguage === "ar" ? `عرض ${remaining} المزيد` : `Show ${remaining} more`);
       showMoreButton.addEventListener("click", () => {
         this.categoriesExpanded = !this.categoriesExpanded;
         this.renderCategoriesNav();
@@ -5590,6 +5643,9 @@ class NoteApp {
       video.controls = true;
       video.playsInline = true;
       video.preload = "metadata";
+      video.disablePictureInPicture = true;
+      video.setAttribute("controlsList", "nodownload noplaybackrate nopictureinpicture");
+      video.loop = false;
       this.lightboxBody.appendChild(video);
     } else if (type === "audio") {
       const audio = document.createElement("audio");
@@ -5612,6 +5668,12 @@ class NoteApp {
     }
 
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
+    if (this.lightboxLoopBtn) {
+      this.lightboxLoopBtn.style.display = type === "video" ? "inline-flex" : "none";
+      this.lightboxLoopBtn.classList.remove("active");
+      this.lightboxLoopBtn.setAttribute("aria-pressed", "false");
+      this.lightboxLoopBtn.title = this.currentLanguage === "ar" ? "تكرار الفيديو" : "Loop video";
+    }
     if (this.lightboxCopyBtn) {
       this.lightboxCopyBtn.style.display = type === "image" ? "inline-flex" : "none";
     }
@@ -5622,6 +5684,36 @@ class NoteApp {
     }
 
     this.mediaLightboxModal.style.display = "flex";
+  }
+
+  async copyImageToClipboard(src) {
+    if (!src) return;
+    try {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = src;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width || 1;
+      canvas.height = img.naturalHeight || img.height || 1;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      if (blob && navigator.clipboard && typeof ClipboardItem !== "undefined") {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        this.showToast(this.currentLanguage === "ar" ? "تم نسخ الصورة!" : "Image copied!");
+        return;
+      }
+    } catch {}
+    try {
+      await navigator.clipboard?.writeText(src);
+      this.showToast(this.currentLanguage === "ar" ? "تم نسخ رابط الصورة!" : "Image link copied!");
+    } catch {
+      this.showToast(this.currentLanguage === "ar" ? "تعذر نسخ الصورة في هذا المتصفح" : "Could not copy image here");
+    }
   }
 
   closeLightbox() {

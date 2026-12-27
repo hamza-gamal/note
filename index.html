@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=47" />
+  <link rel="stylesheet" href="style.css?v=48" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -199,6 +199,9 @@
       </button>
       <button type="button" class="rail-action" id="railAllNotesBtn" title="All Notes" aria-label="All Notes">
         <i class="fa-solid fa-layer-group"></i>
+      </button>
+      <button type="button" class="rail-action" id="railStarredBtn" title="Starred" aria-label="Starred">
+        <i class="fa-solid fa-star"></i>
       </button>
       <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
         <svg class="library-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -869,6 +872,9 @@
       <div class="lightbox-topbar">
         <span class="lightbox-filename" id="lightboxFilename">media.jpg</span>
         <div class="lightbox-actions">
+          <button type="button" class="lightbox-icon-btn" id="lightboxLoopBtn" title="Loop video" aria-label="Loop video" style="display: none;">
+            <i class="fa-solid fa-repeat"></i>
+          </button>
           <button type="button" class="lightbox-icon-btn" id="lightboxCopyBtn" title="Copy" aria-label="Copy">
             <i class="fa-regular fa-copy"></i>
           </button>
@@ -916,7 +922,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=52"></script>
+  <script src="script.js?v=53"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
