@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=58" />
+  <link rel="stylesheet" href="style.css?v=59" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -220,7 +220,7 @@
         </svg>
       </button>
       <button type="button" class="rail-action" id="railCategoriesBtn" title="Folders" aria-label="Folders" aria-expanded="false">
-        <svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        <svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
       <button type="button" class="rail-action" id="railRecentBtn" title="Recent notes" aria-label="Recent notes" aria-expanded="false">
         <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
@@ -428,6 +428,7 @@
       <div class="search-modal-input-wrap">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <input type="search" id="searchInput" placeholder="Search notes by title or content..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+        <button type="button" class="search-modal-clear" id="clearSearchBtn" data-i18n="clear" hidden>Clear</button>
         <button type="button" class="search-modal-close" id="closeSearchBtn" title="Close search" aria-label="Close search">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -622,7 +623,7 @@
           
           <!-- Pin Button -->
           <button type="button" class="icon-btn editor-action-btn" id="modalPinBtn" title="Pin / تثبيت">
-            <i class="fa-solid fa-thumbtack" id="modalPinIcon"></i>
+            <svg class="codev-ui-svg" id="modalPinIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
           </button>
           
           <!-- Delete Button (visible when editing existing note) -->
@@ -925,6 +926,10 @@
         <i class="fa-regular fa-image"></i>
         <span data-i18n="copyImg">Copy Img</span>
       </button>
+      <button class="context-item" id="menuCopyAllImgs" data-copy-mode="all-images" hidden>
+        <i class="fa-regular fa-images" aria-hidden="true"></i>
+        <span data-i18n="copyAllImgs">Copy All Images</span>
+      </button>
       <button class="context-item" data-copy-mode="content" data-i18n="copyContentOnly">Copy Content</button>
       <button class="context-item" data-copy-mode="title" data-i18n="copyTitle">Copy Title</button>
       <button class="context-item" data-copy-mode="both" data-i18n="copyTitleAndContent">Copy Title &amp; Content</button>
@@ -1224,7 +1229,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=61"></script>
+  <script src="script.js?v=62"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

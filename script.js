@@ -307,7 +307,8 @@ const TRANSLATIONS = {
     chatWelcomeDescription: "Your notes everywhere — real-time cloud sync, Codev AI built-in, and offline ready.",
     chatAddTitle: "Add title",
     chatAddLock: "Password",
-    copyImg: "Copy Img",
+    copyImg: "Copy Image",
+    copyAllImgs: "Copy All Images",
     copyTitle: "Copy Title",
     copyContentOnly: "Copy Content",
     copyTitleAndContent: "Copy Title & Content",
@@ -624,6 +625,7 @@ const TRANSLATIONS = {
     chatAddTitle: "إضافة عنوان",
     chatAddLock: "كلمة مرور",
     copyImg: "نسخ الصورة",
+    copyAllImgs: "نسخ كل الصور",
     copyTitle: "نسخ العنوان",
     copyContentOnly: "نسخ المحتوى",
     copyTitleAndContent: "نسخ العنوان والمحتوى",
@@ -1231,6 +1233,7 @@ class NoteApp {
     this.sidebarOverlay = document.getElementById("sidebarOverlay");
     this.openSearchBtn = document.getElementById("openSearchBtn");
     this.searchModal = document.getElementById("searchModal");
+    this.clearSearchBtn = document.getElementById("clearSearchBtn");
     this.closeSearchBtn = document.getElementById("closeSearchBtn");
     this.searchResults = document.getElementById("searchResults");
     this.searchResultsTitle = document.getElementById("searchResultsTitle");
@@ -1331,6 +1334,7 @@ class NoteApp {
     this.menuEdit = document.getElementById("menuEdit");
     this.menuCopy = document.getElementById("menuCopy");
     this.menuCopyImg = document.getElementById("menuCopyImg");
+    this.menuCopyAllImgs = document.getElementById("menuCopyAllImgs");
     this.copySubmenuPanel = document.getElementById("copySubmenuPanel");
     this.copyMenuBack = document.getElementById("copyMenuBack");
     this.menuDownload = document.getElementById("menuDownload");
@@ -1635,9 +1639,17 @@ class NoteApp {
       this.openSearch();
     });
     this.openSearchBtn.addEventListener("click", () => this.openSearch());
-    this.closeSearchBtn.addEventListener("click", () => this.closeSearch());
+    this.clearSearchBtn?.addEventListener("click", () => {
+      this.searchQuery = "";
+      if (this.searchInput) this.searchInput.value = "";
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = true;
+      this.renderSearchResults();
+      this.renderNotes();
+      this.searchInput?.focus();
+    });
+    this.closeSearchBtn.addEventListener("click", () => this.closeSearch(true));
     this.searchModal.addEventListener("click", event => {
-      if (event.target === this.searchModal) this.closeSearch();
+      if (event.target === this.searchModal) this.closeSearch(false);
     });
     this.railPinnedBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2237,6 +2249,7 @@ class NoteApp {
     // Search
     this.searchInput.addEventListener("input", (e) => {
       this.searchQuery = e.target.value.trim().toLowerCase();
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = !this.searchQuery;
       this.renderNotes();
       this.renderSearchResults();
     });
@@ -2403,6 +2416,10 @@ class NoteApp {
       if (option.dataset.copyMode === "image") {
         this.copyContextImage();
         this.closeContextMenu();
+      } else if (option.dataset.copyMode === "all-images") {
+        const targetId = this.activeContextMenuNoteId;
+        this.closeContextMenu();
+        this.copyAllContextImages(targetId);
       } else {
         this.copyNoteField(option.dataset.copyMode);
       }
@@ -2938,11 +2955,18 @@ class NoteApp {
     this.searchModal.classList.add("active");
     this.searchModal.setAttribute("aria-hidden", "false");
     this.searchInput.value = this.searchQuery;
+    if (this.clearSearchBtn) this.clearSearchBtn.hidden = !this.searchQuery;
     this.renderSearchResults();
     requestAnimationFrame(() => this.searchInput.focus());
   }
 
-  closeSearch() {
+  closeSearch(clearQuery = false) {
+    if (clearQuery) {
+      this.searchQuery = "";
+      if (this.searchInput) this.searchInput.value = "";
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = true;
+      this.renderNotes();
+    }
     if (!this.searchModal?.classList.contains("active")) return;
     this.searchModal.classList.remove("active");
     this.searchModal.setAttribute("aria-hidden", "true");
@@ -3967,7 +3991,7 @@ class NoteApp {
           const txt = note.password && !note._unlocked
             ? this.t("lockedNoteHiddenTitle")
             : ((note.title && note.title !== "Untitled" ? note.title : note.content) || this.t("noteTitlePlaceholder")).trim().slice(0, 44);
-          btn.innerHTML = `<i class="fa-solid fa-thumbtack" style="color:var(--primary);font-size:0.78rem;" aria-hidden="true"></i><span class="rail-popover-label">${this.escapeHtml(txt)}</span>`;
+          btn.innerHTML = `<svg class="codev-ui-svg" style="color:var(--primary);width:16px;height:16px;flex:0 0 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span class="rail-popover-label">${this.escapeHtml(txt)}</span>`;
           btn.addEventListener("click", () => {
             this.closeRailPopover();
             this.scrollToAndHighlightNote(note.id);
@@ -4262,21 +4286,48 @@ class NoteApp {
       button.className = "search-result-item";
       button.setAttribute("role", "option");
 
-      const icon = document.createElement("i");
-      icon.className = note.password && !note._unlocked
-        ? "fa-solid fa-lock"
-        : (this.chatMode ? "fa-regular fa-comment" : "fa-regular fa-note-sticky");
-      icon.setAttribute("aria-hidden", "true");
+      let icon;
+      if (note.password && !note._unlocked) {
+        icon = document.createElement("i");
+        icon.className = "fa-solid fa-lock";
+        icon.setAttribute("aria-hidden", "true");
+      } else {
+        const ns = document.createElement("span");
+        ns.innerHTML = '<svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+        icon = ns.firstElementChild;
+      }
 
+      const mainWrap = document.createElement("span");
+      mainWrap.className = "search-result-main";
       const title = document.createElement("span");
       title.className = "search-result-title";
       const fallbackTitle = (note.content || "").split("\n")[0].trim().slice(0, 50);
       title.textContent = note.password && !note._unlocked
         ? this.t("lockedNoteHiddenTitle")
         : (note.title || fallbackTitle || this.t("noteTitlePlaceholder"));
-      button.append(icon, title);
+      mainWrap.appendChild(title);
+
+      if (query && !(note.password && !note._unlocked) && note.content) {
+        const lines = note.content.split("\n").map(l => l.trim()).filter(Boolean);
+        const matchLine = lines.find(l => l.toLowerCase().includes(query)) || lines[0];
+        if (matchLine) {
+          const snip = document.createElement("span");
+          snip.className = "search-result-snippet";
+          snip.textContent = matchLine.slice(0, 90);
+          mainWrap.appendChild(snip);
+        }
+      }
+
+      const dateSpan = document.createElement("span");
+      dateSpan.className = "search-result-date";
+      const dt = new Date(note.updatedAt || note.createdAt || Date.now());
+      dateSpan.textContent = Number.isNaN(dt.getTime())
+        ? ""
+        : dt.toLocaleDateString(this.currentLanguage === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric" });
+
+      button.append(icon, mainWrap, dateSpan);
       button.addEventListener("click", () => {
-        this.closeSearch();
+        this.closeSearch(false);
         if (note.password && !note._unlocked) this.openUnlockModal(note.id);
         else this.openEditor(note.id);
       });
@@ -4607,7 +4658,7 @@ class NoteApp {
 
       btn.innerHTML = `
         <div class="category-nav-left" title="${this.escapeHtml(cat)}">
-          <svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>${this.escapeHtml(cat)}</span>
         </div>
         <div class="category-nav-right">
@@ -5104,7 +5155,7 @@ class NoteApp {
       orderedGroups.forEach(({ catName, groupNotes }) => {
         const header = document.createElement("div");
         header.className = "chat-group-header";
-        header.innerHTML = `<span><i class="fa-regular fa-comment" aria-hidden="true"></i>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
+        header.innerHTML = `<span><svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${this.escapeHtml(catName)}</span><span class="chat-group-line"></span>`;
         this.chatMessages.appendChild(header);
         groupNotes.forEach(note => {
           this.chatMessages.appendChild(this.createChatBubble(note));
@@ -5270,7 +5321,7 @@ class NoteApp {
     document.body.classList.toggle("chat-mode-active", isChatView);
     const railCatSvg = this.railCategoriesBtn?.querySelector(".category-folder-icon");
     if (railCatSvg) {
-      railCatSvg.innerHTML = '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
+      railCatSvg.innerHTML = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
     }
     if (libraryMode) {
       list = [];
@@ -5311,7 +5362,7 @@ class NoteApp {
     document.body.classList.toggle("chat-mode-active", isChatView);
     const railCatSvg = this.railCategoriesBtn?.querySelector(".category-folder-icon");
     if (railCatSvg) {
-      railCatSvg.innerHTML = '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
+      railCatSvg.innerHTML = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
     }
     if (libraryMode) {
       this.contentBody?.classList.remove("is-empty");
@@ -5387,7 +5438,9 @@ class NoteApp {
       this.notesGrid?.querySelectorAll(".note-card").forEach(card => {
         const body = card.querySelector(".note-card-body");
         if (!body) return;
-        const overflowing = body.scrollHeight > body.clientHeight + 2;
+        const textEl = body.querySelector(".note-card-text");
+        const overflowing = (body.scrollHeight > body.clientHeight + 2)
+          || Boolean(textEl && textEl.scrollHeight > textEl.clientHeight + 2);
         updates.push({ card, overflowing });
       });
       updates.forEach(({ card, overflowing }) => {
@@ -5890,7 +5943,7 @@ class NoteApp {
         })()}
         <div class="note-card-footer">
           <span>${dateString}</span>
-          ${note.pinned ? `<span title="Pinned"><i class="fa-solid fa-thumbtack" style="color:var(--primary);"></i></span>` : ""}
+          ${note.pinned ? `<span title="Pinned" style="color:var(--primary);display:inline-flex;align-items:center;"><svg class="codev-ui-svg" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></span>` : ""}
         </div>
       `;
     }
@@ -5955,9 +6008,12 @@ class NoteApp {
       const ico = this.menuSelectNote.querySelector("i");
       if (ico) ico.className = isSel ? "fa-solid fa-circle-check" : "fa-regular fa-circle-check";
     }
-    const noteImage = this.notes.find(note => note.id === noteId)?.attachments?.find(item => item.type === "image");
+    const noteObj = this.notes.find(note => note.id === noteId);
+    const noteImgs = noteObj?.attachments?.filter(item => item.type === "image") || [];
+    const noteImage = noteImgs[0] || null;
     this.activeContextMenuImgSrc = imgSrc || noteImage?.dataUrl || (noteImage ? `media:${noteImage.id}` : null);
     if (this.menuCopyImg) this.menuCopyImg.hidden = !this.activeContextMenuImgSrc;
+    if (this.menuCopyAllImgs) this.menuCopyAllImgs.hidden = noteImgs.length <= 1;
     if (triggerBtn) {
       const rect = triggerBtn.getBoundingClientRect();
       const isRtl = this.currentLanguage === "ar";
@@ -6024,9 +6080,11 @@ class NoteApp {
     let objectUrl = null;
     try {
       if (src?.startsWith("media:")) {
-        const blob = await this.getMediaBlob(src.slice(6));
-        if (blob) {
-          objectUrl = URL.createObjectURL(blob);
+        const stored = await this.getMediaBlob(src.slice(6));
+        if (typeof stored === "string") {
+          src = stored;
+        } else if (stored) {
+          objectUrl = URL.createObjectURL(stored);
           src = objectUrl;
         }
       }
@@ -6053,6 +6111,57 @@ class NoteApp {
       this.showToast(this.t("imageCopyFailed"));
     } finally {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async copyAllContextImages(noteId) {
+    const note = this.notes.find(n => n.id === noteId);
+    const imgs = note?.attachments?.filter(a => a.type === "image") || [];
+    if (!imgs.length || !navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+      this.showToast(this.t("imageCopyFailed"));
+      return;
+    }
+    if (imgs.length === 1) {
+      const s = await this.resolveAttachmentSource(imgs[0]);
+      await this.copyImageToClipboard(s);
+      return;
+    }
+    try {
+      const sources = (await Promise.all(imgs.map(att => this.resolveAttachmentSource(att)))).filter(Boolean);
+      const loaded = await Promise.all(sources.map(src => new Promise((resolve) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      }))).then(list => list.filter(Boolean));
+      if (!loaded.length) throw new Error("No images");
+      const cols = Math.ceil(Math.sqrt(loaded.length));
+      const rows = Math.ceil(loaded.length / cols);
+      const tileSize = 420;
+      const gap = 12;
+      const canvas = document.createElement("canvas");
+      canvas.width = cols * tileSize + (cols + 1) * gap;
+      canvas.height = rows * tileSize + (rows + 1) * gap;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      loaded.forEach((im, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const x = gap + c * (tileSize + gap);
+        const y = gap + r * (tileSize + gap);
+        const ratio = Math.min(tileSize / (im.naturalWidth || 1), tileSize / (im.naturalHeight || 1));
+        const w = (im.naturalWidth || tileSize) * ratio;
+        const h = (im.naturalHeight || tileSize) * ratio;
+        ctx.drawImage(im, x + (tileSize - w) / 2, y + (tileSize - h) / 2, w, h);
+      });
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("No blob");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      this.showToast(this.currentLanguage === "ar" ? `تم نسخ ${loaded.length} صور معًا!` : `Copied ${loaded.length} images!`);
+    } catch {
+      this.showToast(this.t("imageCopyFailed"));
     }
   }
 
