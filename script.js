@@ -738,7 +738,7 @@ class NoteApp {
         input.addEventListener(eventName, () => input.removeAttribute("readonly"), { once: true });
       });
     });
-    this.initMediaDB();
+    this._mediaDbReady = this.initMediaDB();
     this.setupAutoFormatting();
     if (localStorage.getItem("note_sidebar_collapsed") === "true" && window.innerWidth > 730) {
       document.body.classList.add("sidebar-collapsed");
@@ -1729,7 +1729,7 @@ class NoteApp {
       }
     });
     this.chatInput?.addEventListener("input", () => {
-      if (this.chatInput.textContent === "" && !this.chatInput.querySelector("hr, ul, ol")) {
+      if (this.chatInput.textContent === "" && !this.chatInput.querySelector("hr, ul, ol, table, pre, blockquote, h1, h2, h3")) {
         this.chatInput.innerHTML = "";
       }
       this.chatInput.style.height = "auto";
@@ -4607,7 +4607,7 @@ class NoteApp {
 
       btn.innerHTML = `
         <div class="category-nav-left" title="${this.escapeHtml(cat)}">
-          <i class="${this.chatMode ? "fa-regular fa-comment" : "fa-regular fa-folder"} category-folder-icon" aria-hidden="true"></i>
+          <svg class="codev-ui-svg category-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
           <span>${this.escapeHtml(cat)}</span>
         </div>
         <div class="category-nav-right">
@@ -4679,6 +4679,7 @@ class NoteApp {
     if (!this.chatAttachmentsPreview) return;
     this.chatAttachmentsPreview.innerHTML = "";
     this.chatAttachmentsPreview.hidden = this.chatPendingAttachments.length === 0;
+    this.bindHorizontalWheel(this.chatAttachmentsPreview);
     this.chatPendingAttachments.forEach((att, idx) => {
       if (att.type === "image" && att.dataUrl) {
         const tile = document.createElement("div");
@@ -5111,11 +5112,12 @@ class NoteApp {
       });
     }
 
-    if (this.contentBody && (this._forceChatScroll || wasNearBottom)) {
-      this.contentBody.scrollTop = this.contentBody.scrollHeight;
+    if (this.chatMessages && (this._forceChatScroll || wasNearBottom)) {
+      this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
     }
     this._forceChatScroll = false;
     this.hydrateLazyMedia(this.chatMessages);
+    this.chatMessages?.querySelectorAll(".chat-bubble-gallery").forEach(g => this.bindHorizontalWheel(g));
   }
 
   jumpToChatBubble(noteId) {
@@ -5268,13 +5270,7 @@ class NoteApp {
     document.body.classList.toggle("chat-mode-active", isChatView);
     const railCatSvg = this.railCategoriesBtn?.querySelector(".category-folder-icon");
     if (railCatSvg) {
-      railCatSvg.innerHTML = isChatView
-        ? '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
-        : '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
-    }
-    if (this._prevChatIconState !== isChatView) {
-      this._prevChatIconState = isChatView;
-      this.renderCategoriesNav();
+      railCatSvg.innerHTML = '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
     }
     if (libraryMode) {
       list = [];
@@ -5315,13 +5311,7 @@ class NoteApp {
     document.body.classList.toggle("chat-mode-active", isChatView);
     const railCatSvg = this.railCategoriesBtn?.querySelector(".category-folder-icon");
     if (railCatSvg) {
-      railCatSvg.innerHTML = isChatView
-        ? '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
-        : '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
-    }
-    if (this._prevChatIconState !== isChatView) {
-      this._prevChatIconState = isChatView;
-      this.renderCategoriesNav();
+      railCatSvg.innerHTML = '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
     }
     if (libraryMode) {
       this.contentBody?.classList.remove("is-empty");
@@ -5392,6 +5382,30 @@ class NoteApp {
       this.notesGrid.appendChild(card);
     });
     this.hydrateLazyMedia(this.notesGrid);
+    requestAnimationFrame(() => {
+      const updates = [];
+      this.notesGrid?.querySelectorAll(".note-card").forEach(card => {
+        const body = card.querySelector(".note-card-body");
+        if (!body) return;
+        const overflowing = body.scrollHeight > body.clientHeight + 2;
+        updates.push({ card, overflowing });
+      });
+      updates.forEach(({ card, overflowing }) => {
+        let hint = card.querySelector(".note-card-more-hint");
+        if (overflowing && !hint) {
+          const footer = card.querySelector(".note-card-footer");
+          if (footer) {
+            hint = document.createElement("div");
+            hint.className = "note-card-more-hint";
+            hint.setAttribute("aria-hidden", "true");
+            hint.textContent = "...";
+            footer.before(hint);
+          }
+        } else if (!overflowing && hint) {
+          hint.remove();
+        }
+      });
+    });
   }
 
   async downloadAttachmentItem(attachment) {
@@ -5866,8 +5880,14 @@ class NoteApp {
         <div class="note-card-body">
           ${this.renderCardAttachments(note)}
           <div class="note-card-text">${this.formatNoteContent(note.content || "")}</div>
-          ${((note.content || "").length > 180 || (note.content || "").split("\n").length > 5) ? '<div class="note-card-more-hint">...</div>' : ''}
         </div>
+        ${(() => {
+          const raw = note.content || "";
+          const lines = raw.split("\n").length;
+          const hasAtt = Array.isArray(note.attachments) && note.attachments.length > 0;
+          const isTrunc = hasAtt ? (raw.length > 75 || lines > 3) : (raw.length > 155 || lines > 5);
+          return isTrunc ? '<div class="note-card-more-hint" aria-hidden="true">...</div>' : "";
+        })()}
         <div class="note-card-footer">
           <span>${dateString}</span>
           ${note.pinned ? `<span title="Pinned"><i class="fa-solid fa-thumbtack" style="color:var(--primary);"></i></span>` : ""}
@@ -6491,7 +6511,7 @@ class NoteApp {
   }
 
   updateTextStats() {
-    if (this.noteContentInput && this.noteContentInput.textContent === "" && !this.noteContentInput.querySelector("hr, ul, ol")) {
+    if (this.noteContentInput && this.noteContentInput.textContent === "" && !this.noteContentInput.querySelector("hr, ul, ol, table, pre, blockquote, h1, h2, h3")) {
       this.noteContentInput.innerHTML = "";
     }
     const text = this.getEditorText(this.noteContentInput) || "";
@@ -7298,15 +7318,37 @@ class NoteApp {
   attachAutoFormatting(editor, onUpdate) {
     if (!editor) return;
 
+    const isAtBlockStart = (range, block) => {
+      if (!range.collapsed) return false;
+      const probe = document.createRange();
+      probe.selectNodeContents(block);
+      probe.setEnd(range.startContainer, range.startOffset);
+      return probe.toString().length === 0;
+    };
+
+    const unwrapBlockToDiv = (block, sel) => {
+      const div = document.createElement("div");
+      while (block.firstChild) div.appendChild(block.firstChild);
+      if (!div.firstChild) div.appendChild(document.createElement("br"));
+      block.replaceWith(div);
+      const r = document.createRange();
+      r.setStart(div, 0);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    };
+
     editor.addEventListener("keydown", (e) => {
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount) return;
       const range = sel.getRangeAt(0);
+      if (!editor.contains(range.startContainer)) return;
       const anchorEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
       const li = anchorEl?.closest("li");
       const list = li?.closest("ul, ol");
+      const headingOrQuote = !li ? anchorEl?.closest("h1, h2, h3, blockquote") : null;
 
-      if (e.key === "Enter" && e.shiftKey && li && list) {
+      if (e.key === "Enter" && e.shiftKey && li && list && editor.contains(li)) {
         e.preventDefault();
         e.stopPropagation();
         const newLi = document.createElement("li");
@@ -7322,42 +7364,58 @@ class NoteApp {
         return;
       }
 
-      if (e.key === "Enter" && !e.shiftKey && !li) {
-        const headingOrQuote = anchorEl?.closest("h1, h2, h3, blockquote");
-        if (headingOrQuote && editor.contains(headingOrQuote)) {
-          const atEnd = range.collapsed && range.startOffset === (range.startContainer.textContent?.length || 0);
-          if (atEnd || headingOrQuote.textContent.trim() === "") {
-            e.preventDefault();
-            const nextDiv = document.createElement("div");
-            nextDiv.appendChild(document.createElement("br"));
-            headingOrQuote.after(nextDiv);
-            const r = document.createRange();
-            r.setStart(nextDiv, 0);
-            r.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(r);
-            if (onUpdate) onUpdate();
-            return;
-          }
+      if (e.key === "Enter" && !e.shiftKey && headingOrQuote && editor.contains(headingOrQuote)) {
+        const probeAfter = document.createRange();
+        probeAfter.selectNodeContents(headingOrQuote);
+        probeAfter.setStart(range.endContainer, range.endOffset);
+        const atEnd = range.collapsed && probeAfter.toString().length === 0;
+        if (atEnd || headingOrQuote.textContent.trim() === "") {
+          e.preventDefault();
+          const nextDiv = document.createElement("div");
+          nextDiv.appendChild(document.createElement("br"));
+          headingOrQuote.after(nextDiv);
+          const r = document.createRange();
+          r.setStart(nextDiv, 0);
+          r.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(r);
+          if (onUpdate) onUpdate();
+          return;
         }
       }
 
-      if (e.key === "Backspace" && range.collapsed && li && list) {
-        const atStartOfLi = range.startOffset === 0 && (
-          range.startContainer === li || range.startContainer === li.firstChild ||
-          (li.firstChild?.nodeType === 3 && range.startContainer === li.firstChild)
-        );
-        if (atStartOfLi) {
+      if (e.key === "Backspace" && range.collapsed) {
+        if (headingOrQuote && editor.contains(headingOrQuote) && isAtBlockStart(range, headingOrQuote)) {
+          e.preventDefault();
+          unwrapBlockToDiv(headingOrQuote, sel);
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        if (li && list && editor.contains(li) && isAtBlockStart(range, li)) {
           e.preventDefault();
           const div = document.createElement("div");
           while (li.firstChild) div.appendChild(li.firstChild);
           if (!div.firstChild) div.appendChild(document.createElement("br"));
-          const isOnly = list.children.length <= 1;
-          if (isOnly) {
+          if (list.children.length <= 1) {
             list.replaceWith(div);
-          } else {
+          } else if (li === list.firstElementChild) {
+            list.before(div);
+            li.remove();
+          } else if (li === list.lastElementChild) {
             list.after(div);
             li.remove();
+          } else {
+            const tailList = document.createElement(list.tagName.toLowerCase());
+            let sib = li.nextElementSibling;
+            while (sib) {
+              const next = sib.nextElementSibling;
+              tailList.appendChild(sib);
+              sib = next;
+            }
+            li.remove();
+            list.after(div);
+            if (tailList.children.length) div.after(tailList);
           }
           const r = document.createRange();
           r.setStart(div, 0);
@@ -7370,90 +7428,129 @@ class NoteApp {
     });
 
     editor.addEventListener("input", (e) => {
-      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol, table, pre, blockquote")) {
+      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol, table, pre, blockquote, h1, h2, h3")) {
         editor.innerHTML = "";
         return;
       }
-      if (e && e.data && e.data !== " " && e.data !== "-") return;
+      const inputType = e?.inputType || "";
+      if (inputType.startsWith("delete") || inputType.startsWith("history")) return;
+      const typedChar = e?.data;
+      if (typedChar !== " " && typedChar !== "\u00A0" && typedChar !== "-") return;
+
       const sel = window.getSelection();
-      if (sel && sel.rangeCount && sel.isCollapsed) {
-        const range = sel.getRangeAt(0);
-        const node = range.startContainer;
-        if (node.nodeType === 3) {
-          const parentBlock = node.parentElement?.closest("div, p, h1, h2, h3, li, blockquote") || editor;
-          const inList = parentBlock.tagName === "LI";
-          const rawBefore = node.textContent.slice(0, range.startOffset);
-          const lastNl = rawBefore.lastIndexOf("\n");
-          const isFirstTextInBlock = lastNl !== -1 || !node.previousSibling || (parentBlock === editor && node.previousSibling.nodeName === "BR");
-          const textBefore = lastNl === -1 ? rawBefore : rawBefore.slice(lastNl + 1);
-          if (isFirstTextInBlock && !inList) {
-            let cmd = null;
-            let cmdVal = null;
-            let charsToRemove = 0;
-            if (textBefore === "- " || textBefore === "* ") {
-              cmd = "insertUnorderedList";
-              charsToRemove = 2;
-            } else if (textBefore === "1. ") {
-              cmd = "insertOrderedList";
-              charsToRemove = 3;
-            } else if (textBefore === "> ") {
-              cmd = "formatBlock"; cmdVal = "blockquote"; charsToRemove = 2;
-            } else if (textBefore === "### ") {
-              cmd = "formatBlock"; cmdVal = "h3"; charsToRemove = 4;
-            } else if (textBefore === "## ") {
-              cmd = "formatBlock"; cmdVal = "h2"; charsToRemove = 3;
-            } else if (textBefore === "# ") {
-              cmd = "formatBlock"; cmdVal = "h1"; charsToRemove = 2;
-            } else if (textBefore === "---") {
-              cmd = "insertHTML"; cmdVal = '<hr class="note-content-divider" /><div><br></div>'; charsToRemove = 3;
-            }
-            if (cmd) {
-              const delRange = document.createRange();
-              delRange.setStart(node, Math.max(0, range.startOffset - charsToRemove));
-              delRange.setEnd(node, range.startOffset);
-              delRange.deleteContents();
-              if (parentBlock !== editor && cmd !== "insertHTML") {
-                sel.removeAllRanges();
-                sel.addRange(delRange);
-                document.execCommand(cmd, false, cmdVal);
-              } else {
-                let insertedEl;
-                let focusTarget;
-                if (cmd === "insertUnorderedList" || cmd === "insertOrderedList") {
-                  insertedEl = document.createElement(cmd === "insertUnorderedList" ? "ul" : "ol");
-                  const li = document.createElement("li");
-                  li.appendChild(document.createElement("br"));
-                  insertedEl.appendChild(li);
-                  focusTarget = li;
-                } else if (cmd === "formatBlock") {
-                  insertedEl = document.createElement(cmdVal);
-                  if (cmdVal === "blockquote") insertedEl.className = "note-quote";
-                  insertedEl.appendChild(document.createElement("br"));
-                  focusTarget = insertedEl;
-                } else {
-                  const hr = document.createElement("hr");
-                  hr.className = "note-content-divider";
-                  const nextDiv = document.createElement("div");
-                  nextDiv.appendChild(document.createElement("br"));
-                  delRange.insertNode(nextDiv);
-                  delRange.insertNode(hr);
-                  focusTarget = nextDiv;
-                }
-                if (insertedEl) delRange.insertNode(insertedEl);
-                const caret = document.createRange();
-                caret.setStart(focusTarget, 0);
-                caret.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(caret);
-              }
-              if (onUpdate) onUpdate();
-            }
-          }
+      if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      const node = range.startContainer;
+      if (node.nodeType !== 3) return;
+
+      const parentBlock = node.parentElement?.closest("div, p, h1, h2, h3, li, blockquote") || editor;
+      if (parentBlock.tagName === "LI" || parentBlock.tagName === "BLOCKQUOTE" || /^H[1-3]$/.test(parentBlock.tagName)) return;
+
+      const rawBefore = node.textContent.slice(0, range.startOffset).replace(/\u00A0/g, " ");
+      const lastNl = rawBefore.lastIndexOf("\n");
+      const prevSib = node.previousSibling;
+      const afterBlockSib = prevSib && prevSib.nodeType === 1 && /^(BR|DIV|P|UL|OL|BLOCKQUOTE|HR|H1|H2|H3|PRE)$/.test(prevSib.tagName);
+      const isFirstTextInBlock = lastNl !== -1 || !prevSib || (parentBlock === editor && afterBlockSib);
+      const textBefore = lastNl === -1 ? rawBefore : rawBefore.slice(lastNl + 1);
+      if (!isFirstTextInBlock) return;
+
+      let cmd = null;
+      let cmdVal = null;
+      let charsToRemove = 0;
+      if (textBefore === "- " || textBefore === "* ") {
+        cmd = "insertUnorderedList"; charsToRemove = 2;
+      } else if (textBefore === "1. ") {
+        cmd = "insertOrderedList"; charsToRemove = 3;
+      } else if (textBefore === "> ") {
+        cmd = "formatBlock"; cmdVal = "blockquote"; charsToRemove = 2;
+      } else if (textBefore === "### ") {
+        cmd = "formatBlock"; cmdVal = "h3"; charsToRemove = 4;
+      } else if (textBefore === "## ") {
+        cmd = "formatBlock"; cmdVal = "h2"; charsToRemove = 3;
+      } else if (textBefore === "# ") {
+        cmd = "formatBlock"; cmdVal = "h1"; charsToRemove = 2;
+      } else if (textBefore === "---") {
+        cmd = "insertHTML"; cmdVal = "hr"; charsToRemove = 3;
+      }
+      if (!cmd) return;
+
+      const delRange = document.createRange();
+      delRange.setStart(node, Math.max(0, range.startOffset - charsToRemove));
+      delRange.setEnd(node, range.startOffset);
+      delRange.deleteContents();
+
+      const buildTargetBlock = () => {
+        if (cmd === "insertUnorderedList" || cmd === "insertOrderedList") {
+          const listEl = document.createElement(cmd === "insertUnorderedList" ? "ul" : "ol");
+          const item = document.createElement("li");
+          listEl.appendChild(item);
+          return { outer: listEl, target: item };
         }
+        const blk = document.createElement(cmdVal);
+        if (cmdVal === "blockquote") blk.className = "note-quote";
+        return { outer: blk, target: blk };
+      };
+
+      const canReplaceWholeBlock = parentBlock !== editor && cmd !== "insertHTML" && (() => {
+        const probePre = document.createRange();
+        probePre.selectNodeContents(parentBlock);
+        probePre.setEnd(delRange.startContainer, delRange.startOffset);
+        if (probePre.toString().replace(/\u00A0/g, "").trim() !== "") return false;
+        const brs = [...parentBlock.querySelectorAll("br")].filter(br => br !== parentBlock.lastChild);
+        return brs.length === 0;
+      })();
+
+      if (canReplaceWholeBlock) {
+        const { outer, target } = buildTargetBlock();
+        while (parentBlock.firstChild) target.appendChild(parentBlock.firstChild);
+        if (!target.firstChild || (target.childNodes.length === 1 && target.firstChild.nodeType === 3 && target.firstChild.textContent === "")) {
+          target.innerHTML = "<br>";
+        }
+        parentBlock.replaceWith(outer);
+        const caret = document.createRange();
+        if (target.firstChild && target.firstChild.nodeType === 3) {
+          caret.setStart(target.firstChild, 0);
+        } else {
+          caret.setStart(target, 0);
+        }
+        caret.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(caret);
+      } else if (cmd === "insertHTML") {
+        const hr = document.createElement("hr");
+        hr.className = "note-content-divider";
+        const nextDiv = document.createElement("div");
+        nextDiv.appendChild(document.createElement("br"));
+        if (parentBlock !== editor && parentBlock.textContent.trim() === "") {
+          parentBlock.replaceWith(hr);
+          hr.after(nextDiv);
+        } else {
+          delRange.insertNode(nextDiv);
+          delRange.insertNode(hr);
+        }
+        const caret = document.createRange();
+        caret.setStart(nextDiv, 0);
+        caret.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(caret);
+      } else {
+        const { outer, target } = buildTargetBlock();
+        const afterCaretRange = document.createRange();
+        afterCaretRange.setStart(delRange.endContainer, delRange.endOffset);
+        if (node.nodeType === 3) {
+          afterCaretRange.setEnd(node, node.textContent.length);
+          const frag = afterCaretRange.extractContents();
+          target.appendChild(frag);
+        }
+        if (!target.textContent && !target.querySelector("br")) target.appendChild(document.createElement("br"));
+        delRange.insertNode(outer);
+        const caret = document.createRange();
+        caret.setStart(target, 0);
+        caret.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(caret);
       }
-      if (editor.textContent === "" && !editor.querySelector("hr, ul, ol, table, pre, blockquote")) {
-        editor.innerHTML = "";
-      }
+      if (onUpdate) onUpdate();
     });
   }
 
@@ -8095,6 +8192,7 @@ class NoteApp {
         req.onsuccess = (e) => {
           this.mediaDB = e.target.result;
           resolve(this.mediaDB);
+          this.hydrateLazyMedia(document);
         };
         req.onerror = () => resolve(null);
       } catch (e) {
@@ -8103,7 +8201,10 @@ class NoteApp {
     });
   }
 
-  saveMediaBlob(id, dataUrl) {
+  async saveMediaBlob(id, dataUrl) {
+    if (this._mediaDbReady && !this.mediaDB) {
+      await this._mediaDbReady;
+    }
     return new Promise((resolve) => {
       if (!this.mediaDB) {
         try { localStorage.setItem("media_" + id, dataUrl); } catch(e) {}
@@ -8122,20 +8223,26 @@ class NoteApp {
     });
   }
 
-  getMediaBlob(id) {
+  async getMediaBlob(id) {
+    if (this._mediaDbReady && !this.mediaDB) {
+      await this._mediaDbReady;
+    }
     return new Promise((resolve) => {
+      const fromLs = () => {
+        try { return localStorage.getItem("media_" + id); } catch { return null; }
+      };
       if (!this.mediaDB) {
-        resolve(localStorage.getItem("media_" + id));
+        resolve(fromLs());
         return;
       }
       try {
         const tx = this.mediaDB.transaction("attachments", "readonly");
         const store = tx.objectStore("attachments");
         const req = store.get(id);
-        req.onsuccess = () => resolve(req.result ? req.result.data : null);
-        req.onerror = () => resolve(null);
+        req.onsuccess = () => resolve((req.result && req.result.data) || fromLs());
+        req.onerror = () => resolve(fromLs());
       } catch (e) {
-        resolve(null);
+        resolve(fromLs());
       }
     });
   }
@@ -8182,16 +8289,31 @@ class NoteApp {
 
     this.editorAttachmentsStrip.style.display = "flex";
     this.editorAttachmentsStrip.innerHTML = "";
+    this.bindHorizontalWheel(this.editorAttachmentsStrip);
 
     this.currentAttachments.forEach((att) => {
-      if (att.type === "image" && att.dataUrl) {
+      if (att.type === "image") {
         const tile = document.createElement("div");
         tile.className = "att-thumb-tile";
-        tile.innerHTML = `<img src="${att.dataUrl}" alt="${this.escapeHtml(att.name || "thumb")}" /><button type="button" class="att-thumb-remove" title="Remove">&times;</button>`;
-        tile.querySelector(".att-thumb-remove").addEventListener("click", (e) => {
+        const img = document.createElement("img");
+        img.alt = att.name || "thumb";
+        if (att.dataUrl) {
+          img.src = att.dataUrl;
+        } else {
+          img.className = "att-img-loading";
+          img.dataset.lazyAttId = String(att.id);
+          if (this.editingNoteId) img.dataset.lazyNoteId = String(this.editingNoteId);
+        }
+        const remBtn = document.createElement("button");
+        remBtn.type = "button";
+        remBtn.className = "att-thumb-remove";
+        remBtn.title = "Remove";
+        remBtn.innerHTML = "&times;";
+        remBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           this.removeEditorAttachment(att.id);
         });
+        tile.append(img, remBtn);
         tile.addEventListener("click", () => this.openAttachmentLightbox(att));
         this.editorAttachmentsStrip.appendChild(tile);
         return;
@@ -8225,6 +8347,19 @@ class NoteApp {
 
       this.editorAttachmentsStrip.appendChild(chip);
     });
+    this.hydrateLazyMedia(this.editorAttachmentsStrip);
+  }
+
+  bindHorizontalWheel(el) {
+    if (!el || el.dataset.hWheelBound === "1") return;
+    el.dataset.hWheelBound = "1";
+    el.addEventListener("wheel", (e) => {
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
   }
 
   removeEditorAttachment(id) {
@@ -8474,7 +8609,9 @@ class NoteApp {
   hydrateLazyMedia(rootEl) {
     if (!rootEl) return;
     const findAtt = (noteId, attId) => {
-      const note = this.notes.find(n => String(n.id) === String(noteId));
+      const fromCurrent = (this.currentAttachments || []).find(a => String(a.id) === String(attId));
+      if (fromCurrent) return fromCurrent;
+      const note = noteId ? this.notes.find(n => String(n.id) === String(noteId)) : null;
       return note?.attachments?.find(a => String(a.id) === String(attId)) || null;
     };
 
