@@ -5665,21 +5665,22 @@ body[data-theme="dark"] {
 .rail-auth {
   position: relative;
   display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: #c5c5c5;
+  font-size: 0.98rem;
   cursor: pointer;
 }
 
 .rail-brand img {
-  width: 31px;
-  height: 31px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
 
@@ -6832,8 +6833,8 @@ body.sidebar-resizing .sidebar-resize-handle::after {
   text-shadow: 0 1px 3px rgba(0,0,0,.55);
 }
 .new-note-action .square-pen-icon,
-.rail-action .square-pen-icon { width: 20px; height: 20px; stroke-width: 1.9; color: #c8c8c8; }
-.rail-action .library-nav-icon { width: 19px; height: 19px; stroke-width: 1.8; }
+.rail-action .square-pen-icon { width: 17px; height: 17px; stroke-width: 1.85; color: #c8c8c8; }
+.rail-action .library-nav-icon { width: 17px; height: 17px; stroke-width: 1.8; }
 .rail-action.active { background: #1c1c1c; color: #f2f2f2; }
 .new-note-action:hover .square-pen-icon,
 .rail-action:hover .square-pen-icon { color: #dedede; }
@@ -7059,9 +7060,9 @@ html[dir="rtl"] .empty-state h3 {
   max-width: min(82%, 640px);
   padding: 11px 15px;
   border-radius: 18px;
-  background: #1f1f23;
+  background: #141418;
   color: #f4f4f5;
-  border: 1px solid #2b2b31;
+  border: 1px solid #22222a;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -7069,8 +7070,8 @@ html[dir="rtl"] .empty-state h3 {
   transition: border-color .15s ease, background-color .15s ease;
 }
 .chat-bubble:hover {
-  border-color: #3f3f46;
-  background: #25252a;
+  border-color: #32323c;
+  background: #18181d;
 }
 .chat-bubble-title {
   font-weight: 700;
@@ -7712,7 +7713,7 @@ html[dir="rtl"] #editorModal .editor-textarea {
   stroke-width: 1.9;
 }
 body.chat-mode-active .content-body {
-  padding: 64px 24px 0 !important;
+  padding: 20px 24px 0 !important;
   overflow: hidden !important;
   display: flex;
   flex-direction: column;
@@ -8261,10 +8262,11 @@ body[data-theme="light"] .tft-drop-item:hover { background: #f4f4f5; }
   color: #fff;
 }
 
-/* ChatGPT-Style Account Menu Dropdown (strictly bounded inside sidebar & rail viewport) */
+/* Account Menu Dropdown (compact width + email ellipsis) */
 .user-profile-dropdown.chatgpt-account-menu {
-  width: 100%;
-  max-width: 100%;
+  width: 226px !important;
+  min-width: 226px !important;
+  max-width: min(226px, calc(100vw - 24px)) !important;
   box-sizing: border-box;
   padding: 8px;
   border-radius: 16px;
@@ -8274,9 +8276,22 @@ body[data-theme="light"] .tft-drop-item:hover { background: #f4f4f5; }
   z-index: 1800 !important;
 }
 .user-profile-dropdown.rail-anchored.chatgpt-account-menu {
-  width: 256px !important;
+  width: 226px !important;
   max-width: calc(100vw - 74px) !important;
   z-index: 1800 !important;
+}
+.user-dropdown-info {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.user-dropdown-name,
+.user-dropdown-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: block;
 }
 body[data-theme="light"] .user-profile-dropdown.chatgpt-account-menu {
   background: #ffffff;
@@ -8659,15 +8674,15 @@ body.multi-select-active .chat-bubble {
   padding-inline-start: 38px;
 }
 
-/* Chat Mode Refinements (ChatGPT Typography, Bottom Clearance, Quick Actions, Pinned Anchor) */
+/* Chat Mode Refinements */
 .chat-messages {
-  padding-bottom: 112px !important;
+  padding-bottom: 18px !important;
 }
 .chat-bubble {
   padding: 10px 14px;
   border-radius: 18px;
-  background: #212126;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141418;
+  border: 1px solid #22222a;
 }
 .chat-bubble-title {
   font-size: 0.89rem;
@@ -8879,8 +8894,19 @@ body[data-theme="light"] .note-table th {
   left: auto;
   z-index: 9500;
   min-width: 195px;
-  max-height: 260px;
+  max-height: 380px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.library-folder-menu::-webkit-scrollbar,
+.bulk-folder-menu::-webkit-scrollbar { width: 5px; }
+.library-folder-menu::-webkit-scrollbar-track,
+.bulk-folder-menu::-webkit-scrollbar-track { background: transparent; }
+.library-folder-menu::-webkit-scrollbar-thumb,
+.bulk-folder-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
 }
 .library-folder-option.active {
   background: rgba(225, 29, 72, 0.18);
@@ -8938,8 +8964,16 @@ body[data-theme="light"] .note-table th {
 .note-card-text {
   max-height: 150px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+.note-card-more-hint {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
 }
 
 /* Horizontal Scroll Carousel Edge Fade Shadow */
@@ -9896,4 +9930,59 @@ html[dir="rtl"] .chat-bubble-gallery {
 .playlist-picker-item.is-member {
   border-color: rgba(225, 29, 72, 0.5);
   background: rgba(225, 29, 72, 0.14);
+}
+.playlist-new-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(225, 29, 72, 0.45);
+  background: rgba(225, 29, 72, 0.08);
+  color: #fb7185;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.playlist-new-toggle-btn:hover { background: rgba(225, 29, 72, 0.16); }
+.library-playlist-new-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 205px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.library-playlist-new-card:hover {
+  border-color: #fb7185;
+  background: rgba(225, 29, 72, 0.08);
+  color: #fff;
+}
+.library-playlist-new-card i { font-size: 1.5rem; color: #fb7185; }
+.editor-insert-wrap { position: relative; display: inline-flex; }
+.editor-insert-menu {
+  bottom: calc(100% + 10px);
+  inset-inline-start: 0;
+  min-width: 175px;
+}
+/* Mobile Always-Visible Actions (No Hover Required) */
+@media (max-width: 730px), (hover: none) {
+  .chat-bubble-below-meta,
+  .note-actions-inline,
+  .library-media-actions,
+  .cat-menu-toggle {
+    opacity: 1 !important;
+  }
 }

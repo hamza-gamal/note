@@ -13,6 +13,10 @@ const TRANSLATIONS = {
     views: "Views",
     allNotes: "All Notes",
     starredNotes: "Starred",
+    pinnedNotes: "Pinned",
+    insertBlockTitle: "Insert",
+    uploadMedia: "Upload",
+    addToNewPlaylist: "Add to new playlist",
     categories: "Folders",
     actions: "Actions",
     exportBackup: "Backup Notes (JSON)",
@@ -289,7 +293,7 @@ const TRANSLATIONS = {
     profileSubtitle: "Manage your account details.",
     emailLabel: "Email",
     chatModeTitle: "Chat Mode",
-    chatModeDesc: "View each category as a continuous conversation with yourself.",
+    chatModeDesc: "View your notes and folders as a continuous interactive conversation.",
     chatPlaceholder: "Write a note...",
     chatWelcomeTitle: "What would you like to note?",
     chatWelcomeDescription: "Your notes everywhere — real-time cloud sync, Codev AI built-in, and offline ready.",
@@ -317,6 +321,10 @@ const TRANSLATIONS = {
     views: "طرق العرض",
     allNotes: "كل الملاحظات",
     starredNotes: "المميزة بنجمة",
+    pinnedNotes: "المثبتة",
+    insertBlockTitle: "إدراج",
+    uploadMedia: "رفع ملف",
+    addToNewPlaylist: "إضافة لقائمة جديدة",
     categories: "المجلدات",
     actions: "الإجراءات",
     exportBackup: "نسخ احتياطي (JSON)",
@@ -593,7 +601,7 @@ const TRANSLATIONS = {
     profileSubtitle: "إدارة بيانات حسابك.",
     emailLabel: "البريد الإلكتروني",
     chatModeTitle: "وضع المحادثة",
-    chatModeDesc: "اعرض كل تصنيف كمحادثة متواصلة مع نفسك مثل شات جي بي تي.",
+    chatModeDesc: "اعرض ملاحظاتك ومجلداتك كمحادثة تفاعلية متصلة.",
     chatPlaceholder: "اكتب ملاحظة...",
     chatWelcomeTitle: "ما الذي تود تدوينه؟",
     chatWelcomeDescription: "ملاحظاتك معك في كل مكان — مزامنة سحابية لحظية، مدعومة بـ Codev AI، وتعمل أوفلاين.",
@@ -1546,13 +1554,14 @@ class NoteApp {
     this.miniPlayerCloseBtn = document.getElementById("miniPlayerCloseBtn");
     this.resetShortcutsBtn = document.getElementById("resetShortcutsBtn");
     this.newNoteShortcutHint = document.getElementById("newNoteShortcutHint");
-    this.chatActiveFolderName = document.getElementById("chatActiveFolderName");
-    this.chatPinnedToggleBtn = document.getElementById("chatPinnedToggleBtn");
-    this.chatPinnedCountText = document.getElementById("chatPinnedCountText");
-    this.chatPinnedDropdown = document.getElementById("chatPinnedDropdown");
-    this.headerSyncPill = document.getElementById("headerSyncPill");
-    this.headerSyncIcon = document.getElementById("headerSyncIcon");
-    this.headerSyncText = document.getElementById("headerSyncText");
+    this.railPinnedBtn = document.getElementById("railPinnedBtn");
+    this.navPinnedBtn = document.getElementById("navPinnedBtn");
+    this.countPinned = document.getElementById("countPinned");
+    this.editorInsertBtn = document.getElementById("editorInsertBtn");
+    this.editorInsertMenu = document.getElementById("editorInsertMenu");
+    this.chatInsertTableBtn = document.getElementById("chatInsertTableBtn");
+    this.chatInsertListBtn = document.getElementById("chatInsertListBtn");
+    this.chatInsertCodeBtn = document.getElementById("chatInsertCodeBtn");
     this.installAppBtn = document.getElementById("installAppBtn");
     this.libraryNewPlaylistBtn = document.getElementById("libraryNewPlaylistBtn");
     this.libraryFolderWrap = document.getElementById("libraryFolderWrap");
@@ -1560,6 +1569,8 @@ class NoteApp {
     this.playlistBackBtn = document.getElementById("playlistBackBtn");
     this.playlistBarTitle = document.getElementById("playlistBarTitle");
     this.playlistPlayAllBtn = document.getElementById("playlistPlayAllBtn");
+    this.playlistUploadBtn = document.getElementById("playlistUploadBtn");
+    this.playlistUploadInput = document.getElementById("playlistUploadInput");
     this.playlistAddItemsBtn = document.getElementById("playlistAddItemsBtn");
     this.playlistShareBtn = document.getElementById("playlistShareBtn");
     this.playlistDeleteBtn = document.getElementById("playlistDeleteBtn");
@@ -1568,6 +1579,7 @@ class NoteApp {
     this.playlistModal = document.getElementById("playlistModal");
     this.playlistModalCloseBtn = document.getElementById("playlistModalCloseBtn");
     this.playlistCreateForm = document.getElementById("playlistCreateForm");
+    this.playlistNewToggleBtn = document.getElementById("playlistNewToggleBtn");
     this.playlistNameInput = document.getElementById("playlistNameInput");
     this.playlistPickerList = document.getElementById("playlistPickerList");
   }
@@ -1594,6 +1606,14 @@ class NoteApp {
     this.searchModal.addEventListener("click", event => {
       if (event.target === this.searchModal) this.closeSearch();
     });
+    this.railPinnedBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.openRailPopover("pinned", this.railPinnedBtn);
+    });
+    this.navPinnedBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.openRailPopover("pinned", this.navPinnedBtn);
+    });
     this.railCategoriesBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       this.openRailPopover("categories", this.railCategoriesBtn);
@@ -1603,8 +1623,12 @@ class NoteApp {
       this.openRailPopover("recents", this.railRecentBtn);
     });
     document.addEventListener("click", (e) => {
-      if (this.railPopover && !this.railPopover.hidden && !this.railPopover.contains(e.target) && !e.target.closest("#railCategoriesBtn, #railRecentBtn")) {
+      if (this.railPopover && !this.railPopover.hidden && !this.railPopover.contains(e.target) && !e.target.closest("#railCategoriesBtn, #railRecentBtn, #railPinnedBtn, #navPinnedBtn")) {
         this.closeRailPopover();
+      }
+      if (this.editorInsertMenu && !this.editorInsertMenu.hidden && !e.target.closest(".editor-insert-wrap")) {
+        this.editorInsertMenu.hidden = true;
+        this.editorInsertBtn?.setAttribute("aria-expanded", "false");
       }
     });
     document.addEventListener("keydown", (e) => {
@@ -1955,29 +1979,45 @@ class NoteApp {
     this.setupMiniPlayerDrag();
     this.lightboxMinimizeBtn?.addEventListener("click", () => this.minimizeLightboxToMiniPlayer());
 
-    // Chat Pinned Title Jump Dropdown Toggle
-    this.chatPinnedToggleBtn?.addEventListener("click", (e) => {
+    // Rich Insert Menus (+ inside Editor & Chat Mode)
+    this.editorInsertBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!this.chatPinnedDropdown) return;
-      const next = this.chatPinnedDropdown.hidden;
-      this.chatPinnedDropdown.hidden = !next;
-      this.chatPinnedToggleBtn.setAttribute("aria-expanded", String(next));
+      if (!this.editorInsertMenu) return;
+      const open = this.editorInsertMenu.hidden;
+      this.editorInsertMenu.hidden = !open;
+      this.editorInsertBtn.setAttribute("aria-expanded", String(open));
     });
-    document.addEventListener("click", (e) => {
-      if (this.chatPinnedDropdown && !this.chatPinnedDropdown.hidden && !e.target.closest("#chatPinnedWrap")) {
-        this.chatPinnedDropdown.hidden = true;
-        this.chatPinnedToggleBtn?.setAttribute("aria-expanded", "false");
-      }
+    this.editorInsertMenu?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-editor-insert]");
+      if (!btn || !this.noteContentInput) return;
+      this.editorInsertMenu.hidden = true;
+      this.editorInsertBtn?.setAttribute("aria-expanded", "false");
+      this.insertBlockAtCursor(this.noteContentInput, btn.dataset.editorInsert);
+    });
+    this.chatInsertTableBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      this.insertBlockAtCursor(this.chatInput, "table");
+    });
+    this.chatInsertListBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      this.insertBlockAtCursor(this.chatInput, "ul");
+    });
+    this.chatInsertCodeBtn?.addEventListener("click", () => {
+      if (this.chatAttachMenu) this.chatAttachMenu.hidden = true;
+      this.insertBlockAtCursor(this.chatInput, "codeblock");
     });
 
-    // Header Sync Pill & PWA Install Prompt
-    this.headerSyncPill?.addEventListener("click", () => {
-      if (!this.currentUser?.firebaseUid) {
-        this.openAuthModal();
-      } else {
-        this.syncWithCloud();
-      }
+    // Playlist Upload & Toggle New Row
+    this.playlistUploadBtn?.addEventListener("click", () => this.playlistUploadInput?.click());
+    this.playlistUploadInput?.addEventListener("change", (e) => this.handlePlaylistUpload(e));
+    this.playlistNewToggleBtn?.addEventListener("click", () => {
+      if (!this.playlistCreateForm) return;
+      const show = this.playlistCreateForm.hidden;
+      this.playlistCreateForm.hidden = !show;
+      if (show) this.playlistNameInput?.focus();
     });
+
+    // PWA Install Prompt
     const isStandalonePwa = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -2035,12 +2075,12 @@ class NoteApp {
       this.playlists.unshift(pl);
       this.savePlaylists();
       if (this.playlistNameInput) this.playlistNameInput.value = "";
+      if (this.playlistCreateForm) this.playlistCreateForm.hidden = true;
       if (this._playlistModalPickingMode) {
         this.renderPlaylistPickerList();
       } else {
         if (this.playlistModal) this.playlistModal.classList.remove("active");
         this.mediaFilter = "playlists";
-        this.activePlaylistId = pl.id;
         this.renderMediaLibrary();
       }
     });
@@ -3808,9 +3848,11 @@ class NoteApp {
   renderCounts() {
     const total = this.notes.length;
     const starred = this.notes.filter(n => n.starred).length;
+    const pinned = this.notes.filter(n => Boolean(n.pinned)).length;
     const locked = this.notes.filter(n => Boolean(n.password)).length;
     this.countAll.textContent = total;
     this.countStarred.textContent = starred;
+    if (this.countPinned) this.countPinned.textContent = pinned;
     if (this.countLocked) {
       this.countLocked.textContent = locked;
     }
@@ -3826,20 +3868,9 @@ class NoteApp {
     this.storageStatsText.classList.toggle("storage-stats-action", showSignIn);
     this.storageStatsText.setAttribute("role", showSignIn ? "button" : "status");
     this.storageStatsText.tabIndex = showSignIn ? 0 : -1;
-    this.updateHeaderSyncBadge?.();
   }
 
-  updateHeaderSyncBadge() {
-    if (!this.headerSyncPill || !this.headerSyncText) return;
-    const isSignedIn = Boolean(this.currentUser?.firebaseUid);
-    this.headerSyncPill.classList.toggle("is-synced", isSignedIn);
-    if (this.headerSyncIcon) {
-      this.headerSyncIcon.className = isSignedIn ? "fa-solid fa-cloud" : "fa-solid fa-cloud-arrow-up";
-    }
-    this.headerSyncText.textContent = isSignedIn
-      ? (this.isCloudSyncing ? this.t("cloudSyncing") : this.t("syncActiveCloud"))
-      : this.t("syncAvailableGuest");
-  }
+  updateHeaderSyncBadge() {}
 
   closeRailPopover() {
     if (!this.railPopover) return;
@@ -3847,6 +3878,8 @@ class NoteApp {
     this.railPopover.dataset.mode = "";
     this.railCategoriesBtn?.setAttribute("aria-expanded", "false");
     this.railRecentBtn?.setAttribute("aria-expanded", "false");
+    this.railPinnedBtn?.setAttribute("aria-expanded", "false");
+    this.navPinnedBtn?.setAttribute("aria-expanded", "false");
   }
 
   openRailPopover(mode, triggerEl) {
@@ -3862,12 +3895,52 @@ class NoteApp {
 
     const title = document.createElement("div");
     title.className = "rail-popover-title";
-    title.textContent = this.t(mode === "categories" ? "categories" : "recent");
+    title.textContent = this.t(mode === "categories" ? "categories" : mode === "pinned" ? "pinnedNotes" : "recent");
 
     const list = document.createElement("div");
     list.className = "rail-popover-list";
 
-    if (mode === "categories") {
+    if (mode === "pinned") {
+      const pinnedNotes = [...this.notes]
+        .filter(n => n.pinned)
+        .sort((a, b) => this.timestampMillis(b.updatedAt || b.createdAt) - this.timestampMillis(a.updatedAt || a.createdAt));
+      if (!pinnedNotes.length) {
+        const empty = document.createElement("div");
+        empty.className = "rail-popover-empty";
+        empty.textContent = this.currentLanguage === "ar" ? "لا توجد ملاحظات مثبتة" : "No pinned notes";
+        list.appendChild(empty);
+      } else {
+        pinnedNotes.forEach(note => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rail-popover-item";
+          const txt = note.password && !note._unlocked
+            ? this.t("lockedNoteHiddenTitle")
+            : ((note.title && note.title !== "Untitled" ? note.title : note.content) || this.t("noteTitlePlaceholder")).trim().slice(0, 44);
+          btn.innerHTML = `<i class="fa-solid fa-thumbtack" style="color:var(--primary);font-size:0.78rem;" aria-hidden="true"></i><span class="rail-popover-label">${this.escapeHtml(txt)}</span>`;
+          btn.addEventListener("click", () => {
+            this.closeRailPopover();
+            if (this.chatMode && !this.chatWorkspace?.hidden) {
+              this.jumpToChatBubble(note.id);
+            } else {
+              const card = this.notesGrid?.querySelector(`.note-card[data-id="${CSS.escape(String(note.id))}"]`);
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.remove("is-jump-highlight");
+                void card.offsetWidth;
+                card.classList.add("is-jump-highlight");
+                setTimeout(() => card.classList.remove("is-jump-highlight"), 2000);
+              } else if (note.password && !note._unlocked) {
+                this.openUnlockModal(note.id);
+              } else {
+                this.openEditor(note.id);
+              }
+            }
+          });
+          list.appendChild(btn);
+        });
+      }
+    } else if (mode === "categories") {
       if (this.categories.length === 0) {
         const empty = document.createElement("div");
         empty.className = "rail-popover-empty";
@@ -3932,6 +4005,8 @@ class NoteApp {
 
     this.railCategoriesBtn?.setAttribute("aria-expanded", String(mode === "categories"));
     this.railRecentBtn?.setAttribute("aria-expanded", String(mode === "recents"));
+    this.railPinnedBtn?.setAttribute("aria-expanded", String(mode === "pinned"));
+    this.navPinnedBtn?.setAttribute("aria-expanded", String(mode === "pinned"));
 
     const rect = triggerEl?.getBoundingClientRect();
     if (rect) {
@@ -3939,6 +4014,36 @@ class NoteApp {
       const top = Math.min(Math.max(12, rect.top - 8), maxTop);
       this.railPopover.style.top = `${top}px`;
     }
+  }
+
+  insertBlockAtCursor(editorEl, type) {
+    if (!editorEl) return;
+    editorEl.focus();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      const range = document.createRange();
+      range.selectNodeContents(editorEl);
+      range.collapse(false);
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    const existing = this.getEditorText(editorEl);
+    const prefix = existing && !existing.endsWith("\n") ? "\n" : "";
+    let snippet = "";
+    if (type === "table") {
+      snippet = `${prefix}| Column 1 | Column 2 |\n| --- | --- |\n| Item 1 | Value 1 |\n`;
+    } else if (type === "ul") {
+      snippet = `${prefix}- `;
+    } else if (type === "ol") {
+      snippet = `${prefix}1. `;
+    } else if (type === "quote") {
+      snippet = `${prefix}> `;
+    } else if (type === "codeblock") {
+      snippet = `${prefix}\`\`\`\n\n\`\`\`\n`;
+    }
+    if (!snippet) return;
+    document.execCommand("insertText", false, snippet);
+    editorEl.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   getRecentNotesOrder() {
@@ -4921,39 +5026,6 @@ class NoteApp {
     const chronological = [...(notesList || [])].sort(
       (a, b) => this.timestampMillis(a.createdAt || a.updatedAt) - this.timestampMillis(b.createdAt || b.updatedAt)
     );
-    const pinnedNotes = chronological.filter(n => n.pinned);
-
-    // Active Folder Pill at Top + Sticky Collapsible Pinned Drawer
-    if (this.chatActiveFolderName) {
-      this.chatActiveFolderName.textContent = inCategoryThread
-        ? this.currentFilter
-        : this.currentFilter === "starred"
-          ? this.t("starredNotes")
-          : this.currentFilter === "locked"
-            ? this.t("lockedFolder")
-            : this.t("allNotes");
-    }
-    if (this.chatPinnedToggleBtn && this.chatPinnedDropdown && this.chatPinnedCountText) {
-      this.chatPinnedToggleBtn.hidden = pinnedNotes.length === 0;
-      this.chatPinnedCountText.textContent = `${this.t("pinnedBottomLabel")} (${pinnedNotes.length})`;
-      this.chatPinnedDropdown.innerHTML = "";
-      this.chatPinnedDropdown.hidden = true;
-      this.chatPinnedToggleBtn.setAttribute("aria-expanded", "false");
-      pinnedNotes.forEach(pn => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chat-pinned-jump-item";
-        const label = (pn.title && pn.title !== "Untitled" ? pn.title : pn.content || this.t("noteTitlePlaceholder")).trim().slice(0, 48);
-        btn.innerHTML = `<i class="fa-solid fa-thumbtack" aria-hidden="true"></i><span>${this.escapeHtml(label)}</span>`;
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          this.chatPinnedDropdown.hidden = true;
-          this.chatPinnedToggleBtn.setAttribute("aria-expanded", "false");
-          this.jumpToChatBubble(pn.id);
-        });
-        this.chatPinnedDropdown.appendChild(btn);
-      });
-    }
 
     this.chatWorkspace?.classList.toggle("is-chat-empty", chronological.length === 0);
     if (chronological.length === 0) {
@@ -5330,8 +5402,7 @@ class NoteApp {
     if (isPlaylistsView && !this.activePlaylistId) {
       const query = this.searchQuery;
       const visiblePlaylists = this.playlists.filter(p => !query || (p.name || "").toLowerCase().includes(query));
-      this.mediaLibraryEmpty.hidden = visiblePlaylists.length > 0;
-      if (!visiblePlaylists.length) return;
+      this.mediaLibraryEmpty.hidden = true;
 
       visiblePlaylists.forEach(pl => {
         const card = document.createElement("article");
@@ -5350,7 +5421,7 @@ class NoteApp {
           img.alt = pl.name;
           cover.appendChild(img);
         } else {
-          cover.innerHTML = `<i class="fa-solid ${firstAtt ? "fa-play-circle" : "fa-bookmark"}" aria-hidden="true"></i>`;
+          cover.innerHTML = `<i class="fa-solid ${firstAtt ? "fa-play-circle" : "fa-folder-open"}" aria-hidden="true"></i>`;
           if (firstAtt?.attachment?.type === "image") {
             cover.dataset.lazyImgContainerId = firstAtt.attachment.id;
             cover.dataset.lazyNoteId = firstAtt.note.id;
@@ -5376,6 +5447,14 @@ class NoteApp {
         card.append(cover, info);
         this.mediaLibraryGrid.appendChild(card);
       });
+
+      const addTile = document.createElement("button");
+      addTile.type = "button";
+      addTile.className = "library-playlist-new-card";
+      addTile.innerHTML = `<i class="fa-solid fa-plus" aria-hidden="true"></i><span>${this.t("newPlaylist")}</span>`;
+      addTile.addEventListener("click", () => this.openPlaylistModal(null));
+      this.mediaLibraryGrid.appendChild(addTile);
+
       this.hydrateLazyMedia(this.mediaLibraryGrid);
       return;
     }
@@ -5541,9 +5620,53 @@ class NoteApp {
     this._playlistTargetAttId = attId ? String(attId) : null;
     this._playlistModalPickingMode = Boolean(attId);
     if (this.playlistPickerList) this.playlistPickerList.hidden = !this._playlistModalPickingMode;
+    if (this.playlistNewToggleBtn) this.playlistNewToggleBtn.hidden = !this._playlistModalPickingMode;
+    if (this.playlistCreateForm) this.playlistCreateForm.hidden = this._playlistModalPickingMode;
     this.renderPlaylistPickerList();
     this.playlistModal.classList.add("active");
-    this.playlistNameInput?.focus();
+    if (!this._playlistModalPickingMode) this.playlistNameInput?.focus();
+  }
+
+  handlePlaylistUpload(e) {
+    const pl = this.playlists.find(p => p.id === this.activePlaylistId);
+    const files = Array.from(e.target.files || []);
+    if (!pl || !files.length) return;
+    let hostNote = this.notes.find(n => n.title === pl.name && !n.password) || null;
+    if (!hostNote) {
+      hostNote = {
+        id: "note_pl_" + Date.now(),
+        title: pl.name,
+        content: "",
+        category: this.categories[0] || "Personal",
+        color: "default",
+        starred: false,
+        pinned: false,
+        password: null,
+        attachments: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      this.notes.unshift(hostNote);
+    }
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const type = file.type.startsWith("image/") ? "image"
+          : file.type.startsWith("video/") ? "video"
+          : file.type.startsWith("audio/") ? "audio" : "file";
+        const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
+        const attId = "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        await this.saveMediaBlob(attId, dataUrl);
+        hostNote.attachments = hostNote.attachments || [];
+        hostNote.attachments.push({ id: attId, type, name: file.name, size: file.size, dataUrl });
+        if (!pl.items.includes(attId)) pl.items.push(attId);
+        this.saveNotes();
+        this.savePlaylists();
+        this.renderMediaLibrary();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
   }
 
   renderPlaylistPickerList() {
@@ -5691,6 +5814,7 @@ class NoteApp {
         <div class="note-card-body">
           ${this.renderCardAttachments(note)}
           <div class="note-card-text">${this.formatNoteContent(note.content || "")}</div>
+          ${((note.content || "").length > 180 || (note.content || "").split("\n").length > 5) ? '<div class="note-card-more-hint">...</div>' : ''}
         </div>
         <div class="note-card-footer">
           <span>${dateString}</span>

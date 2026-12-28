@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=54" />
+  <link rel="stylesheet" href="style.css?v=55" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -117,6 +117,11 @@
           <i class="fa-solid fa-star"></i>
           <span data-i18n="starredNotes">Starred</span>
           <span class="counter" id="countStarred">0</span>
+        </button>
+        <button class="nav-item" id="navPinnedBtn" type="button" aria-expanded="false">
+          <i class="fa-solid fa-thumbtack"></i>
+          <span data-i18n="pinnedNotes">Pinned</span>
+          <span class="counter" id="countPinned">0</span>
         </button>
         <button class="nav-item" data-filter="locked" id="navLockedBtn">
           <i class="fa-solid fa-lock"></i>
@@ -204,6 +209,9 @@
       <button type="button" class="rail-action" id="railAllNotesBtn" title="All Notes" aria-label="All Notes">
         <i class="fa-solid fa-layer-group"></i>
       </button>
+      <button type="button" class="rail-action" id="railPinnedBtn" title="Pinned" aria-label="Pinned" aria-expanded="false">
+        <i class="fa-solid fa-thumbtack"></i>
+      </button>
       <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
         <svg class="library-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="4" height="16" rx="1"></rect>
@@ -265,10 +273,6 @@
             <p class="view-subtitle" id="currentViewSubtitle">Write freely on this device, or sign in to sync &amp; back up across all your devices.</p>
           </div>
           <div class="view-controls">
-            <button type="button" class="stats-pill header-sync-pill" id="headerSyncPill" title="Cloud Sync Status">
-              <i class="fa-solid fa-cloud" id="headerSyncIcon" aria-hidden="true"></i>
-              <span id="headerSyncText">Cloud sync ready</span>
-            </button>
             <div class="stats-pill">
               <i class="fa-regular fa-user" id="storageStatsIcon"></i>
               <span id="storageStatsText">Sign in to save notes</span>
@@ -311,6 +315,8 @@
             <strong class="library-playlist-bar-title" id="playlistBarTitle">Playlist</strong>
             <div class="library-playlist-bar-actions">
               <button type="button" class="library-folder-btn playlist-play-all-btn" id="playlistPlayAllBtn"><i class="fa-solid fa-play"></i><span data-i18n="playAll">Play All</span></button>
+              <button type="button" class="library-folder-btn" id="playlistUploadBtn"><i class="fa-solid fa-cloud-arrow-up"></i><span data-i18n="uploadMedia">Upload</span></button>
+              <input type="file" id="playlistUploadInput" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple hidden />
               <button type="button" class="library-folder-btn" id="playlistAddItemsBtn"><i class="fa-solid fa-plus"></i><span data-i18n="addMedia">Add items</span></button>
               <button type="button" class="library-folder-btn" id="playlistShareBtn"><i class="fa-solid fa-link"></i><span data-i18n="copyLink">Copy Link</span></button>
               <button type="button" class="library-folder-btn" id="playlistDeleteBtn"><i class="fa-solid fa-trash-can"></i></button>
@@ -348,20 +354,6 @@
         </div>
         <!-- Chat Mode Workspace -->
         <section class="chat-workspace" id="chatWorkspace" hidden>
-          <div class="chat-top-context" id="chatTopContext">
-            <div class="chat-active-folder-pill" id="chatActiveFolderPill">
-              <i class="fa-regular fa-folder" aria-hidden="true"></i>
-              <span id="chatActiveFolderName">All Notes</span>
-            </div>
-            <div class="chat-pinned-wrap" id="chatPinnedWrap">
-              <button type="button" class="chat-pinned-pill" id="chatPinnedToggleBtn" hidden aria-expanded="false">
-                <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
-                <span id="chatPinnedCountText">Pinned (0)</span>
-                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-              </button>
-              <div class="chat-pinned-dropdown" id="chatPinnedDropdown" hidden role="menu"></div>
-            </div>
-          </div>
           <div class="chat-messages" id="chatMessages"></div>
           <form class="chat-composer" id="chatComposerForm">
             <div class="chat-composer-box">
@@ -391,6 +383,9 @@
                     <button type="button" class="chat-attach-item" id="chatAddFileBtn"><i class="fa-solid fa-paperclip"></i><span data-i18n="attachFile">File</span></button>
                     <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><i class="fa-solid fa-heading"></i><span data-i18n="chatAddTitle">Add title</span></button>
                     <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><i class="fa-solid fa-lock"></i><span data-i18n="chatAddLock">Password</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertTableBtn"><i class="fa-solid fa-table"></i><span data-i18n="fmtTable">Insert Table</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertListBtn"><i class="fa-solid fa-list-ul"></i><span data-i18n="fmtBullet">Bulleted list</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertCodeBtn"><i class="fa-solid fa-code"></i><span data-i18n="fmtCodeBlock">Code block</span></button>
                   </div>
                 </div>
                 <input type="file" id="chatMediaInput" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
@@ -471,7 +466,7 @@
           <div class="settings-row">
             <div>
               <strong data-i18n="chatModeTitle">Chat Mode</strong>
-              <p data-i18n="chatModeDesc">View each category as a continuous ChatGPT-style conversation with yourself.</p>
+              <p data-i18n="chatModeDesc">View your notes and folders as a continuous interactive conversation.</p>
             </div>
             <label class="settings-switch" aria-label="Chat Mode">
               <input type="checkbox" id="chatModeToggle" />
@@ -757,10 +752,25 @@
             <i class="fa-solid fa-palette"></i>
           </button>
 
-          <!-- WhatsApp Voice Recording -->
-          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note / تسجيل صوتي (واتساب)">
+          <!-- Voice Recording -->
+          <button type="button" class="editor-tool-btn" id="recordVoiceBtn" title="Voice Note">
             <i class="fa-solid fa-microphone"></i>
           </button>
+
+          <!-- Insert Rich Block Menu (+: Table, List, Code, Quote) -->
+          <div class="editor-insert-wrap">
+            <button type="button" class="editor-tool-btn" id="editorInsertBtn" title="Insert Table, List, or Code" aria-expanded="false">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <div class="chat-attach-menu editor-insert-menu" id="editorInsertMenu" hidden role="menu">
+              <div class="chat-attach-header" data-i18n="insertBlockTitle">Insert</div>
+              <button type="button" class="chat-attach-item" data-editor-insert="table"><i class="fa-solid fa-table"></i><span data-i18n="fmtTable">Insert Table</span></button>
+              <button type="button" class="chat-attach-item" data-editor-insert="ul"><i class="fa-solid fa-list-ul"></i><span data-i18n="fmtBullet">Bulleted list</span></button>
+              <button type="button" class="chat-attach-item" data-editor-insert="ol"><i class="fa-solid fa-list-ol"></i><span data-i18n="fmtNumbered">Numbered list</span></button>
+              <button type="button" class="chat-attach-item" data-editor-insert="codeblock"><i class="fa-solid fa-code"></i><span data-i18n="fmtCodeBlock">Code block</span></button>
+              <button type="button" class="chat-attach-item" data-editor-insert="quote"><i class="fa-solid fa-quote-left"></i><span data-i18n="fmtQuote">Quote</span></button>
+            </div>
+          </div>
 
           <!-- Add Image -->
           <button type="button" class="editor-tool-btn" id="addImageBtn" title="Add photo / إضافة صورة" aria-label="Add photo">
@@ -1051,19 +1061,23 @@
     <button type="button" class="context-item" id="libMenuPlaylist"><i class="fa-solid fa-list-ul"></i><span data-i18n="addToPlaylist">Add to Playlist</span></button>
   </div>
 
-  <!-- Playlist Modal (Create & Assign Media) -->
+  <!-- Playlist Modal (Existing list first + Create New at bottom) -->
   <div class="modal" id="playlistModal" role="dialog" aria-modal="true" aria-labelledby="playlistModalTitle">
-    <div class="modal-card folder-modal-card">
+    <div class="modal-card folder-modal-card playlist-modal-card">
       <div class="folder-modal-header">
         <h2 id="playlistModalTitle" data-i18n="playlistsFilter">Playlists</h2>
         <button type="button" class="icon-btn" id="playlistModalCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="playlist-modal-body">
-        <form id="playlistCreateForm" class="playlist-create-row">
-          <input type="text" id="playlistNameInput" class="playlist-name-input" placeholder="Playlist name..." data-i18n-placeholder="playlistNamePlaceholder" maxlength="60" required />
-          <button type="submit" class="btn btn-primary btn-sm" id="playlistCreateSubmitBtn"><i class="fa-solid fa-plus"></i> <span data-i18n="create">Create</span></button>
-        </form>
         <div class="playlist-picker-list" id="playlistPickerList"></div>
+        <button type="button" class="playlist-new-toggle-btn" id="playlistNewToggleBtn">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span data-i18n="addToNewPlaylist">Add to new playlist</span>
+        </button>
+        <form id="playlistCreateForm" class="playlist-create-row" hidden>
+          <input type="text" id="playlistNameInput" class="playlist-name-input" placeholder="Playlist name..." data-i18n-placeholder="playlistNamePlaceholder" maxlength="60" required />
+          <button type="submit" class="btn btn-primary btn-sm" id="playlistCreateSubmitBtn"><i class="fa-solid fa-check"></i></button>
+        </form>
       </div>
     </div>
   </div>
@@ -1120,7 +1134,6 @@
         <button type="button" class="tft-drop-item" data-format="ol"><i class="fa-solid fa-list-ol"></i><span data-i18n="fmtNumbered">Numbered list</span></button>
         <button type="button" class="tft-drop-item" data-format="quote"><i class="fa-solid fa-quote-left"></i><span data-i18n="fmtQuote">Quote</span></button>
         <button type="button" class="tft-drop-item" data-format="codeblock"><i class="fa-solid fa-code"></i><span data-i18n="fmtCodeBlock">Code block</span></button>
-        <button type="button" class="tft-drop-item" data-format="table"><i class="fa-solid fa-table"></i><span data-i18n="fmtTable">Insert Table</span></button>
       </div>
     </div>
     <span class="tft-sep" aria-hidden="true"></span>
@@ -1157,7 +1170,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=58"></script>
+  <script src="script.js?v=59"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
