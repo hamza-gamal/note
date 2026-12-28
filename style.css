@@ -10073,8 +10073,8 @@ body.library-active .content-body {
 .reminder-beacon-wrap[hidden] { display: none !important; }
 .reminder-beacon-wrap {
   position: fixed;
-  top: 16px;
-  inset-inline-end: 18px;
+  bottom: 86px;
+  inset-inline-end: 20px;
   z-index: 1000050 !important;
 }
 .reminder-beacon-btn {
@@ -10115,7 +10115,7 @@ body.library-active .content-body {
 .reminder-beacon-panel[hidden] { display: none !important; }
 .reminder-beacon-panel {
   position: absolute;
-  top: calc(100% + 10px);
+  bottom: calc(100% + 10px);
   inset-inline-end: 0;
   width: min(300px, calc(100vw - 24px));
   padding: 10px;
@@ -10150,4 +10150,7 @@ body.library-active .content-body {
   color: #fb7185;
   font-size: 0.7rem;
   font-weight: 600;
+  white-space: nowrap;
 }
+.chat-bubble-below-meta { flex-wrap: wrap; justify-content: flex-end; }
+.chat-bubble-below-meta > span { white-space: nowrap; }
