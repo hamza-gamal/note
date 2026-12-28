@@ -308,7 +308,6 @@ const TRANSLATIONS = {
     chatAddTitle: "Add title",
     chatAddLock: "Password",
     copyImg: "Copy Image",
-    copyAllImgs: "Copy All Images",
     copyTitle: "Copy Title",
     copyContentOnly: "Copy Content",
     copyTitleAndContent: "Copy Title & Content",
@@ -625,7 +624,6 @@ const TRANSLATIONS = {
     chatAddTitle: "إضافة عنوان",
     chatAddLock: "كلمة مرور",
     copyImg: "نسخ الصورة",
-    copyAllImgs: "نسخ كل الصور",
     copyTitle: "نسخ العنوان",
     copyContentOnly: "نسخ المحتوى",
     copyTitleAndContent: "نسخ العنوان والمحتوى",
@@ -1334,7 +1332,6 @@ class NoteApp {
     this.menuEdit = document.getElementById("menuEdit");
     this.menuCopy = document.getElementById("menuCopy");
     this.menuCopyImg = document.getElementById("menuCopyImg");
-    this.menuCopyAllImgs = document.getElementById("menuCopyAllImgs");
     this.copySubmenuPanel = document.getElementById("copySubmenuPanel");
     this.copyMenuBack = document.getElementById("copyMenuBack");
     this.menuDownload = document.getElementById("menuDownload");
@@ -2416,10 +2413,6 @@ class NoteApp {
       if (option.dataset.copyMode === "image") {
         this.copyContextImage();
         this.closeContextMenu();
-      } else if (option.dataset.copyMode === "all-images") {
-        const targetId = this.activeContextMenuNoteId;
-        this.closeContextMenu();
-        this.copyAllContextImages(targetId);
       } else {
         this.copyNoteField(option.dataset.copyMode);
       }
@@ -6008,12 +6001,9 @@ class NoteApp {
       const ico = this.menuSelectNote.querySelector("i");
       if (ico) ico.className = isSel ? "fa-solid fa-circle-check" : "fa-regular fa-circle-check";
     }
-    const noteObj = this.notes.find(note => note.id === noteId);
-    const noteImgs = noteObj?.attachments?.filter(item => item.type === "image") || [];
-    const noteImage = noteImgs[0] || null;
+    const noteImage = this.notes.find(note => note.id === noteId)?.attachments?.find(item => item.type === "image");
     this.activeContextMenuImgSrc = imgSrc || noteImage?.dataUrl || (noteImage ? `media:${noteImage.id}` : null);
     if (this.menuCopyImg) this.menuCopyImg.hidden = !this.activeContextMenuImgSrc;
-    if (this.menuCopyAllImgs) this.menuCopyAllImgs.hidden = noteImgs.length <= 1;
     if (triggerBtn) {
       const rect = triggerBtn.getBoundingClientRect();
       const isRtl = this.currentLanguage === "ar";
@@ -6111,57 +6101,6 @@ class NoteApp {
       this.showToast(this.t("imageCopyFailed"));
     } finally {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
-    }
-  }
-
-  async copyAllContextImages(noteId) {
-    const note = this.notes.find(n => n.id === noteId);
-    const imgs = note?.attachments?.filter(a => a.type === "image") || [];
-    if (!imgs.length || !navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
-      this.showToast(this.t("imageCopyFailed"));
-      return;
-    }
-    if (imgs.length === 1) {
-      const s = await this.resolveAttachmentSource(imgs[0]);
-      await this.copyImageToClipboard(s);
-      return;
-    }
-    try {
-      const sources = (await Promise.all(imgs.map(att => this.resolveAttachmentSource(att)))).filter(Boolean);
-      const loaded = await Promise.all(sources.map(src => new Promise((resolve) => {
-        const im = new Image();
-        im.crossOrigin = "anonymous";
-        im.onload = () => resolve(im);
-        im.onerror = () => resolve(null);
-        im.src = src;
-      }))).then(list => list.filter(Boolean));
-      if (!loaded.length) throw new Error("No images");
-      const cols = Math.ceil(Math.sqrt(loaded.length));
-      const rows = Math.ceil(loaded.length / cols);
-      const tileSize = 420;
-      const gap = 12;
-      const canvas = document.createElement("canvas");
-      canvas.width = cols * tileSize + (cols + 1) * gap;
-      canvas.height = rows * tileSize + (rows + 1) * gap;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#09090b";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      loaded.forEach((im, i) => {
-        const r = Math.floor(i / cols);
-        const c = i % cols;
-        const x = gap + c * (tileSize + gap);
-        const y = gap + r * (tileSize + gap);
-        const ratio = Math.min(tileSize / (im.naturalWidth || 1), tileSize / (im.naturalHeight || 1));
-        const w = (im.naturalWidth || tileSize) * ratio;
-        const h = (im.naturalHeight || tileSize) * ratio;
-        ctx.drawImage(im, x + (tileSize - w) / 2, y + (tileSize - h) / 2, w, h);
-      });
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("No blob");
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      this.showToast(this.currentLanguage === "ar" ? `تم نسخ ${loaded.length} صور معًا!` : `Copied ${loaded.length} images!`);
-    } catch {
-      this.showToast(this.t("imageCopyFailed"));
     }
   }
 
