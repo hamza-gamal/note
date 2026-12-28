@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#e11d48" />
   <title>Codev Note — Notes, simply organized</title>
   <meta name="description" content="Codev Note by CODEV — A fast, clean online notes app with chat-style mode, cloud sync, categories, rich text formatting, voice notes, and offline support." />
   <meta name="keywords" content="Codev Note, CODEV, Notes App, Online Notepad, Cloud Notes, Hamza Gamal, تطبيق ملاحظات" />
@@ -35,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=53" />
+  <link rel="stylesheet" href="style.css?v=54" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -96,6 +98,10 @@
             <path d="M16 5.2l3.8-.9 2.4 15.1-3.8.9Z"></path>
           </svg>
           <span data-i18n="library">Library</span>
+        </button>
+        <button class="nav-item install-app-nav-item" id="installAppBtn" type="button" hidden>
+          <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+          <span data-i18n="installApp">Install App</span>
         </button>
       </div>
 
@@ -158,7 +164,7 @@
             </div>
             <div class="user-dropdown-divider"></div>
             <button type="button" id="settingsOpenBtn" class="user-dropdown-item">
-              <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
+              <svg class="codev-gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="settings">Settings</span>
             </button>
             <button type="button" id="dropdownSwitchAccountBtn" class="user-dropdown-item">
               <i class="fa-solid fa-arrows-rotate"></i><span data-i18n="switchAccount">Switch Account</span>
@@ -244,7 +250,7 @@
           <div class="bulk-select-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="bulkSelectAllBtn" data-i18n="selectAll">Select all</button>
             <button type="button" class="btn btn-secondary btn-sm" id="bulkStarBtn" disabled title="Star selected"><i class="fa-regular fa-star"></i></button>
-            <button type="button" class="btn btn-secondary btn-sm" id="bulkCopyBtn" disabled title="Copy selected"><i class="fa-regular fa-copy"></i></button>
+            <button type="button" class="btn btn-secondary btn-sm" id="bulkCopyBtn" disabled title="Copy selected"><svg class="codev-copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></button>
             <div class="bulk-move-wrap" style="position:relative;">
               <button type="button" class="btn btn-secondary btn-sm" id="bulkMoveFolderBtn" disabled title="Move to folder"><i class="fa-regular fa-folder"></i></button>
               <div class="library-item-menu bulk-folder-menu" id="bulkFolderMenu" hidden></div>
@@ -259,6 +265,10 @@
             <p class="view-subtitle" id="currentViewSubtitle">Write freely on this device, or sign in to sync &amp; back up across all your devices.</p>
           </div>
           <div class="view-controls">
+            <button type="button" class="stats-pill header-sync-pill" id="headerSyncPill" title="Cloud Sync Status">
+              <i class="fa-solid fa-cloud" id="headerSyncIcon" aria-hidden="true"></i>
+              <span id="headerSyncText">Cloud sync ready</span>
+            </button>
             <div class="stats-pill">
               <i class="fa-regular fa-user" id="storageStatsIcon"></i>
               <span id="storageStatsText">Sign in to save notes</span>
@@ -280,7 +290,12 @@
                 <button type="button" class="library-filter" data-media-filter="video" data-i18n="videos">Videos</button>
                 <button type="button" class="library-filter" data-media-filter="audio" data-i18n="audio">Audio</button>
                 <button type="button" class="library-filter" data-media-filter="file" data-i18n="files">Files</button>
+                <button type="button" class="library-filter" data-media-filter="playlists" data-i18n="playlistsFilter">Playlists</button>
               </div>
+              <button type="button" class="library-folder-btn library-new-playlist-btn" id="libraryNewPlaylistBtn" hidden>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span data-i18n="newPlaylist">New Playlist</span>
+              </button>
               <div class="library-folder-select-wrap" id="libraryFolderWrap">
                 <button type="button" class="library-folder-btn" id="libraryFolderBtn" aria-expanded="false">
                   <i class="fa-regular fa-folder" aria-hidden="true"></i>
@@ -289,6 +304,16 @@
                 </button>
                 <div class="library-item-menu library-folder-menu" id="libraryFolderMenu" hidden role="menu"></div>
               </div>
+            </div>
+          </div>
+          <div class="library-playlist-bar" id="libraryPlaylistBar" hidden>
+            <button type="button" class="library-folder-btn" id="playlistBackBtn"><i class="fa-solid fa-arrow-left"></i><span data-i18n="backLabel">Back</span></button>
+            <strong class="library-playlist-bar-title" id="playlistBarTitle">Playlist</strong>
+            <div class="library-playlist-bar-actions">
+              <button type="button" class="library-folder-btn playlist-play-all-btn" id="playlistPlayAllBtn"><i class="fa-solid fa-play"></i><span data-i18n="playAll">Play All</span></button>
+              <button type="button" class="library-folder-btn" id="playlistAddItemsBtn"><i class="fa-solid fa-plus"></i><span data-i18n="addMedia">Add items</span></button>
+              <button type="button" class="library-folder-btn" id="playlistShareBtn"><i class="fa-solid fa-link"></i><span data-i18n="copyLink">Copy Link</span></button>
+              <button type="button" class="library-folder-btn" id="playlistDeleteBtn"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
           <div class="media-library-grid" id="mediaLibraryGrid"></div>
@@ -312,7 +337,7 @@
             </svg>
           </div>
           <h3 data-i18n="noNotesTitle">No notes found</h3>
-          <p data-i18n="noNotesDesc">Write freely as a guest on this device, or sign in anytime to sync &amp; back up across all your devices.</p>
+          <p data-i18n="noNotesDesc">Your notes everywhere — real-time cloud sync across devices, Codev AI built-in, and full offline support.</p>
           <button class="btn btn-primary" id="emptyNewNoteBtn">
             <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
@@ -328,13 +353,15 @@
               <i class="fa-regular fa-folder" aria-hidden="true"></i>
               <span id="chatActiveFolderName">All Notes</span>
             </div>
-            <button type="button" class="chat-pinned-pill" id="chatPinnedToggleBtn" hidden>
-              <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
-              <span id="chatPinnedCountText">Pinned (0)</span>
-              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-            </button>
+            <div class="chat-pinned-wrap" id="chatPinnedWrap">
+              <button type="button" class="chat-pinned-pill" id="chatPinnedToggleBtn" hidden aria-expanded="false">
+                <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+                <span id="chatPinnedCountText">Pinned (0)</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="chat-pinned-dropdown" id="chatPinnedDropdown" hidden role="menu"></div>
+            </div>
           </div>
-          <div class="chat-pinned-drawer" id="chatPinnedDrawer" hidden></div>
           <div class="chat-messages" id="chatMessages"></div>
           <form class="chat-composer" id="chatComposerForm">
             <div class="chat-composer-box">
@@ -359,7 +386,8 @@
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                   </button>
                   <div class="chat-attach-menu" id="chatAttachMenu" hidden role="menu">
-                    <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><i class="fa-solid fa-image"></i><span data-i18n="addPhoto">Photo</span></button>
+                    <div class="chat-attach-header" data-i18n="addContextTitle">Add Context</div>
+                    <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><i class="fa-regular fa-image"></i><span data-i18n="addPhoto">Photo</span></button>
                     <button type="button" class="chat-attach-item" id="chatAddFileBtn"><i class="fa-solid fa-paperclip"></i><span data-i18n="attachFile">File</span></button>
                     <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><i class="fa-solid fa-heading"></i><span data-i18n="chatAddTitle">Add title</span></button>
                     <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><i class="fa-solid fa-lock"></i><span data-i18n="chatAddLock">Password</span></button>
@@ -599,7 +627,7 @@
           
           <!-- Delete Button (visible when editing existing note) -->
           <button type="button" class="icon-btn editor-action-btn editor-options-btn" id="modalOptionsBtn" title="Note options" hidden>
-            <i class="fa-solid fa-gear"></i>
+            <svg class="codev-gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
 
           <!-- Close Button -->
@@ -845,7 +873,7 @@
       </div>
       <div class="context-divider"></div>
       <button class="context-item" id="menuCopy" aria-expanded="false">
-        <i class="fa-solid fa-copy"></i>
+        <svg class="codev-copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
         <span data-i18n="copy">Copy</span>
         <i class="fa-solid fa-chevron-right context-submenu-arrow" aria-hidden="true"></i>
       </button>
@@ -1018,8 +1046,26 @@
     <button type="button" class="context-item" id="libMenuOpen"><i class="fa-regular fa-eye"></i><span data-i18n="viewNote">View</span></button>
     <button type="button" class="context-item" id="libMenuOpenNote"><i class="fa-regular fa-folder"></i><span data-i18n="openNote">Open Note</span></button>
     <button type="button" class="context-item" id="libMenuDownload"><i class="fa-solid fa-download"></i><span data-i18n="download">Download</span></button>
-    <button type="button" class="context-item" id="libMenuCopy"><i class="fa-regular fa-copy"></i><span data-i18n="copy">Copy</span></button>
+    <button type="button" class="context-item" id="libMenuCopy"><svg class="codev-copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg><span data-i18n="copy">Copy</span></button>
     <button type="button" class="context-item" id="libMenuFav"><i class="fa-regular fa-star"></i><span id="libMenuFavLabel" data-i18n="addToFavorites">Add to Favorites</span></button>
+    <button type="button" class="context-item" id="libMenuPlaylist"><i class="fa-solid fa-list-ul"></i><span data-i18n="addToPlaylist">Add to Playlist</span></button>
+  </div>
+
+  <!-- Playlist Modal (Create & Assign Media) -->
+  <div class="modal" id="playlistModal" role="dialog" aria-modal="true" aria-labelledby="playlistModalTitle">
+    <div class="modal-card folder-modal-card">
+      <div class="folder-modal-header">
+        <h2 id="playlistModalTitle" data-i18n="playlistsFilter">Playlists</h2>
+        <button type="button" class="icon-btn" id="playlistModalCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="playlist-modal-body">
+        <form id="playlistCreateForm" class="playlist-create-row">
+          <input type="text" id="playlistNameInput" class="playlist-name-input" placeholder="Playlist name..." data-i18n-placeholder="playlistNamePlaceholder" maxlength="60" required />
+          <button type="submit" class="btn btn-primary btn-sm" id="playlistCreateSubmitBtn"><i class="fa-solid fa-plus"></i> <span data-i18n="create">Create</span></button>
+        </form>
+        <div class="playlist-picker-list" id="playlistPickerList"></div>
+      </div>
+    </div>
   </div>
 
   <div id="mediaLightboxModal" class="media-lightbox-modal" style="display: none;">
@@ -1031,11 +1077,14 @@
           <button type="button" class="lightbox-icon-btn" id="lightboxMinimizeBtn" title="Play in background mini-player" aria-label="Minimize player" style="display: none;">
             <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
           </button>
+          <button type="button" class="lightbox-icon-btn" id="lightboxPlaylistBtn" title="Add to Playlist" aria-label="Add to Playlist">
+            <i class="fa-solid fa-list-ul"></i>
+          </button>
           <button type="button" class="lightbox-icon-btn" id="lightboxLoopBtn" title="Loop video" aria-label="Loop video" style="display: none;">
             <i class="fa-solid fa-repeat"></i>
           </button>
           <button type="button" class="lightbox-icon-btn" id="lightboxCopyBtn" title="Copy" aria-label="Copy">
-            <i class="fa-regular fa-copy"></i>
+            <svg class="codev-copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
           </button>
           <a href="#" class="lightbox-icon-btn" id="lightboxDownloadBtn" download title="Download" aria-label="Download">
             <i class="fa-solid fa-download"></i>
@@ -1108,7 +1157,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=57"></script>
+  <script src="script.js?v=58"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

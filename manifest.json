@@ -1,0 +1,23 @@
+{
+  "name": "Codev Note",
+  "short_name": "Codev Note",
+  "description": "Fast, cloud-synced notes app with chat mode, Codev AI, and offline support.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/codev-brand.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
