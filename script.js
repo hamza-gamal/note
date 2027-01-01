@@ -5029,6 +5029,15 @@ class NoteApp {
       bubble.appendChild(titleEl);
     }
 
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "chat-bubble-body";
+    if (isLocked) {
+      bodyEl.textContent = "🔒 " + this.t("lockedNoteTitle");
+    } else if (note.content) {
+      bodyEl.innerHTML = this.formatNoteContent(note.content || "");
+    }
+    if (bodyEl.textContent || bodyEl.innerHTML) bubble.appendChild(bodyEl);
+
     if (!isLocked && note.attachments && note.attachments.length) {
       const attWrap = document.createElement("div");
       const imgs = note.attachments.filter(a => a.type === "image");
@@ -5047,15 +5056,6 @@ class NoteApp {
       attWrap.innerHTML = html;
       bubble.appendChild(attWrap);
     }
-
-    const bodyEl = document.createElement("div");
-    bodyEl.className = "chat-bubble-body";
-    if (isLocked) {
-      bodyEl.textContent = "🔒 " + this.t("lockedNoteTitle");
-    } else if (note.content) {
-      bodyEl.innerHTML = this.formatNoteContent(note.content || "");
-    }
-    if (bodyEl.textContent || bodyEl.innerHTML) bubble.appendChild(bodyEl);
 
     const timeStr = new Date(note.createdAt || note.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const editedTag = note.updatedAt && note.createdAt && (this.timestampMillis(note.updatedAt) - this.timestampMillis(note.createdAt) > 2000)
