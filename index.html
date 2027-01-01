@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#09090b" />
   <title>Codev Note — Notes, simply organized</title>
-  <meta name="description" content="Codev Note by CODEV — A fast, clean online notes app with chat-style mode, cloud sync, categories, rich text formatting, voice notes, and offline support." />
+  <meta name="description" content="Codev Note by CODEV — A fast, clean online notes app with chat-style mode, cloud sync, categories, rich text formatting, voice notes, and multi-device support." />
   <meta name="keywords" content="Codev Note, CODEV, Notes App, Online Notepad, Cloud Notes, Hamza Gamal, تطبيق ملاحظات" />
   <meta name="author" content="Hamza Gamal — CODEV" />
   <meta name="robots" content="index, follow" />
@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=59" />
+  <link rel="stylesheet" href="style.css?v=60" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -53,11 +53,26 @@
     </div>
   </div>
   <script>
-    setTimeout(function () {
-      var s = document.getElementById('appSplash');
-      if (s) s.classList.add('hide');
-      document.body.classList.remove('splash-active');
-    }, 1400);
+    try {
+      if (localStorage.getItem('codev_splash_seen_note') === '1') {
+        var ns = document.getElementById('appSplash');
+        if (ns) ns.style.display = 'none';
+        document.body.classList.remove('splash-active');
+      } else {
+        localStorage.setItem('codev_splash_seen_note', '1');
+        setTimeout(function () {
+          var s = document.getElementById('appSplash');
+          if (s) s.classList.add('hide');
+          document.body.classList.remove('splash-active');
+        }, 1400);
+      }
+    } catch {
+      setTimeout(function () {
+        var s = document.getElementById('appSplash');
+        if (s) s.classList.add('hide');
+        document.body.classList.remove('splash-active');
+      }, 1400);
+    }
   </script>
   <!-- Mobile Overlay -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -631,6 +646,11 @@
             <svg class="codev-gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
 
+          <!-- Full-Page Note View Toggle -->
+          <button type="button" class="icon-btn editor-action-btn" id="modalExpandPageBtn" title="Open as page" aria-label="Open as page">
+            <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+          </button>
+
           <!-- Close Button -->
           <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
             <i class="fa-solid fa-xmark"></i>
@@ -1136,6 +1156,13 @@
       <div class="lightbox-body" id="lightboxBody">
         <!-- Rendered image or video -->
       </div>
+      <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" title="Previous" aria-label="Previous" hidden>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="lightbox-nav-btn lightbox-next" id="lightboxNextBtn" title="Next" aria-label="Next" hidden>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+      <div class="lightbox-counter" id="lightboxCounter" hidden>1 / 1</div>
     </div>
   </div>
 
@@ -1225,7 +1252,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=63"></script>
+  <script src="script.js?v=64"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google
