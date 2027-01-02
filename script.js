@@ -55,7 +55,7 @@ const TRANSLATIONS = {
     starredNotesTitle: "Starred Notes",
     starredNotesSubtitle: "Your pinned favorite thoughts and tasks.",
     noNotesTitle: "What would you like to keep?",
-    noNotesDesc: "Your notes everywhere — real-time cloud sync across devices, Codev AI built-in, and fast access anytime.",
+    noNotesDesc: "Your notes everywhere — real-time cloud sync across devices, Matrix built-in, and fast access anytime.",
     emptySearchTitle: "No matching notes",
     emptySearchDesc: "Try a different search, or create a new note.",
     createFirstNote: "Create a Note",
@@ -180,8 +180,8 @@ const TRANSLATIONS = {
     aiExplain: "Explain",
     aiTranslate: "Translate (AR / EN)",
     editingNote: "Editing note",
-    aiPromptPlaceholder: "Ask Codev AI anything about this note...",
-    aiCustomShort: "Ask Codev AI...",
+    aiPromptPlaceholder: "Ask Matrix anything about this note...",
+    aiCustomShort: "Ask Matrix...",
     aiReplace: "Replace",
     aiInsertBelow: "Insert below",
     pictureInPicture: "Picture-in-Picture (Overlay)",
@@ -205,8 +205,8 @@ const TRANSLATIONS = {
     itemsCountLabel: "items",
     removeFromPlaylist: "Remove from playlist",
     addNewAccount: "+ Add another account",
-    aiThinking: "Codev AI is thinking...",
-    aiErrorToast: "Codev AI needs internet connection right now.",
+    aiThinking: "Matrix is thinking...",
+    aiErrorToast: "Matrix needs internet connection right now.",
     starredBulkToast: "Updated star on {n} notes",
     movedBulkToast: "Moved {n} notes to {cat}",
     lockedNotesSubtitle: "Notes secured with personal passwords.",
@@ -304,7 +304,7 @@ const TRANSLATIONS = {
     chatModeDesc: "View your notes and folders as a continuous interactive conversation.",
     chatPlaceholder: "Write a note...",
     chatWelcomeTitle: "What would you like to note?",
-    chatWelcomeDescription: "Your notes everywhere — real-time cloud sync, Codev AI built-in, and fast access anytime.",
+    chatWelcomeDescription: "Your notes everywhere — real-time cloud sync, Matrix built-in, and fast access anytime.",
     chatAddTitle: "Add title",
     chatAddLock: "Password",
     copyImg: "Copy Image",
@@ -371,7 +371,7 @@ const TRANSLATIONS = {
     starredNotesTitle: "الملاحظات المميزة بنجمة",
     starredNotesSubtitle: "ملاحظاتك وأفكارك المفضلة التي اخترت تمييزها.",
     noNotesTitle: "إيه اللي تحب تحتفظ بيه؟",
-    noNotesDesc: "ملاحظاتك معك في كل مكان — مزامنة سحابية لحظية بين أجهزتك، مدعومة بـ Codev AI وسريعة الوصول.",
+    noNotesDesc: "ملاحظاتك معك في كل مكان — مزامنة سحابية لحظية بين أجهزتك، مدعومة بـ Matrix وسريعة الوصول.",
     emptySearchTitle: "مفيش ملاحظات مطابقة",
     emptySearchDesc: "جرّب كلمة بحث مختلفة أو اكتب ملاحظة جديدة.",
     createFirstNote: "إضافة ملاحظة جديدة",
@@ -496,8 +496,8 @@ const TRANSLATIONS = {
     aiExplain: "شرح",
     aiTranslate: "ترجمة (عربي ↔ إنجليزي)",
     editingNote: "تعديل الملاحظة",
-    aiPromptPlaceholder: "اطلب من Codev AI أي شيء لهذه الملاحظة...",
-    aiCustomShort: "اسأل Codev AI...",
+    aiPromptPlaceholder: "اطلب من Matrix أي شيء لهذه الملاحظة...",
+    aiCustomShort: "اسأل Matrix...",
     aiReplace: "استبدال",
     aiInsertBelow: "إدراج أسفل",
     pictureInPicture: "نافذة عائمة فوق التطبيقات",
@@ -521,8 +521,8 @@ const TRANSLATIONS = {
     itemsCountLabel: "عنصر",
     removeFromPlaylist: "إزالة من القائمة",
     addNewAccount: "+ إضافة حساب آخر",
-    aiThinking: "Codev AI جاري التفكير...",
-    aiErrorToast: "Codev AI يحتاج اتصال إنترنت حالياً.",
+    aiThinking: "Matrix جاري التفكير...",
+    aiErrorToast: "Matrix يحتاج اتصال إنترنت حالياً.",
     starredBulkToast: "تم تحديث النجمة لـ {n} ملاحظات",
     movedBulkToast: "تم نقل {n} ملاحظات إلى {cat}",
     lockedNotesSubtitle: "ملاحظاتك الخاصة والمشفرة بكلمات مرور شخصية.",
@@ -620,7 +620,7 @@ const TRANSLATIONS = {
     chatModeDesc: "اعرض ملاحظاتك ومجلداتك كمحادثة تفاعلية متصلة.",
     chatPlaceholder: "اكتب ملاحظة...",
     chatWelcomeTitle: "ما الذي تود تدوينه؟",
-    chatWelcomeDescription: "ملاحظاتك معك في كل مكان — مزامنة سحابية لحظية، مدعومة بـ Codev AI، وسريعة الوصول دائمًا.",
+    chatWelcomeDescription: "ملاحظاتك معك في كل مكان — مزامنة سحابية لحظية، مدعومة بـ Matrix، وسريعة الوصول دائمًا.",
     chatAddTitle: "إضافة عنوان",
     chatAddLock: "كلمة مرور",
     copyImg: "نسخ الصورة",
@@ -1548,14 +1548,45 @@ class NoteApp {
     this.lightboxFilename = document.getElementById("lightboxFilename");
     this.lightboxMinimizeBtn = document.getElementById("lightboxMinimizeBtn");
     this.lightboxLoopBtn = document.getElementById("lightboxLoopBtn");
+    this.lightboxEditImgBtn = document.getElementById("lightboxEditImgBtn");
     this.lightboxCopyBtn = document.getElementById("lightboxCopyBtn");
     this.lightboxDownloadBtn = document.getElementById("lightboxDownloadBtn");
     this.lightboxPrevBtn = document.getElementById("lightboxPrevBtn");
     this.lightboxNextBtn = document.getElementById("lightboxNextBtn");
     this.lightboxCounter = document.getElementById("lightboxCounter");
     this.modalExpandPageBtn = document.getElementById("modalExpandPageBtn");
+    this.modalSwitchChatBtn = document.getElementById("modalSwitchChatBtn");
     this._lightboxGalleryList = [];
     this._lightboxGalleryIdx = -1;
+
+    // Rich Link Preview + Canvas Image Editor
+    this.chatLinkPreviewCard = document.getElementById("chatLinkPreviewCard");
+    this.chatLinkThumbWrap = document.getElementById("chatLinkThumbWrap");
+    this.chatLinkThumb = document.getElementById("chatLinkThumb");
+    this.chatLinkPlayBadge = document.getElementById("chatLinkPlayBadge");
+    this.chatLinkTitle = document.getElementById("chatLinkTitle");
+    this.chatLinkDesc = document.getElementById("chatLinkDesc");
+    this.chatLinkDomain = document.getElementById("chatLinkDomain");
+    this.chatLinkCloseBtn = document.getElementById("chatLinkCloseBtn");
+    this._linkMetaCache = new Map();
+    this.pendingChatLinkPreview = null;
+    this._dismissedPreviewUrl = null;
+
+    this.imageEditorModal = document.getElementById("imageEditorModal");
+    this.imageEditorCanvas = document.getElementById("imageEditorCanvas");
+    this.imgEditCancelBtn = document.getElementById("imgEditCancelBtn");
+    this.imgEditUndoBtn = document.getElementById("imgEditUndoBtn");
+    this.imgEditCropBtn = document.getElementById("imgEditCropBtn");
+    this.imgEditRotateBtn = document.getElementById("imgEditRotateBtn");
+    this.imgEditFilterBtn = document.getElementById("imgEditFilterBtn");
+    this.imgEditDrawBtn = document.getElementById("imgEditDrawBtn");
+    this.imgEditTextBtn = document.getElementById("imgEditTextBtn");
+    this.imgEditCopyBtn = document.getElementById("imgEditCopyBtn");
+    this.imgEditDownloadBtn = document.getElementById("imgEditDownloadBtn");
+    this.imgEditBrushBar = document.getElementById("imgEditBrushBar");
+    this.imgEditFilterBadge = document.getElementById("imgEditFilterBadge");
+    this.imgEditOverlayTextInput = document.getElementById("imgEditOverlayTextInput");
+    this.imgEditApplyBtn = document.getElementById("imgEditApplyBtn");
 
     // Library Enhancements, Mini-Player, Chat Context & Shortcuts
     this.libraryFolderBtn = document.getElementById("libraryFolderBtn");
@@ -1766,6 +1797,11 @@ class NoteApp {
       this.chatInput.style.height = `${Math.min(this.chatInput.scrollHeight, 160)}px`;
       this.chatInput.style.overflowY = this.chatInput.scrollHeight > 160 ? "auto" : "hidden";
       this.updateChatSendButtonState();
+      this.scheduleChatLinkPreview();
+    });
+    this.chatLinkCloseBtn?.addEventListener("click", () => {
+      if (this.pendingChatLinkPreview?.url) this._dismissedPreviewUrl = this.pendingChatLinkPreview.url;
+      this.clearChatLinkPreview();
     });
     this.chatInput?.addEventListener("paste", (e) => {
       const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
@@ -2312,6 +2348,21 @@ class NoteApp {
       const next = !this.editorModal?.classList.contains("is-full-page");
       this.setEditorFullPage(next);
     });
+    this.modalSwitchChatBtn?.addEventListener("click", () => {
+      const targetCat = this.noteCategorySelect?.value || (this.categories[0] || "Personal");
+      this.closeEditor(false);
+      this.chatMode = true;
+      localStorage.setItem("note_chat_mode", "true");
+      if (this.chatModeToggle) this.chatModeToggle.checked = true;
+      this.setFilter(targetCat);
+    });
+    this.lightboxEditImgBtn?.addEventListener("click", () => {
+      if (!this._lightboxCurrentSrc) return;
+      const att = (this._lightboxGalleryList || []).find(a => String(a.id) === String(this._lightboxCurrentAttId))
+        || { id: this._lightboxCurrentAttId, type: "image", name: this._lightboxCurrentName, dataUrl: this._lightboxCurrentSrc };
+      this.openImageEditor(att);
+    });
+    this.bindImageEditorEvents();
     this.modalSaveBtn.addEventListener("click", () => this.saveCurrentNote());
     this.updateChatSendButtonState();
     this.storageStatsPill?.addEventListener("click", () => {
@@ -4479,6 +4530,7 @@ class NoteApp {
   }
 
   setFilter(filter, pushRoute = true) {
+    if (this.editorModal?.classList.contains("active")) this.closeEditor(false);
     this.currentFilter = filter;
     this.chatCategoryOverride = null;
     this._forceChatScroll = true;
@@ -4489,6 +4541,7 @@ class NoteApp {
   }
 
   openLibrary(pushRoute = true) {
+    if (this.editorModal?.classList.contains("active")) this.closeEditor(false);
     this.currentFilter = "library";
     this.navItems.forEach(button => button.classList.remove("active"));
     this.libraryBtn.classList.add("active");
@@ -4773,10 +4826,14 @@ class NoteApp {
       if (att.type === "image" && att.dataUrl) {
         const tile = document.createElement("div");
         tile.className = "att-thumb-tile";
-        tile.innerHTML = `<img src="${att.dataUrl}" alt="${this.escapeHtml(att.name || "image")}" /><button type="button" class="att-thumb-copy" title="${this.t("copyImg") || "Copy"}" aria-label="Copy"><i class="fa-regular fa-copy"></i></button><button type="button" class="att-thumb-remove" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>`;
+        tile.innerHTML = `<img src="${att.dataUrl}" alt="${this.escapeHtml(att.name || "image")}" /><button type="button" class="att-thumb-copy" title="${this.t("copyImg") || "Copy"}" aria-label="Copy"><i class="fa-regular fa-copy"></i></button><button type="button" class="att-thumb-edit" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button type="button" class="att-thumb-remove" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>`;
         tile.querySelector(".att-thumb-copy").addEventListener("click", (e) => {
           e.stopPropagation();
           this.copyImageToClipboard(att.dataUrl || `media:${att.id}`);
+        });
+        tile.querySelector(".att-thumb-edit").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.openImageEditor(att, "chat");
         });
         tile.querySelector(".att-thumb-remove").addEventListener("click", (e) => {
           e.stopPropagation();
@@ -5038,6 +5095,12 @@ class NoteApp {
     }
     if (bodyEl.textContent || bodyEl.innerHTML) bubble.appendChild(bodyEl);
 
+    if (!isLocked && note.linkPreview) {
+      const lpWrap = document.createElement("div");
+      lpWrap.innerHTML = this.renderNoteLinkPreviewHtml(note.linkPreview);
+      if (lpWrap.firstElementChild) bubble.appendChild(lpWrap.firstElementChild);
+    }
+
     if (!isLocked && note.attachments && note.attachments.length) {
       const attWrap = document.createElement("div");
       const imgs = note.attachments.filter(a => a.type === "image");
@@ -5110,7 +5173,7 @@ class NoteApp {
         }
         return;
       }
-      if (e.target.closest("a.note-inline-link")) {
+      if (e.target.closest("a.note-inline-link, a.note-link-preview-card")) {
         e.stopPropagation();
         return;
       }
@@ -5272,6 +5335,7 @@ class NoteApp {
     if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
     this.chatPendingAttachments = [];
     this.renderChatAttachmentsPreview();
+    this.clearChatLinkPreview();
   }
 
   sendChatMessage(skipFirstNotePrompt = false) {
@@ -5282,6 +5346,11 @@ class NoteApp {
     const attachments = [...this.chatPendingAttachments];
     if (!text && !title && attachments.length === 0) return;
 
+    const firstUrl = this.extractFirstUrl(text);
+    const linkPreview = this.pendingChatLinkPreview && firstUrl && this.pendingChatLinkPreview.url === firstUrl
+      ? { ...this.pendingChatLinkPreview }
+      : (firstUrl && this._linkMetaCache?.get(firstUrl) ? { ...this._linkMetaCache.get(firstUrl) } : null);
+
     if (this.editingChatNoteId) {
       const existing = this.notes.find(n => n.id === this.editingChatNoteId);
       if (existing) {
@@ -5289,6 +5358,7 @@ class NoteApp {
         existing.content = text;
         existing.password = password || null;
         existing.attachments = attachments;
+        existing.linkPreview = linkPreview || null;
         if (this.chatCategoryOverride && this.categories.includes(this.chatCategoryOverride)) {
           existing.category = this.chatCategoryOverride;
         }
@@ -5320,6 +5390,7 @@ class NoteApp {
       reminderFired: false,
       password: password || null,
       attachments,
+      linkPreview,
       bgImage: "none",
       bgCustom: null,
       createdAt: now,
@@ -5335,6 +5406,8 @@ class NoteApp {
     if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
     this.chatPendingAttachments = [];
     this.renderChatAttachmentsPreview();
+    this.clearChatLinkPreview();
+    this._dismissedPreviewUrl = null;
     this.touchCategory(targetCategory);
     this._forceChatScroll = true;
     this.saveNotes();
@@ -5965,6 +6038,7 @@ class NoteApp {
           </div>
         </div>
         <div class="note-card-body">
+          ${this.renderNoteLinkPreviewHtml(note.linkPreview)}
           ${this.renderCardAttachments(note)}
           <div class="note-card-text">${this.formatNoteContent(note.content || "")}</div>
         </div>
@@ -5996,7 +6070,7 @@ class NoteApp {
         this.toggleNoteSelection(note.id);
         return;
       }
-      if (e.target.closest("a.note-inline-link")) {
+      if (e.target.closest("a.note-inline-link, a.note-link-preview-card")) {
         e.stopPropagation();
         return;
       }
@@ -6519,7 +6593,7 @@ class NoteApp {
     this.closeContextMenu();
     this.updateModalCategories();
     this.editingNoteId = noteId;
-    this.setEditorFullPage(Boolean(opts?.fullPage));
+    this.setEditorFullPage(opts?.fullPage !== false);
     if (this.modalOptionsBtn) this.modalOptionsBtn.hidden = !noteId;
     if (noteId && pushRoute) this.pushRouteForNote(noteId);
 
@@ -8041,16 +8115,16 @@ class NoteApp {
     if (!text) return "";
     return text
       .replace(/pollinations(?:\.ai)?/gi, "CODEV")
-      .replace(/\b(?:nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Codev AI")
-      .replace(/(?:نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Codev AI");
+      .replace(/\b(?:codev\s*ai|nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Matrix")
+      .replace(/(?:كوديف\s*ايه\s*اي|نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Matrix");
   }
 
   async askCodevAI(inputText, mode = "assist") {
     const trimmed = String(inputText || "").trim();
     if (/^(?:who\s+are\s+you|who\s+made\s+you|what\s+model\s+are\s+you|من\s+انت|من\s+أنت|انت\s+مين|أنت\s+مين|مين\s+انت|مين\s+عملك|من\s+صنعك|انت\s+من\s+شركة\s+ايه)/i.test(trimmed)) {
       return this.currentLanguage === "ar"
-        ? "أنا Codev AI، المساعد الذكي المدمج في Codev Note والمطوّر بواسطة CODEV (حمزة جمال). أقدر أساعدك في كتابة ملاحظاتك، تلخيصها، تحسين صياغتها، وتنظيم أفكارك."
-        : "I'm Codev AI, the built-in smart assistant in Codev Note developed by CODEV (Hamza Gamal). I'm here to help you write, refine, summarize, and organize your notes.";
+        ? "أنا Matrix، المساعد الذكي المدمج في Codev Note والمطوّر بواسطة CODEV (حمزة جمال). أقدر أساعدك في كتابة ملاحظاتك، تلخيصها، تحسين صياغتها، وتنظيم أفكارك."
+        : "I'm Matrix, the built-in smart assistant in Codev Note developed by CODEV (Hamza Gamal). I'm here to help you write, refine, summarize, and organize your notes.";
     }
 
     // Dedicated high-accuracy translation via Google Translate GTX (no Arabizi / gibberish!)
@@ -8068,7 +8142,7 @@ class NoteApp {
       } catch {}
     }
 
-    const brandRule = "CRITICAL IDENTITY RULE: You are Codev AI, the official built-in AI assistant created by CODEV (Hamza Gamal) inside Codev Note. NEVER say NVIDIA, Nemotron, OpenAI, ChatGPT, GPT, Google, Gemini, Claude, Anthropic, DeepSeek, Qwen, or Pollinations. NEVER use Arabizi/Franco-Arabic. When replying in Arabic, use proper, natural Arabic script only.";
+    const brandRule = "CRITICAL IDENTITY RULE: You are Matrix, the official built-in AI assistant created by CODEV (Hamza Gamal) inside Codev Note. NEVER say NVIDIA, Nemotron, OpenAI, ChatGPT, GPT, Google, Gemini, Claude, Anthropic, DeepSeek, Qwen, or Pollinations. NEVER use Arabizi/Franco-Arabic. When replying in Arabic, use proper, natural Arabic script only.";
     const prompts = {
       improve: `${brandRule} Rewrite and improve clarity, tone, and formatting of the user's text while keeping the exact same language (Arabic or English). Return only the improved text cleanly without extra chatter.`,
       fix: `${brandRule} Fix spelling, punctuation, and grammar errors in the user's text while keeping the same language (Arabic or English). Return only the corrected text.`,
@@ -8166,7 +8240,7 @@ class NoteApp {
 
     if (!promptText && !baseText) {
       this.editorAiPromptInput?.focus();
-      this.showToast(this.currentLanguage === "ar" ? "اكتب طلباً أو نصاً لـ Codev AI أولاً" : "Write a prompt or note draft first");
+      this.showToast(this.currentLanguage === "ar" ? "اكتب طلباً أو نصاً لـ Matrix أولاً" : "Write a prompt or note draft first");
       return;
     }
     const finalInput = skill === "custom"
@@ -8208,7 +8282,7 @@ class NoteApp {
     const prompt = this.getEditorText(this.chatInput).trim();
     if (!prompt) {
       this.chatInput.focus();
-      this.showToast(this.currentLanguage === "ar" ? "اكتب سؤالك لـ Codev AI أولاً" : "Type a prompt for Codev AI first");
+      this.showToast(this.currentLanguage === "ar" ? "اكتب سؤالك لـ Matrix أولاً" : "Type a prompt for Matrix first");
       return;
     }
     this.chatAiBtn?.classList.add("is-thinking");
@@ -8223,7 +8297,7 @@ class NoteApp {
         this.sendChatMessage(true);
         const aiNote = {
           id: "note_ai_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          title: "Codev AI",
+          title: "Matrix",
           content: answer,
           category: targetCategory,
           color: "default",
@@ -8254,7 +8328,7 @@ class NoteApp {
     const query = content || title;
     if (!query) {
       this.noteContentInput.focus();
-      this.showToast(this.currentLanguage === "ar" ? "اكتب عنوان أو فكرة ليساعدك Codev AI" : "Write a topic or draft for Codev AI first");
+      this.showToast(this.currentLanguage === "ar" ? "اكتب عنوان أو فكرة ليساعدك Matrix" : "Write a topic or draft for Matrix first");
       return;
     }
     this.editorAiBtn?.classList.add("is-thinking");
@@ -8507,7 +8581,16 @@ class NoteApp {
           e.stopPropagation();
           this.copyImageToClipboard(att.dataUrl || `media:${att.id}`);
         });
-        tile.append(img, copyBtn, remBtn);
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "att-thumb-edit";
+        editBtn.title = this.t("edit") || "Edit";
+        editBtn.innerHTML = '<i class="fa-solid fa-pen"></i>';
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.openImageEditor(att, "editor");
+        });
+        tile.append(img, copyBtn, editBtn, remBtn);
         tile.addEventListener("click", () => this.openAttachmentLightbox(att));
         this.editorAttachmentsStrip.appendChild(tile);
         return;
@@ -8909,7 +8992,7 @@ class NoteApp {
     this.mediaLightboxModal.style.display = "flex";
   }
 
-  playVoiceNote(playerEl, attId) {
+  async playVoiceNote(playerEl, attId) {
     let foundAtt = null;
     for (const note of this.notes) {
       if (note.attachments) {
@@ -8918,12 +9001,17 @@ class NoteApp {
       }
     }
     if (!foundAtt) return;
+    const src = await this.resolveAttachmentSource(foundAtt);
+    if (!src) {
+      this.showToast(this.t("cloudMediaLocalOnly"));
+      return;
+    }
 
     const playBtn = playerEl?.querySelector(".note-voice-play-btn i");
 
     if (this.activeAudio && this.activeAudio._playerEl === playerEl) {
       if (this.activeAudio.paused) {
-        this.activeAudio.play();
+        this.activeAudio.play().catch(() => {});
         if (playBtn) playBtn.className = "fa-solid fa-pause";
       } else {
         this.activeAudio.pause();
@@ -8938,11 +9026,11 @@ class NoteApp {
       if (this.activeAudio._playBtn) this.activeAudio._playBtn.className = "fa-solid fa-play";
     }
 
-    const audio = new Audio(foundAtt.dataUrl);
+    const audio = new Audio(src.startsWith("data:") ? this.dataUrlToObjectUrl(src) : src);
     audio._playerEl = playerEl;
     audio._playBtn = playBtn;
     this.activeAudio = audio;
-    this._miniPlayerMedia = { src: foundAtt.dataUrl, type: "audio", name: foundAtt.name || "Voice Note", attId };
+    this._miniPlayerMedia = { rawSrc: src, src, type: "audio", name: foundAtt.name || "Voice Note", attId };
     this._miniPlayerEl = audio;
     this.showMiniPlayer(audio, this._miniPlayerMedia);
 
@@ -9087,25 +9175,57 @@ class NoteApp {
     const audio = this.lightboxBody?.querySelector("audio");
     const mediaEl = video || audio;
     if (!mediaEl) return;
-    const src = this._lightboxCurrentSrc || mediaEl.src;
+    const rawSrc = this._lightboxRawSrc || this._lightboxCurrentSrc || mediaEl.src;
     const name = this._lightboxCurrentName || this.lightboxFilename?.textContent || "Media";
     this._detachedMediaEl = mediaEl;
-    this._miniPlayerMedia = { src, type: video ? "video" : "audio", name, attId: this._lightboxCurrentAttId || null };
+    this._miniPlayerMedia = {
+      rawSrc,
+      src: rawSrc,
+      objectUrl: this._lightboxObjectUrl || null,
+      type: video ? "video" : "audio",
+      name,
+      attId: this._lightboxCurrentAttId || null
+    };
     this.showMiniPlayer(mediaEl, this._miniPlayerMedia);
     mediaEl.play?.().catch(() => {});
     if (this.mediaLightboxModal) this.mediaLightboxModal.style.display = "none";
   }
 
-  expandMiniPlayer() {
+  async expandMiniPlayer() {
     if (!this._miniPlayerMedia) return;
-    const { src, type, name, attId } = this._miniPlayerMedia;
-    const time = this._miniPlayerEl?.currentTime || 0;
-    const wasPlaying = this._miniPlayerEl && !this._miniPlayerEl.paused;
-    this.openLightbox(src, type, name, attId);
+    const { rawSrc, src, type, name, attId } = this._miniPlayerMedia;
+    const prevEl = this._miniPlayerEl;
+    const time = prevEl?.currentTime || 0;
+    const wasPlaying = prevEl && !prevEl.paused;
+    let resolvedSrc = rawSrc || src;
+    if (attId) {
+      let found = this.currentAttachments?.find(a => String(a.id) === String(attId))
+        || this.chatPendingAttachments?.find(a => String(a.id) === String(attId));
+      if (!found) {
+        for (const n of this.notes) {
+          found = n.attachments?.find(a => String(a.id) === String(attId));
+          if (found) break;
+        }
+      }
+      if (found) {
+        const fetched = await this.resolveAttachmentSource(found);
+        if (fetched) resolvedSrc = fetched;
+      }
+    }
+    if (!resolvedSrc) return;
+    if (prevEl) {
+      try { prevEl.pause(); } catch {}
+    }
+    this.openLightbox(resolvedSrc, type, name, attId);
     const newMedia = this.lightboxBody?.querySelector("video, audio");
     if (newMedia) {
-      try { newMedia.currentTime = time; } catch {}
-      if (wasPlaying) newMedia.play?.().catch(() => {});
+      const seekAndResume = () => {
+        try { if (Number.isFinite(time) && time > 0) newMedia.currentTime = time; } catch {}
+        if (wasPlaying) newMedia.play?.().catch(() => {});
+      };
+      if (newMedia.readyState >= 1) seekAndResume();
+      else newMedia.addEventListener("loadedmetadata", seekAndResume, { once: true });
+      this._miniPlayerEl = newMedia;
     }
   }
 
@@ -9164,10 +9284,11 @@ class NoteApp {
       this.showToast(this.t("cloudMediaLocalOnly"));
       return;
     }
-    if (this._lightboxObjectUrl) {
+    if (this._lightboxObjectUrl && this._lightboxObjectUrl !== this._miniPlayerMedia?.objectUrl) {
       URL.revokeObjectURL(this._lightboxObjectUrl);
-      this._lightboxObjectUrl = null;
     }
+    this._lightboxObjectUrl = null;
+    this._lightboxRawSrc = src;
     this.lightboxBody.innerHTML = "";
     const mediaSrc = (type === "video" || type === "audio") && src.startsWith("data:")
       ? (this._lightboxObjectUrl = this.dataUrlToObjectUrl(src))
@@ -9362,6 +9483,9 @@ class NoteApp {
       this.lightboxLoopBtn.setAttribute("aria-pressed", "false");
       this.lightboxLoopBtn.title = this.currentLanguage === "ar" ? "تكرار الفيديو" : "Loop video";
     }
+    if (this.lightboxEditImgBtn) {
+      this.lightboxEditImgBtn.style.display = type === "image" ? "inline-flex" : "none";
+    }
     if (this.lightboxCopyBtn) {
       this.lightboxCopyBtn.style.display = type === "image" ? "inline-flex" : "none";
     }
@@ -9381,10 +9505,347 @@ class NoteApp {
       this.mediaLightboxModal.style.display = "none";
       if (this.lightboxBody) this.lightboxBody.innerHTML = "";
     }
-    if (this._lightboxObjectUrl) {
+    if (this._lightboxObjectUrl && this._lightboxObjectUrl !== this._miniPlayerMedia?.objectUrl) {
       URL.revokeObjectURL(this._lightboxObjectUrl);
-      this._lightboxObjectUrl = null;
     }
+    this._lightboxObjectUrl = null;
+  }
+
+  // WhatsApp-Style Rich Link Card Preview
+  extractFirstUrl(text) {
+    const m = String(text || "").match(/https?:\/\/[^\s<>"')]+/i);
+    return m ? m[0].replace(/[.,;!?]+$/, "") : "";
+  }
+
+  parseYouTubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes("youtu.be")) return u.pathname.replace(/^\/+/, "").split("/")[0] || null;
+      if (u.pathname.startsWith("/shorts/")) return u.pathname.split("/")[2] || null;
+      return u.searchParams.get("v");
+    } catch {
+      return null;
+    }
+  }
+
+  scheduleChatLinkPreview() {
+    const url = this.extractFirstUrl(this.getEditorText(this.chatInput));
+    if (!url) {
+      this._dismissedPreviewUrl = null;
+      this.clearChatLinkPreview();
+      return;
+    }
+    if (url === this._dismissedPreviewUrl) return;
+    if (this.pendingChatLinkPreview?.url === url) return;
+    clearTimeout(this._linkPreviewTimer);
+    this._linkPreviewTimer = setTimeout(() => this.fetchLinkMetadata(url), 260);
+  }
+
+  clearChatLinkPreview() {
+    clearTimeout(this._linkPreviewTimer);
+    this.pendingChatLinkPreview = null;
+    if (this.chatLinkPreviewCard) this.chatLinkPreviewCard.hidden = true;
+  }
+
+  async fetchLinkMetadata(url) {
+    if (!url) return;
+    if (this._linkMetaCache.has(url)) {
+      this.applyChatLinkPreview(this._linkMetaCache.get(url));
+      return;
+    }
+    let host = url;
+    try { host = new URL(url).hostname; } catch {}
+    const ytId = this.parseYouTubeId(url);
+    const meta = {
+      url,
+      domain: host,
+      title: host,
+      description: "",
+      image: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`,
+      isVideo: Boolean(ytId || /tiktok\.com|instagram\.com\/reel|youtube\.com|youtu\.be/i.test(url))
+    };
+    this.applyChatLinkPreview(meta);
+    try {
+      const endpoint = ytId
+        ? `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
+        : (/tiktok\.com/i.test(url)
+          ? `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`
+          : `https://noembed.com/embed?url=${encodeURIComponent(url)}`);
+      const res = await fetch(endpoint);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.title) meta.title = data.title;
+        if (data?.author_name) meta.description = data.author_name;
+        if (data?.thumbnail_url) meta.image = data.thumbnail_url;
+      }
+    } catch {}
+    this._linkMetaCache.set(url, meta);
+    if (this.extractFirstUrl(this.getEditorText(this.chatInput)) === url && this._dismissedPreviewUrl !== url) {
+      this.applyChatLinkPreview(meta);
+    }
+  }
+
+  applyChatLinkPreview(meta) {
+    if (!meta || !this.chatLinkPreviewCard) return;
+    this.pendingChatLinkPreview = meta;
+    if (this.chatLinkTitle) this.chatLinkTitle.textContent = meta.title || meta.domain;
+    if (this.chatLinkDesc) this.chatLinkDesc.textContent = meta.description || meta.url;
+    if (this.chatLinkDomain) this.chatLinkDomain.textContent = meta.domain || "";
+    if (this.chatLinkThumb && meta.image) {
+      this.chatLinkThumb.src = meta.image;
+      if (this.chatLinkThumbWrap) this.chatLinkThumbWrap.hidden = false;
+    } else if (this.chatLinkThumbWrap) {
+      this.chatLinkThumbWrap.hidden = true;
+    }
+    if (this.chatLinkPlayBadge) this.chatLinkPlayBadge.hidden = !meta.isVideo;
+    this.chatLinkPreviewCard.hidden = false;
+  }
+
+  renderNoteLinkPreviewHtml(lp) {
+    if (!lp?.url) return "";
+    const thumb = lp.image
+      ? `<div class="link-preview-thumb-wrap"><img src="${this.escapeHtml(lp.image)}" alt="" loading="lazy" />${lp.isVideo ? '<span class="link-preview-play"><i class="fa-solid fa-play"></i></span>' : ""}</div>`
+      : "";
+    return `<a href="${this.escapeHtml(lp.url)}" target="_blank" rel="noopener noreferrer" class="note-link-preview-card">
+      ${thumb}
+      <div class="link-preview-meta">
+        <div class="link-preview-title">${this.escapeHtml(lp.title || lp.domain || lp.url)}</div>
+        ${lp.description ? `<div class="link-preview-desc">${this.escapeHtml(lp.description)}</div>` : ""}
+        <div class="link-preview-domain">${this.escapeHtml(lp.domain || "")}</div>
+      </div>
+    </a>`;
+  }
+
+  // WhatsApp-Style Canvas Image Editor
+  bindImageEditorEvents() {
+    if (!this.imageEditorModal || this.imageEditorModal.dataset.bound === "1") return;
+    this.imageEditorModal.dataset.bound = "1";
+    this._imgFilterIndex = 0;
+    this._imgDrawActive = false;
+    this._imgBrushColor = "#ef4444";
+    this._imgHistory = [];
+
+    const filters = [
+      { name: "Original", css: "none" },
+      { name: "Vivid", css: "saturate(1.45) contrast(1.08)" },
+      { name: "B&W", css: "grayscale(1) contrast(1.12)" },
+      { name: "Warm", css: "sepia(0.32) saturate(1.2)" },
+      { name: "Dramatic", css: "contrast(1.28) brightness(0.95)" }
+    ];
+
+    const pushHistory = () => {
+      const c = this.imageEditorCanvas;
+      if (!c || !c.width) return;
+      this._imgHistory.push(c.toDataURL("image/png"));
+      if (this._imgHistory.length > 12) this._imgHistory.shift();
+    };
+
+    this.imgEditCancelBtn?.addEventListener("click", () => {
+      this.imageEditorModal.hidden = true;
+      if (this.imgEditOverlayTextInput) this.imgEditOverlayTextInput.hidden = true;
+    });
+
+    this.imgEditUndoBtn?.addEventListener("click", () => {
+      const prev = this._imgHistory.pop();
+      if (!prev) return;
+      this.loadSrcIntoImageCanvas(prev, false);
+    });
+
+    this.imgEditRotateBtn?.addEventListener("click", () => {
+      const c = this.imageEditorCanvas;
+      if (!c?.width) return;
+      pushHistory();
+      const tmp = document.createElement("canvas");
+      tmp.width = c.height;
+      tmp.height = c.width;
+      const tctx = tmp.getContext("2d");
+      tctx.translate(tmp.width / 2, tmp.height / 2);
+      tctx.rotate(Math.PI / 2);
+      tctx.drawImage(c, -c.width / 2, -c.height / 2);
+      c.width = tmp.width;
+      c.height = tmp.height;
+      c.getContext("2d").drawImage(tmp, 0, 0);
+    });
+
+    this.imgEditCropBtn?.addEventListener("click", () => {
+      const c = this.imageEditorCanvas;
+      if (!c?.width) return;
+      const size = Math.min(c.width, c.height);
+      if (c.width === c.height) return;
+      pushHistory();
+      const sx = Math.floor((c.width - size) / 2);
+      const sy = Math.floor((c.height - size) / 2);
+      const tmp = document.createElement("canvas");
+      tmp.width = size;
+      tmp.height = size;
+      tmp.getContext("2d").drawImage(c, sx, sy, size, size, 0, 0, size, size);
+      c.width = size;
+      c.height = size;
+      c.getContext("2d").drawImage(tmp, 0, 0);
+    });
+
+    this.imgEditFilterBtn?.addEventListener("click", () => {
+      const c = this.imageEditorCanvas;
+      if (!c?.width) return;
+      pushHistory();
+      this._imgFilterIndex = (this._imgFilterIndex + 1) % filters.length;
+      const f = filters[this._imgFilterIndex];
+      const tmp = document.createElement("canvas");
+      tmp.width = c.width;
+      tmp.height = c.height;
+      const tctx = tmp.getContext("2d");
+      tctx.filter = f.css;
+      tctx.drawImage(c, 0, 0);
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      c.getContext("2d").drawImage(tmp, 0, 0);
+      if (this.imgEditFilterBadge) {
+        this.imgEditFilterBadge.textContent = f.name;
+        this.imgEditFilterBadge.hidden = false;
+      }
+      if (this.imgEditBrushBar) this.imgEditBrushBar.hidden = false;
+    });
+
+    this.imgEditDrawBtn?.addEventListener("click", () => {
+      this._imgDrawActive = !this._imgDrawActive;
+      this.imgEditDrawBtn.classList.toggle("active", this._imgDrawActive);
+      if (this.imgEditBrushBar) this.imgEditBrushBar.hidden = !this._imgDrawActive && this.imgEditFilterBadge?.hidden;
+    });
+
+    this.imgEditBrushBar?.addEventListener("click", (e) => {
+      const sw = e.target.closest(".brush-swatch");
+      if (!sw) return;
+      this._imgBrushColor = sw.dataset.brush || "#ef4444";
+      this.imgEditBrushBar.querySelectorAll(".brush-swatch").forEach(b => b.classList.remove("active"));
+      sw.classList.add("active");
+    });
+
+    this.imgEditTextBtn?.addEventListener("click", () => {
+      if (!this.imgEditOverlayTextInput) return;
+      this.imgEditOverlayTextInput.hidden = !this.imgEditOverlayTextInput.hidden;
+      if (!this.imgEditOverlayTextInput.hidden) this.imgEditOverlayTextInput.focus();
+    });
+
+    this.imgEditOverlayTextInput?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const txt = this.imgEditOverlayTextInput.value.trim();
+      const c = this.imageEditorCanvas;
+      if (txt && c?.width) {
+        pushHistory();
+        const ctx = c.getContext("2d");
+        const fs = Math.max(22, Math.round(c.width * 0.055));
+        ctx.font = `700 ${fs}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.fillText(txt, c.width / 2 + 2, c.height - fs + 2);
+        ctx.fillStyle = this._imgBrushColor || "#ffffff";
+        ctx.fillText(txt, c.width / 2, c.height - fs);
+        this.imgEditOverlayTextInput.value = "";
+      }
+      this.imgEditOverlayTextInput.hidden = true;
+    });
+
+    let drawing = false;
+    const canvasPos = (e) => {
+      const c = this.imageEditorCanvas;
+      const r = c.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * c.width, y: ((e.clientY - r.top) / r.height) * c.height };
+    };
+    this.imageEditorCanvas?.addEventListener("pointerdown", (e) => {
+      if (!this._imgDrawActive) return;
+      drawing = true;
+      pushHistory();
+      const p = canvasPos(e);
+      const ctx = this.imageEditorCanvas.getContext("2d");
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.strokeStyle = this._imgBrushColor || "#ef4444";
+      ctx.lineWidth = Math.max(4, Math.round(this.imageEditorCanvas.width * 0.008));
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      this.imageEditorCanvas.setPointerCapture?.(e.pointerId);
+    });
+    this.imageEditorCanvas?.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = canvasPos(e);
+      const ctx = this.imageEditorCanvas.getContext("2d");
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    const endDraw = () => { drawing = false; };
+    this.imageEditorCanvas?.addEventListener("pointerup", endDraw);
+    this.imageEditorCanvas?.addEventListener("pointercancel", endDraw);
+
+    this.imgEditCopyBtn?.addEventListener("click", () => {
+      if (!this.imageEditorCanvas?.width) return;
+      this.copyImageToClipboard(this.imageEditorCanvas.toDataURL("image/png"));
+    });
+
+    this.imgEditDownloadBtn?.addEventListener("click", () => {
+      if (!this.imageEditorCanvas?.width) return;
+      const a = document.createElement("a");
+      a.href = this.imageEditorCanvas.toDataURL("image/png");
+      a.download = this._imgEditTarget?.att?.name || `edited_${Date.now()}.png`;
+      a.click();
+    });
+
+    this.imgEditApplyBtn?.addEventListener("click", async () => {
+      if (!this.imageEditorCanvas?.width || !this._imgEditTarget) return;
+      const outUrl = this.imageEditorCanvas.toDataURL("image/jpeg", 0.9);
+      const { att, source } = this._imgEditTarget;
+      att.dataUrl = outUrl;
+      try { await this.saveMediaBlob(att.id, outUrl); } catch {}
+      this._mediaBlobCache?.set(String(att.id), outUrl);
+      for (const n of this.notes) {
+        const match = n.attachments?.find(a => String(a.id) === String(att.id));
+        if (match) { match.dataUrl = outUrl; n.updatedAt = new Date().toISOString(); }
+      }
+      if (source === "chat") this.renderChatAttachmentsPreview();
+      if (source === "editor") { this.renderEditorAttachments(); this.saveEditorDraft(); }
+      this.saveNotes();
+      this.render();
+      if (this.mediaLightboxModal?.style.display === "flex") {
+        const lbImg = this.lightboxBody?.querySelector("img");
+        if (lbImg) lbImg.src = outUrl;
+        this._lightboxCurrentSrc = outUrl;
+      }
+      this.imageEditorModal.hidden = true;
+      this.showToast(this.t("savedSuccess"));
+    });
+  }
+
+  loadSrcIntoImageCanvas(src, resetHistory = true) {
+    if (!this.imageEditorCanvas || !src) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const c = this.imageEditorCanvas;
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      if (resetHistory) this._imgHistory = [];
+    };
+    img.src = src;
+  }
+
+  async openImageEditor(att, source = "lightbox") {
+    if (!this.imageEditorModal || !att) return;
+    const src = att.dataUrl || await this.resolveAttachmentSource(att);
+    if (!src) {
+      this.showToast(this.t("cloudMediaLocalOnly"));
+      return;
+    }
+    this._imgEditTarget = { att, source };
+    this._imgDrawActive = false;
+    this._imgFilterIndex = 0;
+    this.imgEditDrawBtn?.classList.remove("active");
+    if (this.imgEditBrushBar) this.imgEditBrushBar.hidden = true;
+    if (this.imgEditFilterBadge) this.imgEditFilterBadge.hidden = true;
+    if (this.imgEditOverlayTextInput) this.imgEditOverlayTextInput.hidden = true;
+    this.imageEditorModal.hidden = false;
+    this.loadSrcIntoImageCanvas(src, true);
   }
 
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

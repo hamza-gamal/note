@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=60" />
+  <link rel="stylesheet" href="style.css?v=61" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -354,7 +354,7 @@
             </svg>
           </div>
           <h3 data-i18n="noNotesTitle">No notes found</h3>
-          <p data-i18n="noNotesDesc">Your notes everywhere — real-time cloud sync across devices, Codev AI built-in, and full offline support.</p>
+          <p data-i18n="noNotesDesc">Your notes everywhere — real-time cloud sync across devices, Matrix built-in, and full offline support.</p>
           <button class="btn btn-primary" id="emptyNewNoteBtn">
             <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
@@ -383,6 +383,20 @@
                 <button type="button" class="chat-title-close" id="chatPasswordCloseBtn" aria-label="Remove password"><i class="fa-solid fa-xmark"></i></button>
               </div>
               <div class="chat-attachments-preview" id="chatAttachmentsPreview" hidden></div>
+              <div class="link-preview-card" id="chatLinkPreviewCard" hidden>
+                <div class="link-preview-thumb-wrap" id="chatLinkThumbWrap" hidden>
+                  <img id="chatLinkThumb" src="" alt="" />
+                  <span class="link-preview-play" id="chatLinkPlayBadge" hidden><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="link-preview-meta">
+                  <div class="link-preview-title" id="chatLinkTitle"></div>
+                  <div class="link-preview-desc" id="chatLinkDesc"></div>
+                  <div class="link-preview-domain" id="chatLinkDomain"></div>
+                </div>
+                <button type="button" class="link-preview-close" id="chatLinkCloseBtn" title="Remove link preview" aria-label="Remove link preview">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
               <div class="chat-composer-row">
                 <div class="chat-attach-wrap">
                   <button type="button" class="chat-tool-btn" id="chatAttachBtn" title="Add attachment or option" aria-label="Add attachment or option" aria-expanded="false">
@@ -408,8 +422,11 @@
                   <div class="chat-category-menu" id="chatCategoryMenu" hidden role="menu"></div>
                 </div>
                 <div id="chatInput" class="chat-composer-input rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></div>
-                <button type="button" class="chat-tool-btn chat-ai-btn" id="chatAiBtn" title="Codev AI" aria-label="Ask Codev AI">
-                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                <button type="button" class="chat-tool-btn chat-ai-btn matrix-trigger-btn" id="chatAiBtn" title="Matrix" aria-label="Ask Matrix">
+                  <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
+                    <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
                 <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
                   <i class="fa-solid fa-microphone" aria-hidden="true"></i>
@@ -626,11 +643,26 @@
   <div class="modal" id="editorModal">
     <div class="modal-card editor-modal-card">
       
-      <!-- Top Header: Title + Category Dropdown + Star + Pin + Close -->
+      <!-- Top Header: Title + Category Dropdown + Chat Switch + Star + Pin + Close -->
       <div class="editor-modal-header">
         <input type="text" id="noteTitleInput" class="editor-title-input" placeholder="Note Title..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
         
         <div class="editor-header-actions">
+          <div class="editor-category-chip category-picker" id="categoryPicker">
+            <select id="noteCategorySelect" class="editor-category-select" tabindex="-1" aria-hidden="true"></select>
+            <button type="button" class="category-picker-trigger" id="categoryPickerTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose category">
+              <i class="fa-solid fa-folder" aria-hidden="true"></i>
+              <span id="categoryPickerValue">Personal</span>
+              <i class="fa-solid fa-chevron-down category-picker-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="category-picker-menu" id="categoryPickerMenu" role="listbox" aria-label="Note category" hidden></div>
+          </div>
+
+          <!-- Switch to Chat Mode in this Folder -->
+          <button type="button" class="icon-btn editor-action-btn" id="modalSwitchChatBtn" title="Open in Chat Mode" aria-label="Open in Chat Mode">
+            <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+          </button>
+
           <!-- Star Button -->
           <button type="button" class="icon-btn editor-action-btn" id="modalStarBtn" title="Star / المفضلة">
             <i class="fa-regular fa-star" id="modalStarIcon"></i>
@@ -646,28 +678,15 @@
             <svg class="codev-gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
 
-          <!-- Full-Page Note View Toggle -->
-          <button type="button" class="icon-btn editor-action-btn" id="modalExpandPageBtn" title="Open as page" aria-label="Open as page">
-            <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+          <!-- Full-Page / Compact Note View Toggle -->
+          <button type="button" class="icon-btn editor-action-btn" id="modalExpandPageBtn" title="Toggle compact view" aria-label="Toggle compact view">
+            <i class="fa-solid fa-down-left-and-up-right-to-center" aria-hidden="true"></i>
           </button>
 
           <!-- Close Button -->
           <button type="button" class="icon-btn editor-action-btn editor-close-btn" id="modalCloseBtn" title="Close / إغلاق">
             <i class="fa-solid fa-xmark"></i>
           </button>
-        </div>
-      </div>
-
-      <!-- Notion-Style Meta Sub-bar -->
-      <div class="editor-sub-bar">
-        <div class="editor-category-chip category-picker" id="categoryPicker">
-          <select id="noteCategorySelect" class="editor-category-select" tabindex="-1" aria-hidden="true"></select>
-          <button type="button" class="category-picker-trigger" id="categoryPickerTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose category">
-            <i class="fa-solid fa-folder" aria-hidden="true"></i>
-            <span id="categoryPickerValue">Personal</span>
-            <i class="fa-solid fa-chevron-down category-picker-chevron" aria-hidden="true"></i>
-          </button>
-          <div class="category-picker-menu" id="categoryPickerMenu" role="listbox" aria-label="Note category" hidden></div>
         </div>
       </div>
 
@@ -742,15 +761,21 @@
         </div>
       </div>
 
-      <!-- Notion-Style Codev AI Popover inside Editor -->
+      <!-- Matrix Popover inside Editor -->
       <div class="editor-ai-popover" id="editorAiPopover" hidden>
         <div class="editor-ai-header">
-          <span class="editor-ai-brand"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Codev AI</span>
-          <button type="button" class="icon-btn editor-ai-close" id="editorAiCloseBtn" aria-label="Close Codev AI"><i class="fa-solid fa-xmark"></i></button>
+          <span class="editor-ai-brand">
+            <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
+              <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Matrix
+          </span>
+          <button type="button" class="icon-btn editor-ai-close" id="editorAiCloseBtn" aria-label="Close Matrix"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="editor-ai-prompt-row">
-          <input type="text" id="editorAiPromptInput" class="editor-ai-prompt-input" placeholder="Ask Codev AI anything about this note..." data-i18n-placeholder="aiPromptPlaceholder" autocomplete="off" />
-          <button type="button" class="btn btn-primary editor-ai-send-btn" id="editorAiSendBtn" title="Ask Codev AI"><i class="fa-solid fa-arrow-up"></i></button>
+          <input type="text" id="editorAiPromptInput" class="editor-ai-prompt-input" placeholder="Ask Matrix anything about this note..." data-i18n-placeholder="aiPromptPlaceholder" autocomplete="off" />
+          <button type="button" class="btn btn-primary editor-ai-send-btn" id="editorAiSendBtn" title="Ask Matrix"><i class="fa-solid fa-arrow-up"></i></button>
         </div>
         <div class="editor-ai-skills" id="editorAiSkills">
           <button type="button" class="editor-ai-skill-chip" data-editor-ai-skill="improve"><i class="fa-solid fa-sparkles"></i><span data-i18n="aiImprove">Improve writing</span></button>
@@ -834,9 +859,12 @@
             </div>
           </div>
 
-          <!-- Codev AI Assist -->
-          <button type="button" class="editor-tool-btn editor-ai-btn" id="editorAiBtn" title="Codev AI">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <!-- Matrix AI Assist -->
+          <button type="button" class="editor-tool-btn editor-ai-btn matrix-trigger-btn" id="editorAiBtn" title="Matrix" aria-label="Ask Matrix">
+            <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
+              <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </button>
         </div>
 
@@ -1142,6 +1170,9 @@
           <button type="button" class="lightbox-icon-btn" id="lightboxLoopBtn" title="Loop video" aria-label="Loop video" style="display: none;">
             <i class="fa-solid fa-repeat"></i>
           </button>
+          <button type="button" class="lightbox-icon-btn" id="lightboxEditImgBtn" title="Edit image" aria-label="Edit image" style="display: none;">
+            <i class="fa-solid fa-crop-simple"></i>
+          </button>
           <button type="button" class="lightbox-icon-btn" id="lightboxCopyBtn" title="Copy" aria-label="Copy">
             <svg class="codev-copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M4 16c-1.1 0-2-.9-2-2V5c0-1.66 1.34-3 3-3h9c1.1 0 2 .9 2 2"/></svg>
           </button>
@@ -1199,13 +1230,16 @@
     <button type="button" class="tft-btn" data-format="table" title="Insert table"><i class="fa-solid fa-table" aria-hidden="true"></i></button>
     <span class="tft-sep" aria-hidden="true"></span>
     <div class="tft-ai-wrap">
-      <button type="button" class="tft-btn tft-ai-btn" id="tftAiBtn" aria-expanded="false" title="Codev AI">
-        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-        <span>AI</span>
+      <button type="button" class="tft-btn tft-ai-btn matrix-trigger-btn" id="tftAiBtn" aria-expanded="false" title="Matrix">
+        <svg class="matrix-m-svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
+          <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Matrix</span>
       </button>
       <div class="tft-dropdown tft-ai-menu" id="tftAiMenu" hidden role="menu">
         <div class="tft-ai-custom-row">
-          <input type="text" id="tftAiCustomInput" class="tft-ai-custom-input" placeholder="Ask Codev AI..." data-i18n-placeholder="aiCustomShort" autocomplete="off" />
+          <input type="text" id="tftAiCustomInput" class="tft-ai-custom-input" placeholder="Ask Matrix..." data-i18n-placeholder="aiCustomShort" autocomplete="off" />
           <button type="button" class="tft-ai-custom-go" id="tftAiCustomGo" aria-label="Ask AI"><i class="fa-solid fa-arrow-up"></i></button>
         </div>
         <button type="button" class="tft-drop-item" data-ai-skill="improve"><i class="fa-solid fa-sparkles"></i><span data-i18n="aiImprove">Improve writing</span></button>
@@ -1252,7 +1286,45 @@
     </div>
   </div>
 
-  <script src="script.js?v=64"></script>
+  <!-- WhatsApp-Style Canvas Image Editor Modal -->
+  <div id="imageEditorModal" class="image-editor-modal" hidden role="dialog" aria-modal="true" aria-label="Image Editor">
+    <div class="img-edit-topbar">
+      <div class="img-edit-group">
+        <button type="button" class="img-edit-btn" id="imgEditCancelBtn" title="Cancel" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditUndoBtn" title="Undo" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+      </div>
+      <div class="img-edit-tools">
+        <button type="button" class="img-edit-btn" id="imgEditCropBtn" title="Crop Square (1:1)" aria-label="Crop 1:1"><i class="fa-solid fa-crop-simple"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditRotateBtn" title="Rotate 90°" aria-label="Rotate"><i class="fa-solid fa-rotate-right"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditFilterBtn" title="Filters" aria-label="Filters"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditDrawBtn" title="Draw" aria-label="Draw"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditTextBtn" title="Add Text (Aa)" aria-label="Add Text"><span style="font-weight:700;font-size:0.88rem;">Aa</span></button>
+      </div>
+      <div class="img-edit-group">
+        <button type="button" class="img-edit-btn" id="imgEditCopyBtn" title="Copy Image" aria-label="Copy"><i class="fa-regular fa-copy"></i></button>
+        <button type="button" class="img-edit-btn" id="imgEditDownloadBtn" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></button>
+      </div>
+    </div>
+    <div class="img-edit-brush-bar" id="imgEditBrushBar" hidden>
+      <button type="button" class="brush-swatch active" data-brush="#ef4444" style="background:#ef4444" aria-label="Red"></button>
+      <button type="button" class="brush-swatch" data-brush="#ffffff" style="background:#ffffff" aria-label="White"></button>
+      <button type="button" class="brush-swatch" data-brush="#22c55e" style="background:#22c55e" aria-label="Green"></button>
+      <button type="button" class="brush-swatch" data-brush="#eab308" style="background:#eab308" aria-label="Yellow"></button>
+      <button type="button" class="brush-swatch" data-brush="#3b82f6" style="background:#3b82f6" aria-label="Blue"></button>
+      <span class="img-edit-filter-pill" id="imgEditFilterBadge" hidden>Original</span>
+    </div>
+    <div class="img-edit-stage">
+      <canvas id="imageEditorCanvas"></canvas>
+    </div>
+    <div class="img-edit-bottombar">
+      <input type="text" id="imgEditOverlayTextInput" class="img-edit-text-input" placeholder="Type text to stamp onto image..." hidden />
+      <button type="button" class="img-edit-save-fab" id="imgEditApplyBtn" title="Save image edits" aria-label="Save">
+        <i class="fa-solid fa-check"></i>
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js?v=65"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

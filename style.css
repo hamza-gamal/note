@@ -10273,22 +10273,24 @@ body.library-active .content-body {
 
 /* Dedicated Full-Page Note View (#editorModal.is-full-page) */
 #editorModal.is-full-page {
-  padding: 0;
-  background: var(--bg-main);
-  backdrop-filter: none;
-  justify-content: stretch;
-  align-items: stretch;
-  inset-inline-start: var(--sidebar-width);
+  padding: 0 !important;
+  background: var(--bg-main) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  justify-content: stretch !important;
+  align-items: stretch !important;
+  inset: 0 !important;
+  inset-inline-start: var(--sidebar-width) !important;
   z-index: 90 !important;
   transition: inset-inline-start 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 body.sidebar-collapsed #editorModal.is-full-page {
-  inset-inline-start: 56px;
+  inset-inline-start: 56px !important;
 }
 @media (max-width: 730px) {
   #editorModal.is-full-page {
     inset-inline-start: 0 !important;
-    top: 50px;
+    top: 50px !important;
     z-index: 95 !important;
   }
 }
@@ -10299,8 +10301,9 @@ body.sidebar-collapsed #editorModal.is-full-page {
   max-height: 100% !important;
   border-radius: 0 !important;
   border: 0 !important;
+  background: var(--bg-main) !important;
   box-shadow: none !important;
-  padding-inline: max(18px, calc(50% - 410px));
+  padding-inline: max(20px, calc(50% - 410px)) !important;
 }
 #editorModal.is-full-page .editor-modal-header {
   padding-top: 22px;
@@ -10432,4 +10435,275 @@ body.sidebar-collapsed #editorModal.is-full-page {
   color: var(--text-muted);
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+/* Header Inline Category Picker + Matrix M + Chat Switch */
+.editor-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.editor-header-actions .category-picker { position: relative; }
+.editor-header-actions .category-picker-menu {
+  inset-inline-end: 0;
+  inset-inline-start: auto;
+}
+@media (max-width: 600px) {
+  .editor-modal-header { flex-wrap: wrap; row-gap: 8px; }
+  .editor-title-input { flex: 1 1 100%; min-width: 0; }
+  .editor-header-actions { width: 100%; justify-content: flex-end; }
+}
+
+.matrix-m-svg {
+  flex-shrink: 0;
+  display: inline-block;
+  filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.45));
+}
+.matrix-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* Subtle Edit Pencil on Image Attachment Tiles (corner hover only) */
+.att-thumb-edit {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 12, 16, 0.78);
+  color: #f4f4f5;
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 4;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+.att-thumb-tile:hover .att-thumb-edit { opacity: 1; }
+.att-thumb-edit:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+@media (hover: none), (max-width: 730px) { .att-thumb-edit { opacity: 0.9; } }
+
+/* WhatsApp-Style Rich Link Card Preview */
+.link-preview-card[hidden],
+.link-preview-thumb-wrap[hidden],
+.link-preview-play[hidden] { display: none !important; }
+.link-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-inline-start: 3px solid var(--primary);
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+}
+.link-preview-thumb-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: #141418;
+}
+.link-preview-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.link-preview-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+}
+.link-preview-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.link-preview-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-preview-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.link-preview-domain {
+  font-size: 0.72rem;
+  color: #a1a1aa;
+  opacity: 0.85;
+}
+.link-preview-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.link-preview-close:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.note-link-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-inline-start: 3px solid var(--primary);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.note-link-preview-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(225, 29, 72, 0.35);
+}
+
+/* WhatsApp-Style Canvas Image Editor Modal */
+.image-editor-modal[hidden],
+.img-edit-brush-bar[hidden],
+.img-edit-text-input[hidden],
+.img-edit-filter-pill[hidden] { display: none !important; }
+.image-editor-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(8, 8, 11, 0.96);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 18px;
+  gap: 10px;
+}
+.img-edit-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.img-edit-group,
+.img-edit-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.img-edit-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.img-edit-btn:hover,
+.img-edit-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.img-edit-brush-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.brush-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+.brush-swatch.active { transform: scale(1.18); border-color: #fff; box-shadow: 0 0 0 2px var(--primary); }
+.img-edit-filter-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.img-edit-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#imageEditorCanvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  touch-action: none;
+}
+.img-edit-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.img-edit-text-input {
+  flex: 1;
+  max-width: 440px;
+  margin-inline-end: auto;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  outline: none;
+}
+.img-edit-save-fab {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.45);
 }
