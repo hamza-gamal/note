@@ -5772,7 +5772,7 @@ body[data-theme="dark"] {
 }
 
 .rail-brand:hover img {
-  opacity: 0.15;
+  opacity: 0;
 }
 
 .rail-brand:hover .rail-open-icon {
@@ -10300,24 +10300,46 @@ body.sidebar-collapsed #editorModal.is-full-page {
 }
 #editorModal.is-full-page .modal-card.editor-modal-card {
   width: 100% !important;
-  max-width: none !important;
+  max-width: 880px !important;
+  margin: 0 auto !important;
   height: 100% !important;
   max-height: 100% !important;
   border-radius: 0 !important;
   border: 0 !important;
   background: #000000 !important;
   box-shadow: none !important;
-  padding-inline: clamp(16px, 3vw, 42px) !important;
+  padding: 0 clamp(18px, 3.2vw, 38px) !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 #editorModal.is-full-page {
   background: #000000 !important;
 }
 #editorModal.is-full-page .editor-modal-header {
-  padding-top: 20px !important;
-  border-bottom: 0 !important;
+  padding: 20px 0 14px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  flex: 0 0 auto !important;
 }
 #editorModal.is-full-page .editor-title-input {
-  font-size: 1.65rem;
+  font-size: 1.58rem;
+  font-weight: 700;
+}
+#editorModal.is-full-page .editor-modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 22px 0 28px !important;
+}
+#editorModal.is-full-page .editor-textarea {
+  min-height: 100% !important;
+  font-size: 1.03rem !important;
+  line-height: 1.75 !important;
+}
+#editorModal.is-full-page .editor-modal-footer {
+  flex: 0 0 auto !important;
+  padding: 12px 0 20px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #000000 !important;
 }
 
 /* Outside Card Copy Button + Attachment Copy Mini-Action */
@@ -10839,9 +10861,191 @@ body.sidebar-collapsed #editorModal.is-full-page {
   object-fit: contain;
 }
 .app-splash-logo {
-  width: 82px;
-  height: 82px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
+}
+.app-splash-from {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #a1a1aa;
+}
+.app-splash-codev {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+.codev-ui-svg, .ag-nav-item svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.rail-open-icon {
+  width: 21px;
+  height: 21px;
+}
+.ag-account-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.ag-avatar-upload-circle {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(239, 68, 68, 0.45);
+  background: #141418;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ag-avatar-upload-circle .profile-modal-avatar {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.ag-avatar-upload-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ag-avatar-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.ag-avatar-upload-circle:hover .ag-avatar-hover-overlay,
+.ag-avatar-upload-circle:focus-visible .ag-avatar-hover-overlay {
+  opacity: 1;
+}
+.ag-account-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ag-account-hero-meta strong { font-size: 0.98rem; color: var(--text-main); }
+.ag-account-hero-meta small { font-size: 0.78rem; color: var(--text-muted); }
+.ag-inline-form-row { padding: 10px 0 !important; border-bottom: 0 !important; }
+.ag-name-save-row { display: flex; align-items: center; gap: 10px; }
+.ag-name-save-row .profile-modal-input { flex: 1; }
+
+/* Inline Save Bar + Platform Pills in Axis Library */
+.axis-lib-quick-save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.axis-lib-url-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+  color: var(--text-muted);
+}
+.axis-lib-url-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  outline: none !important;
+}
+.library-platform-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.library-platform-pill {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #a1a1aa;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.library-platform-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.24); }
+.library-platform-pill.active {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+.library-media-preview { position: relative; overflow: hidden; }
+.axis-lib-hover-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.axis-lib-hover-video.is-playing { opacity: 1; }
+.library-platform-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Red links uniformly across editor, cards, and chat mode */
+.editor-textarea a,
+.note-card-text a,
+.chat-bubble-text a,
+.chat-bubble-cat-tag ~ .chat-bubble-text a {
+  color: #f87171 !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(239, 68, 68, 0.48) !important;
+}
+.chat-bubble-cat-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.71rem;
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
 }
 
 /* Antigravity Luxury Split Settings Modal */

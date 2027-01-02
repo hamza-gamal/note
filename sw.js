@@ -1,10 +1,10 @@
-const CACHE_NAME = "codev-axis-offline-v92";
+const CACHE_NAME = "codev-axis-offline-v95";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./style.css?v=63",
-  "./script.js?v=68",
+  "./style.css?v=64",
+  "./script.js?v=69",
   "./firebase-config.js?v=9",
   "./logo.png?v=1",
   "./favicon.png?v=1",
@@ -67,7 +67,7 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith("codev-note-") && key !== CACHE_NAME)
+      .filter(key => key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());

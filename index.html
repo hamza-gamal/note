@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=63" />
+  <link rel="stylesheet" href="style.css?v=64" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -182,20 +182,20 @@
               <svg class="codev-gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="settings">Settings</span>
             </button>
             <button type="button" id="dropdownSwitchAccountBtn" class="user-dropdown-item">
-              <i class="fa-solid fa-arrows-rotate"></i><span data-i18n="switchAccount">Switch Account</span>
-              <i class="fa-solid fa-chevron-right user-dropdown-subarrow" aria-hidden="true"></i>
+              <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-i18n="switchAccount">Switch Account</span>
+              <svg class="codev-ui-svg user-dropdown-subarrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
             <div id="dropdownSavedAccounts" class="dropdown-saved-accounts" hidden></div>
             <button type="button" id="dropdownSignInBtn" class="user-dropdown-item">
-              <i class="fa-solid fa-arrow-right-to-bracket"></i><span data-i18n="signIn">Sign In</span>
+              <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span data-i18n="signIn">Sign In</span>
             </button>
             <button type="button" id="linkEmailBtn" class="user-dropdown-item" style="display:none">
-              <i class="fa-solid fa-envelope"></i><span data-i18n="linkEmail">Add email and password</span>
+              <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span data-i18n="linkEmail">Add email and password</span>
             </button>
             <input type="file" id="userAvatarFileInput" accept="image/*" style="display:none" />
             <div class="user-dropdown-divider"></div>
             <button type="button" id="dropdownSignOutBtn" class="user-dropdown-item danger" style="display:none">
-              <i class="fa-solid fa-arrow-right-from-bracket"></i><span data-i18n="signOut">Log out</span>
+              <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="signOut">Log out</span>
             </button>
           </div>
         </div>
@@ -294,8 +294,18 @@
           <div class="library-header">
             <div>
               <h2 data-i18n="library">Library</h2>
-              <p data-i18n="librarySubtitle">Photos and files saved in your notes.</p>
+              <p data-i18n="librarySubtitle">Photos, saved videos, audio, and files in your workspace.</p>
             </div>
+            <form class="axis-lib-quick-save" id="axisLibQuickSaveForm" autocomplete="off">
+              <div class="axis-lib-url-wrap">
+                <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input type="url" id="axisLibQuickUrl" class="axis-lib-url-input" placeholder="Paste YouTube, TikTok, Instagram, or media link..." data-i18n-placeholder="axisLibUrlPlaceholder" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" id="axisLibQuickSaveBtn">
+                <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="saveMediaShort">Save Link</span>
+              </button>
+            </form>
             <div class="library-toolbar-row">
               <div class="library-filters" role="group" aria-label="Filter library">
                 <button type="button" class="library-filter active" data-media-filter="all" data-i18n="mediaAll">All</button>
@@ -304,13 +314,21 @@
                 <button type="button" class="library-filter" data-media-filter="video" data-i18n="videos">Videos</button>
                 <button type="button" class="library-filter" data-media-filter="audio" data-i18n="audio">Audio</button>
                 <button type="button" class="library-filter" data-media-filter="file" data-i18n="files">Files</button>
+                <button type="button" class="library-filter" data-media-filter="links" data-i18n="savedLinksFilter">Links</button>
                 <button type="button" class="library-filter" data-media-filter="playlists" data-i18n="playlistsFilter">Playlists</button>
+              </div>
+              <div class="library-platform-pills" id="libraryPlatformPills" role="group" aria-label="Filter platform">
+                <button type="button" class="library-platform-pill active" data-platform="all">All</button>
+                <button type="button" class="library-platform-pill" data-platform="youtube">YouTube</button>
+                <button type="button" class="library-platform-pill" data-platform="tiktok">TikTok</button>
+                <button type="button" class="library-platform-pill" data-platform="instagram">Instagram</button>
+                <button type="button" class="library-platform-pill" data-platform="web">Web</button>
               </div>
               <div class="library-folder-select-wrap" id="libraryFolderWrap">
                 <button type="button" class="library-folder-btn" id="libraryFolderBtn" aria-expanded="false">
-                  <i class="fa-regular fa-folder" aria-hidden="true"></i>
+                  <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
                   <span id="libraryFolderLabel" data-i18n="allFolders">All Folders</span>
-                  <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;opacity:0.75;" aria-hidden="true"></i>
+                  <svg class="codev-ui-svg" style="width:13px;height:13px;opacity:0.75;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="library-item-menu library-folder-menu" id="libraryFolderMenu" hidden role="menu"></div>
               </div>
@@ -469,15 +487,16 @@
         </div>
         <div class="ag-settings-groups">
           <div class="ag-settings-label" data-i18n="settingsPreferences">PREFERENCES</div>
-          <button type="button" class="ag-nav-item active" data-settings-tab="general"><i class="fa-solid fa-gear"></i><span data-i18n="settingsGeneral">General</span></button>
-          <button type="button" class="ag-nav-item" data-settings-tab="appearance"><i class="fa-solid fa-palette"></i><span data-i18n="settingsAppearance">Appearance</span></button>
-          <button type="button" class="ag-nav-item" data-settings-tab="shortcuts"><i class="fa-regular fa-keyboard"></i><span data-i18n="shortcutsTitle">Shortcuts</span></button>
+          <button type="button" class="ag-nav-item active" data-settings-tab="general"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="settingsGeneral">General</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="appearance"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg><span data-i18n="settingsAppearance">Appearance</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="shortcuts"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg><span data-i18n="shortcutsTitle">Shortcuts</span></button>
           <div class="ag-settings-label" data-i18n="settingsFeaturesGroup">WORKSPACE MODULES</div>
-          <button type="button" class="ag-nav-item" data-settings-tab="features"><i class="fa-solid fa-cubes"></i><span data-i18n="settingsFeaturesTitle">Features</span></button>
-          <button type="button" class="ag-nav-item" data-settings-tab="media"><i class="fa-solid fa-cloud-arrow-down"></i><span data-i18n="mediaSaverNav">Media Saver</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="features"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span data-i18n="settingsFeaturesTitle">Features</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="media"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="mediaSaverNav">Media Saver</span></button>
           <div class="ag-settings-label" data-i18n="settingsSystemGroup">SYSTEM</div>
-          <button type="button" class="ag-nav-item" data-settings-tab="trash"><i class="fa-regular fa-trash-can"></i><span data-i18n="trashTitle">Trash</span></button>
-          <button type="button" class="ag-nav-item" data-settings-tab="data"><i class="fa-solid fa-database"></i><span data-i18n="settingsData">Data &amp; Sync</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="account"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="accountTabLabel">Account</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="trash"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span data-i18n="trashTitle">Trash</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="data"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span data-i18n="settingsData">Data &amp; Sync</span></button>
         </div>
         <button type="button" class="ag-settings-account-pin" id="settingsPinnedAccountBtn">
           <span class="ag-account-avatar" id="settingsPinAvatar"><i class="fa-solid fa-user"></i></span>
@@ -598,6 +617,40 @@
               </div>
             </div>
           </section>
+          <section class="settings-group" data-settings-section="account">
+            <h3 data-i18n="accountTabLabel">Account</h3>
+            <p class="ag-section-hint" data-i18n="profileSubtitle">Manage your account details, display name, and avatar.</p>
+            <div class="ag-account-hero-card">
+              <button type="button" class="ag-avatar-upload-circle" id="changeAvatarBtn" title="Change profile photo" aria-label="Change profile photo">
+                <span class="profile-modal-avatar" id="profileModalAvatar"><svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                <span class="ag-avatar-hover-overlay" aria-hidden="true">
+                  <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </span>
+              </button>
+              <div class="ag-account-hero-meta">
+                <strong id="profileModalDisplayName">Local guest</strong>
+                <small id="profileInlineStatusHint">Tap avatar to change photo</small>
+              </div>
+              <div class="ag-account-hero-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="agAccountAuthBtn" data-i18n="signIn">Sign In</button>
+              </div>
+            </div>
+            <div class="settings-row ag-inline-form-row">
+              <div class="profile-field-group" style="width:100%;">
+                <label for="profileModalEmail" data-i18n="emailLabel">Email</label>
+                <input id="profileModalEmail" type="text" class="profile-modal-input" readonly />
+              </div>
+            </div>
+            <div class="settings-row ag-inline-form-row">
+              <div class="profile-field-group" style="flex:1;">
+                <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
+                <div class="ag-name-save-row">
+                  <input id="profileNameInput" type="text" class="profile-modal-input" maxlength="60" autocomplete="name" />
+                  <button type="button" class="btn btn-primary btn-sm" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save</button>
+                </div>
+              </div>
+            </div>
+          </section>
           <section class="settings-group" data-settings-section="trash">
             <h3 data-i18n="trashTitle">Recently deleted</h3>
             <div class="settings-row">
@@ -649,47 +702,7 @@
     </div>
   </div>
 
-  <!-- Profile Modal -->
-  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
-    <div class="modal-card settings-modal-card profile-modal-card">
-      <div class="settings-modal-header">
-        <div>
-          <h2 id="profileModalTitle" data-i18n="profile">Profile</h2>
-          <p id="profileModalSubtitle" data-i18n="profileSubtitle">Manage your account details.</p>
-        </div>
-        <button type="button" class="icon-btn" id="profileModalCloseBtn" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="settings-modal-body">
-        <section class="settings-group">
-          <div class="profile-modal-avatar-row">
-            <div class="profile-modal-avatar" id="profileModalAvatar"><i class="fa-solid fa-user"></i></div>
-            <div class="profile-modal-avatar-meta">
-              <strong id="profileModalDisplayName">Local guest</strong>
-              <button type="button" class="btn btn-secondary profile-photo-btn" id="changeAvatarBtn">
-                <i class="fa-solid fa-camera"></i><span data-i18n="changePhoto">Change photo in the app</span>
-              </button>
-            </div>
-          </div>
-        </section>
-        <section class="settings-group">
-          <div class="profile-field-group">
-            <label for="profileModalEmail" data-i18n="emailLabel">Email</label>
-            <input id="profileModalEmail" type="text" class="profile-modal-input" readonly />
-          </div>
-          <div class="profile-field-group">
-            <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
-            <input id="profileNameInput" type="text" class="profile-modal-input" maxlength="60" autocomplete="name" />
-          </div>
-          <div class="profile-modal-actions">
-            <button type="button" class="btn btn-secondary" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
-            <button type="button" class="btn btn-primary" id="saveProfileNameBtn" data-i18n="saveDisplayName">Save</button>
-          </div>
-        </section>
-      </div>
-    </div>
-  </div>
+  <!-- Profile now lives inline inside Antigravity Settings Account tab -->
 
   <!-- Note Editor Modal -->
   <div class="modal" id="editorModal">
@@ -1442,6 +1455,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=68"></script>
+  <script src="script.js?v=69"></script>
 </body>
 </html>

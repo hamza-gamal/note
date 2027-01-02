@@ -17,6 +17,10 @@ const TRANSLATIONS = {
     searchSettings: "Search settings",
     settingsPreferences: "PREFERENCES",
     settingsGeneral: "General",
+    accountTabLabel: "Account",
+    savedLinksFilter: "Links",
+    saveMediaShort: "Save Link",
+    axisLibUrlPlaceholder: "Paste YouTube, TikTok, Instagram, or media link...",
     settingsFeaturesGroup: "WORKSPACE MODULES",
     settingsFeaturesTitle: "Features & Sidebar Modules",
     settingsFeaturesDesc: "Toggle any workspace module on or off to keep your sidebar clean and focused.",
@@ -540,6 +544,20 @@ const TRANSLATIONS = {
     trashConfirmSingle: "لن تتمكن من استرجاع هذه الملاحظة بعد الحذف النهائي.",
     trashConfirmAll: "سيتم حذف جميع الملاحظات في السلة نهائياً.",
     savedAccountsTitle: "الحسابات المحفوظة على هذا الجهاز",
+    accountTabLabel: "الحساب",
+    savedLinksFilter: "الروابط",
+    saveMediaShort: "حفظ الرابط",
+    axisLibUrlPlaceholder: "الصق رابط يوتيوب أو تيك توك أو إنستغرام أو ميديا...",
+    searchSettings: "ابحث في الإعدادات",
+    settingsPreferences: "التفضيلات",
+    settingsGeneral: "عام",
+    settingsFeaturesGroup: "مزايا مساحة العمل",
+    settingsFeaturesTitle: "المزايا وأقسام الشريط الجانبي",
+    settingsFeaturesDesc: "فعّل أو أوقف أي ميزة لإبقاء الشريط الجانبي مرتباً ومركزاً.",
+    settingsSystemGroup: "النظام",
+    mediaSaverNav: "حفظ الميديا",
+    phoneLinkNav: "ربط الهاتف",
+    remindersNav: "التذكيرات",
     selectNotes: "تحديد",
     selectAll: "تحديد الكل",
     deleteSelected: "حذف المحدد",
@@ -2381,10 +2399,7 @@ class NoteApp {
     });
 
     this.settingsOpenBtn.addEventListener("click", () => {
-      this.userProfileDropdown.style.display = "none";
-      this.authBtn.setAttribute("aria-expanded", "false");
-      if (window.innerWidth <= 730) this.toggleSidebar(false);
-      this.settingsModal.classList.add("active");
+      this.openSettingsModal("general");
     });
     this.settingsCloseBtn.addEventListener("click", () => this.settingsModal.classList.remove("active"));
 
@@ -2700,15 +2715,18 @@ class NoteApp {
             this.currentUser.picture = reader.result;
             this.saveCurrentUser(this.currentUser);
             this.updateAuthUI();
+            this.syncProfileModalUI();
             this.markSettingsDirty();
             this.autoSaveToCloud();
             this.showToast(this.t("profilePhotoSaved"));
+          } else {
+            this.showToast(this.currentLanguage === "ar" ? "سجّل الدخول لتغيير صورة الحساب." : "Sign in first to save your profile photo.");
           }
         };
         reader.readAsDataURL(file);
       });
     }
-    if (this.changeNameBtn && this.profileModal && this.profileNameInput) {
+    if (this.changeNameBtn && this.profileNameInput) {
       this.changeNameBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         this.closeProfileDropdown();
@@ -2716,26 +2734,20 @@ class NoteApp {
         this.openProfileModal();
       });
     }
-    this.profileModalCloseBtn?.addEventListener("click", () => this.profileModal?.classList.remove("active"));
-    this.profileModal?.addEventListener("click", (e) => {
-      if (e.target === this.profileModal) this.profileModal.classList.remove("active");
-    });
-    if (this.cancelProfileNameBtn && this.profileModal) {
-      this.cancelProfileNameBtn.addEventListener("click", () => {
-        this.profileModal.classList.remove("active");
-      });
-    }
-    if (this.saveProfileNameBtn && this.profileModal && this.profileNameInput) {
+    if (this.saveProfileNameBtn && this.profileNameInput) {
       this.saveProfileNameBtn.addEventListener("click", () => {
         const name = this.profileNameInput.value.trim();
-        if (!name || !this.currentUser) return;
+        if (!name) return;
+        if (!this.currentUser) {
+          this.showToast(this.currentLanguage === "ar" ? "سجّل الدخول لحفظ الاسم في حسابك." : "Sign in first to save your account name.");
+          return;
+        }
         this.currentUser.name = name;
         this.saveCurrentUser(this.currentUser);
         this.updateAuthUI();
         this.syncProfileModalUI();
         this.markSettingsDirty();
         this.scheduleCloudSync();
-        this.profileModal.classList.remove("active");
         this.showToast(this.t("profileNameSaved"));
       });
     }
@@ -3073,13 +3085,19 @@ class NoteApp {
     this.authBtn?.setAttribute("aria-expanded", "false");
   }
 
-  openProfileModal() {
-    if (!this.profileModal) return;
+  openSettingsModal(initialTab = "general") {
+    this.userProfileDropdown.style.display = "none";
+    this.authBtn?.setAttribute("aria-expanded", "false");
+    if (window.innerWidth <= 730) this.toggleSidebar(false);
     this.syncProfileModalUI();
-    this.profileModal.classList.add("active");
+    this.settingsModal?.classList.add("active");
+    this.selectSettingsTab?.(initialTab);
+  }
+
+  openProfileModal() {
+    this.openSettingsModal("account");
     setTimeout(() => {
       this.profileNameInput?.focus();
-      this.profileNameInput?.select();
     }, 80);
   }
 
@@ -3640,12 +3658,21 @@ class NoteApp {
   }
 
   syncProfileModalUI() {
-    if (!this.profileModal) return;
     const name = this.currentUser?.name || this.t("localGuest");
     const email = this.currentUser?.email || this.t("localStorageOnly");
     if (this.profileModalDisplayName) this.profileModalDisplayName.textContent = name;
     if (this.profileModalEmail) this.profileModalEmail.value = email;
     if (this.profileNameInput) this.profileNameInput.value = this.currentUser?.name || "";
+    const hint = document.getElementById("profileInlineStatusHint");
+    if (hint) {
+      hint.textContent = this.currentUser
+        ? (this.currentLanguage === "ar" ? "اضغط على الصورة لتغييرها" : "Tap avatar to change photo")
+        : (this.currentLanguage === "ar" ? "سجّل الدخول للمزامنة بين الأجهزة" : "Sign in to sync across devices");
+    }
+    const authBtn = document.getElementById("agAccountAuthBtn");
+    if (authBtn) {
+      authBtn.textContent = this.currentUser ? this.t("signOut") : this.t("signIn");
+    }
     if (this.profileModalAvatar) {
       this.renderAccountAvatar(this.profileModalAvatar, this.currentUser?.picture || null, name);
     }
@@ -5690,11 +5717,25 @@ class NoteApp {
     await this.downloadFileWithPicker(source, attachment.name || "media");
   }
 
+  detectMediaPlatform(url = "") {
+    const u = String(url || "").toLowerCase();
+    if (/youtube\.com|youtu\.be/.test(u)) return "youtube";
+    if (/tiktok\.com/.test(u)) return "tiktok";
+    if (/instagram\.com|instagr\.am/.test(u)) return "instagram";
+    if (/twitter\.com|x\.com|facebook\.com|fb\.watch|soundcloud\.com|github\.com/.test(u)) return "web";
+    return u ? "web" : "";
+  }
+
   renderMediaLibrary() {
     if (!this.mediaLibraryGrid || !this.mediaLibraryEmpty) return;
     this.mediaLibraryGrid.innerHTML = "";
 
     const isPlaylistsView = this.mediaFilter === "playlists";
+    const isLinksView = this.mediaFilter === "links";
+    const activePlatform = this.libraryPlatformFilter || "all";
+    document.querySelectorAll("#libraryPlatformPills .library-platform-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.platform === activePlatform);
+    });
     if (this.libraryNewPlaylistBtn) this.libraryNewPlaylistBtn.hidden = !isPlaylistsView;
     if (this.libraryFolderWrap) this.libraryFolderWrap.hidden = isPlaylistsView;
     if (this.libraryPlaylistBar) {
@@ -5726,6 +5767,21 @@ class NoteApp {
     const allAccessibleMedia = this.notes
       .filter(note => !note.password || note._unlocked)
       .flatMap(note => (note.attachments || []).map(attachment => ({ note, attachment })));
+
+    const savedLinkEntries = (this.notes || [])
+      .filter(note => (!note.password || note._unlocked))
+      .map(note => {
+        const url = note.linkPreview?.url || this.extractFirstUrl?.(note.content || "");
+        if (!url) return null;
+        return {
+          note,
+          url,
+          platform: this.detectMediaPlatform(url),
+          thumb: note.linkPreview?.image || (this.parseYouTubeId(url) ? `https://i.ytimg.com/vi/${this.parseYouTubeId(url)}/hqdefault.jpg` : ""),
+          title: note.linkPreview?.title || note.title || url
+        };
+      })
+      .filter(Boolean);
 
     if (isPlaylistsView && !this.activePlaylistId) {
       const query = this.searchQuery;
@@ -5787,6 +5843,50 @@ class NoteApp {
       return;
     }
 
+    if (isLinksView || (activePlatform !== "all" && this.mediaFilter === "all")) {
+      const linkFiltered = savedLinkEntries
+        .filter(({ note }) => !this.libraryFolderFilter || this.libraryFolderFilter === "all" || note.category === this.libraryFolderFilter)
+        .filter(({ platform }) => activePlatform === "all" || platform === activePlatform)
+        .filter(({ title, url }) => !this.searchQuery || (title || "").toLowerCase().includes(this.searchQuery) || (url || "").toLowerCase().includes(this.searchQuery));
+      if (isLinksView || activePlatform !== "all") {
+        this.mediaLibraryEmpty.hidden = linkFiltered.length > 0;
+        linkFiltered.forEach(({ note, url, platform, thumb, title }) => {
+          const card = document.createElement("article");
+          card.className = "library-media-card";
+          const preview = document.createElement("a");
+          preview.className = "library-media-preview";
+          preview.href = url;
+          preview.target = "_blank";
+          preview.rel = "noopener noreferrer";
+          if (thumb) {
+            const img = document.createElement("img");
+            img.src = thumb;
+            img.alt = title;
+            img.loading = "lazy";
+            preview.appendChild(img);
+          } else {
+            preview.innerHTML = `<i class="fa-solid fa-link" aria-hidden="true"></i>`;
+          }
+          const badge = document.createElement("span");
+          badge.className = "library-platform-badge";
+          badge.textContent = (platform || "WEB").toUpperCase();
+          preview.appendChild(badge);
+          const details = document.createElement("div");
+          details.className = "library-media-details";
+          const filename = document.createElement("span");
+          filename.className = "library-media-name";
+          filename.textContent = title;
+          const noteTitle = document.createElement("span");
+          noteTitle.className = "library-media-note";
+          noteTitle.textContent = note.category || "Saved Media";
+          details.append(filename, noteTitle);
+          card.append(preview, details);
+          this.mediaLibraryGrid.appendChild(card);
+        });
+        return;
+      }
+    }
+
     let mediaItems;
     if (isPlaylistsView && this.activePlaylistId) {
       const pl = this.playlists.find(p => p.id === this.activePlaylistId);
@@ -5807,11 +5907,13 @@ class NoteApp {
           const isFav = this.favoriteMediaIds.has(String(attachment.id));
           const matchesType = this.mediaFilter === "all"
             || (this.mediaFilter === "favorites" ? isFav : this.mediaFilter === type);
+          const linkPlat = this.detectMediaPlatform(note.content || "");
+          const matchesPlatform = activePlatform === "all" || linkPlat === activePlatform;
           const query = this.searchQuery;
           const matchesSearch = !query
             || (attachment.name || "").toLowerCase().includes(query)
             || (note.title || "").toLowerCase().includes(query);
-          return matchesType && matchesSearch;
+          return matchesType && matchesPlatform && matchesSearch;
         })
         .sort((a, b) => this.timestampMillis(b.note.updatedAt || b.note.createdAt) - this.timestampMillis(a.note.updatedAt || a.note.createdAt));
     }
@@ -5859,6 +5961,37 @@ class NoteApp {
           preview.dataset.lazyVideoThumbId = attachment.id;
           preview.dataset.lazyNoteId = note.id;
         }
+
+        // YouTube-style hover auto-preview for saved Axis Library videos
+        let hoverTimer = null;
+        let hoverVid = null;
+        card.addEventListener("mouseenter", () => {
+          if (window.matchMedia?.("(hover: none)").matches) return;
+          hoverTimer = setTimeout(async () => {
+            if (!card.matches(":hover")) return;
+            const src = attachment.dataUrl || await this.getMediaBlob(attachment.id);
+            if (!src || !card.matches(":hover")) return;
+            hoverVid = document.createElement("video");
+            hoverVid.className = "axis-lib-hover-video";
+            hoverVid.muted = true;
+            hoverVid.loop = true;
+            hoverVid.playsInline = true;
+            hoverVid.autoplay = true;
+            hoverVid.src = src;
+            hoverVid.addEventListener("canplay", () => hoverVid?.classList.add("is-playing"), { once: true });
+            preview.appendChild(hoverVid);
+            hoverVid.play().catch(() => {});
+          }, 200);
+        });
+        card.addEventListener("mouseleave", () => {
+          clearTimeout(hoverTimer);
+          if (hoverVid) {
+            hoverVid.pause();
+            hoverVid.removeAttribute("src");
+            hoverVid.remove();
+            hoverVid = null;
+          }
+        });
       } else {
         const icon = document.createElement("i");
         icon.className = attachment.type === "audio"
@@ -9640,7 +9773,7 @@ class NoteApp {
       return;
     }
     let host = url;
-    try { host = new URL(url).hostname; } catch {}
+    try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
     const ytId = this.parseYouTubeId(url);
     const meta = {
       url,
@@ -9648,21 +9781,47 @@ class NoteApp {
       title: host,
       description: "",
       image: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`,
-      isVideo: Boolean(ytId || /tiktok\.com|instagram\.com\/reel|youtube\.com|youtu\.be/i.test(url))
+      isVideo: Boolean(ytId || /tiktok\.com|instagram\.com\/reel|youtube\.com|youtu\.be|fb\.watch/i.test(url))
     };
     this.applyChatLinkPreview(meta);
     try {
-      const endpoint = ytId
-        ? `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
-        : (/tiktok\.com/i.test(url)
-          ? `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`
-          : `https://noembed.com/embed?url=${encodeURIComponent(url)}`);
-      const res = await fetch(endpoint);
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.title) meta.title = data.title;
-        if (data?.author_name) meta.description = data.author_name;
-        if (data?.thumbnail_url) meta.image = data.thumbnail_url;
+      let resolved = false;
+      if (ytId || /tiktok\.com/i.test(url)) {
+        const endpoint = ytId
+          ? `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
+          : `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`;
+        const res = await fetch(endpoint);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.title) meta.title = data.title;
+          if (data?.author_name) meta.description = data.author_name;
+          if (data?.thumbnail_url) meta.image = data.thumbnail_url;
+          resolved = Boolean(data?.title || data?.thumbnail_url);
+        }
+      }
+      if (!resolved) {
+        const microRes = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+        if (microRes.ok) {
+          const json = await microRes.json();
+          const d = json?.data;
+          if (d) {
+            if (d.title) meta.title = d.title;
+            if (d.description) meta.description = d.description.slice(0, 140);
+            else if (d.author) meta.description = d.author;
+            if (d.image?.url) meta.image = d.image.url;
+            else if (d.logo?.url) meta.image = d.logo.url;
+            resolved = true;
+          }
+        }
+      }
+      if (!resolved) {
+        const noembedRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
+        if (noembedRes.ok) {
+          const data = await noembedRes.json();
+          if (data?.title) meta.title = data.title;
+          if (data?.author_name) meta.description = data.author_name;
+          if (data?.thumbnail_url) meta.image = data.thumbnail_url;
+        }
       }
     } catch {}
     this._linkMetaCache.set(url, meta);
@@ -9675,7 +9834,10 @@ class NoteApp {
     if (!meta || !this.chatLinkPreviewCard) return;
     this.pendingChatLinkPreview = meta;
     if (this.chatLinkTitle) this.chatLinkTitle.textContent = meta.title || meta.domain;
-    if (this.chatLinkDesc) this.chatLinkDesc.textContent = meta.description || meta.url;
+    if (this.chatLinkDesc) {
+      this.chatLinkDesc.textContent = meta.description || "";
+      this.chatLinkDesc.hidden = !meta.description;
+    }
     if (this.chatLinkDomain) this.chatLinkDomain.textContent = meta.domain || "";
     if (this.chatLinkThumb && meta.image) {
       this.chatLinkThumb.src = meta.image;
@@ -10748,7 +10910,7 @@ class NoteApp {
       });
     });
 
-    // 2. Antigravity Split Settings Navigation, Search & Pinned Account
+    // 2. Antigravity Split Settings Navigation, Search & Inline Account Tab
     const tabBtns = [...document.querySelectorAll("[data-settings-tab]")];
     const sections = [...document.querySelectorAll("[data-settings-section]")];
     const searchInp = document.getElementById("settingsSearchInput");
@@ -10758,7 +10920,9 @@ class NoteApp {
       sections.forEach(s => { s.hidden = s.dataset.settingsSection !== tabId; });
       const activeBtn = tabBtns.find(b => b.dataset.settingsTab === tabId);
       if (titleEl && activeBtn) titleEl.textContent = activeBtn.textContent.trim();
+      if (tabId === "account") this.syncProfileModalUI();
     };
+    this.selectSettingsTab = selectSettingsTab;
     tabBtns.forEach(btn => btn.addEventListener("click", () => {
       if (searchInp) searchInp.value = "";
       selectSettingsTab(btn.dataset.settingsTab);
@@ -10779,9 +10943,69 @@ class NoteApp {
     });
 
     document.getElementById("settingsPinnedAccountBtn")?.addEventListener("click", () => {
-      this.closeSettingsModal?.();
-      if (this.currentUser) this.openProfileModal?.();
-      else this.openAuthModal?.();
+      if (searchInp) searchInp.value = "";
+      selectSettingsTab("account");
+    });
+
+    document.getElementById("agAccountAuthBtn")?.addEventListener("click", () => {
+      this.settingsModal?.classList.remove("active");
+      if (this.currentUser) this.signOut();
+      else this.openAuthModal();
+    });
+
+    // Platform filter pills & inline Quick Save inside Axis Library
+    this.libraryPlatformFilter = "all";
+    document.querySelectorAll("#libraryPlatformPills .library-platform-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.libraryPlatformFilter = btn.dataset.platform || "all";
+        this.renderMediaLibrary();
+      });
+    });
+    document.getElementById("axisLibQuickSaveForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const inp = document.getElementById("axisLibQuickUrl");
+      const rawUrl = (inp?.value || "").trim();
+      if (!rawUrl) return;
+      const folder = "Saved Media";
+      this.touchCategory?.(folder);
+      const id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const ytId = this.parseYouTubeId(rawUrl);
+      let meta = {
+        url: rawUrl,
+        domain: rawUrl.replace(/^https?:\/\/(www\.)?/, "").split("/")[0],
+        title: rawUrl,
+        image: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : ""
+      };
+      try {
+        const res = await fetch(ytId
+          ? `https://www.youtube.com/oembed?url=${encodeURIComponent(rawUrl)}&format=json`
+          : (/tiktok\.com/i.test(rawUrl) ? `https://www.tiktok.com/oembed?url=${encodeURIComponent(rawUrl)}` : `https://api.microlink.io/?url=${encodeURIComponent(rawUrl)}`));
+        if (res.ok) {
+          const j = await res.json();
+          const d = j.data || j;
+          if (d?.title) meta.title = d.title;
+          if (d?.thumbnail_url) meta.image = d.thumbnail_url;
+          else if (d?.image?.url) meta.image = d.image.url;
+        }
+      } catch {}
+      this.notes.unshift({
+        id,
+        title: (meta.title || "Saved Media").slice(0, 80),
+        content: rawUrl,
+        category: folder,
+        color: "default",
+        starred: false,
+        pinned: false,
+        linkPreview: meta,
+        attachments: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      this.saveNotes();
+      if (inp) inp.value = "";
+      this.render();
+      this.renderMediaLibrary();
+      this.showToast(this.currentLanguage === "ar" ? "تم حفظ الرابط في مكتبة Axis!" : "Link saved into Axis Library!");
     });
 
     // 3. Auto-Migrate existing CodevSave items & collections into Axis once (or via Settings button)
