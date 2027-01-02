@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=61" />
+  <link rel="stylesheet" href="style.css?v=62" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
@@ -113,10 +113,6 @@
             <path d="M16 5.2l3.8-.9 2.4 15.1-3.8.9Z"></path>
           </svg>
           <span data-i18n="library">Library</span>
-        </button>
-        <button class="nav-item install-app-nav-item" id="installAppBtn" type="button" hidden>
-          <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
-          <span data-i18n="installApp">Install App</span>
         </button>
       </div>
 
@@ -404,14 +400,14 @@
                   </button>
                   <div class="chat-attach-menu" id="chatAttachMenu" hidden role="menu">
                     <div class="chat-attach-header" data-i18n="addContextTitle">Add Context</div>
-                    <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><i class="fa-regular fa-image"></i><span data-i18n="addPhoto">Photo</span></button>
-                    <button type="button" class="chat-attach-item" id="chatAddFileBtn"><i class="fa-solid fa-paperclip"></i><span data-i18n="attachFile">File</span></button>
-                    <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><i class="fa-solid fa-heading"></i><span data-i18n="chatAddTitle">Add title</span></button>
-                    <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><i class="fa-solid fa-lock"></i><span data-i18n="chatAddLock">Password</span></button>
-                    <button type="button" class="chat-attach-item" id="chatReminderBtn"><i class="fa-regular fa-bell"></i><span data-i18n="reminderLabel">Reminder</span></button>
-                    <button type="button" class="chat-attach-item" id="chatInsertTableBtn"><i class="fa-solid fa-table"></i><span data-i18n="fmtTable">Insert Table</span></button>
-                    <button type="button" class="chat-attach-item" id="chatInsertListBtn"><i class="fa-solid fa-list-ul"></i><span data-i18n="fmtBullet">Bulleted list</span></button>
-                    <button type="button" class="chat-attach-item" id="chatInsertCodeBtn"><i class="fa-solid fa-code"></i><span data-i18n="fmtCodeBlock">Code block</span></button>
+                    <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><span class="wa-ico-badge wa-blue"><i class="fa-regular fa-image"></i></span><span data-i18n="addPhoto">Photo &amp; Video</span></button>
+                    <button type="button" class="chat-attach-item" id="chatAddFileBtn"><span class="wa-ico-badge wa-purple"><i class="fa-solid fa-file-lines"></i></span><span data-i18n="attachFile">Document</span></button>
+                    <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><span class="wa-ico-badge wa-cyan"><i class="fa-solid fa-heading"></i></span><span data-i18n="chatAddTitle">Add title</span></button>
+                    <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><span class="wa-ico-badge wa-rose"><i class="fa-solid fa-lock"></i></span><span data-i18n="chatAddLock">Password</span></button>
+                    <button type="button" class="chat-attach-item" id="chatReminderBtn"><span class="wa-ico-badge wa-amber"><i class="fa-regular fa-bell"></i></span><span data-i18n="reminderLabel">Reminder</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertTableBtn"><span class="wa-ico-badge wa-emerald"><i class="fa-solid fa-table"></i></span><span data-i18n="fmtTable">Insert Table</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertListBtn"><span class="wa-ico-badge wa-orange"><i class="fa-solid fa-list-ul"></i></span><span data-i18n="fmtBullet">Bulleted list</span></button>
+                    <button type="button" class="chat-attach-item" id="chatInsertCodeBtn"><span class="wa-ico-badge wa-indigo"><i class="fa-solid fa-code"></i></span><span data-i18n="fmtCodeBlock">Code block</span></button>
                   </div>
                 </div>
                 <input type="file" id="chatMediaInput" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip" multiple style="display:none;" />
@@ -424,8 +420,10 @@
                 <div id="chatInput" class="chat-composer-input rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></div>
                 <button type="button" class="chat-tool-btn chat-ai-btn matrix-trigger-btn" id="chatAiBtn" title="Matrix" aria-label="Ask Matrix">
                   <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
-                    <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+                    <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+                    <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
                   </svg>
                 </button>
                 <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
@@ -766,8 +764,10 @@
         <div class="editor-ai-header">
           <span class="editor-ai-brand">
             <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
-              <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+              <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+              <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
             </svg>
             Matrix
           </span>
@@ -862,8 +862,10 @@
           <!-- Matrix AI Assist -->
           <button type="button" class="editor-tool-btn editor-ai-btn matrix-trigger-btn" id="editorAiBtn" title="Matrix" aria-label="Ask Matrix">
             <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
-              <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+              <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+              <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
             </svg>
           </button>
         </div>
@@ -1232,8 +1234,10 @@
     <div class="tft-ai-wrap">
       <button type="button" class="tft-btn tft-ai-btn matrix-trigger-btn" id="tftAiBtn" aria-expanded="false" title="Matrix">
         <svg class="matrix-m-svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10.2" fill="#0d0507" stroke="#ef4444" stroke-width="1.9"/>
-          <path d="M6.8 16.5V7.5L12 13l5.2-5.5v9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+          <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+          <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
         </svg>
         <span>Matrix</span>
       </button>
@@ -1324,7 +1328,15 @@
     </div>
   </div>
 
-  <script src="script.js?v=65"></script>
+  <!-- Fullscreen Drag & Drop Overlay -->
+  <div class="codev-drop-overlay" id="codevDropOverlay" hidden>
+    <div class="codev-drop-box">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span data-i18n="dropFilesHere">Drop files here</span>
+    </div>
+  </div>
+
+  <script src="script.js?v=66"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

@@ -2363,6 +2363,7 @@ class NoteApp {
       this.openImageEditor(att);
     });
     this.bindImageEditorEvents();
+    this.bindGlobalFileDrop();
     this.modalSaveBtn.addEventListener("click", () => this.saveCurrentNote());
     this.updateChatSendButtonState();
     this.storageStatsPill?.addEventListener("click", () => {
@@ -8155,6 +8156,24 @@ class NoteApp {
     const systemPrompt = prompts[mode] || prompts.assist;
     let waitSeconds = 0;
 
+    // Prefer Hamza's standalone Matrix FastAPI backend when available locally or configured
+    try {
+      const mxBase = (localStorage.getItem("matrix_api_base") || "http://127.0.0.1:8790").trim().replace(/\/+$/, "");
+      const ctrl = new AbortController();
+      const tmr = setTimeout(() => ctrl.abort(), 1600);
+      const mxResp = await fetch(`${mxBase}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({ prompt: mode === "assist" ? trimmed : `${mode}: ${trimmed}`, lang: this.currentLanguage })
+      });
+      clearTimeout(tmr);
+      if (mxResp.ok) {
+        const mxData = await mxResp.json();
+        if (mxData?.reply && mxData.source !== "matrix-local") return this.sanitizeAiBrand(mxData.reply);
+      }
+    } catch {}
+
     try {
       const resp = await fetch("https://text.pollinations.ai/", {
         method: "POST",
@@ -8988,7 +9007,7 @@ class NoteApp {
     try { window.getSelection()?.removeAllRanges(); } catch {}
     this.mediaLightboxModal.querySelector(".lightbox-content-box")?.classList.add("is-loading");
     if (this.lightboxFilename) this.lightboxFilename.textContent = filename || "media";
-    this.lightboxBody.innerHTML = '<div class="lightbox-skeleton"><div class="lb-skel-media"></div></div>';
+    this.lightboxBody.innerHTML = '<div class="codev-orb-loader" role="status" aria-label="Loading"><div class="codev-top-bar"></div><div class="codev-orb-pair"><span class="codev-orb orb-a"></span><span class="codev-orb orb-b"></span></div></div>';
     this.mediaLightboxModal.style.display = "flex";
   }
 
@@ -9846,6 +9865,43 @@ class NoteApp {
     if (this.imgEditOverlayTextInput) this.imgEditOverlayTextInput.hidden = true;
     this.imageEditorModal.hidden = false;
     this.loadSrcIntoImageCanvas(src, true);
+  }
+
+  bindGlobalFileDrop() {
+    const dropOverlay = document.getElementById("codevDropOverlay");
+    if (!dropOverlay || document.body.dataset.dropBound === "1") return;
+    document.body.dataset.dropBound = "1";
+    let dragDepth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+    window.addEventListener("dragenter", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth += 1;
+      dropOverlay.hidden = false;
+    });
+    window.addEventListener("dragover", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    });
+    window.addEventListener("dragleave", (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropOverlay.hidden = true;
+    });
+    window.addEventListener("drop", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      dropOverlay.hidden = true;
+      const files = e.dataTransfer?.files;
+      if (!files || !files.length) return;
+      if (this.editorModal?.classList.contains("active")) {
+        this.handleFileUpload({ target: { files, value: "" } });
+      } else {
+        this.handleChatMediaInput({ target: { files, value: "" } });
+      }
+    });
   }
 
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
