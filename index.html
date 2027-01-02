@@ -53,26 +53,11 @@
     </div>
   </div>
   <script>
-    try {
-      if (localStorage.getItem('codev_splash_seen_note') === '1') {
-        var ns = document.getElementById('appSplash');
-        if (ns) ns.style.display = 'none';
-        document.body.classList.remove('splash-active');
-      } else {
-        localStorage.setItem('codev_splash_seen_note', '1');
-        setTimeout(function () {
-          var s = document.getElementById('appSplash');
-          if (s) s.classList.add('hide');
-          document.body.classList.remove('splash-active');
-        }, 1400);
-      }
-    } catch {
-      setTimeout(function () {
-        var s = document.getElementById('appSplash');
-        if (s) s.classList.add('hide');
-        document.body.classList.remove('splash-active');
-      }, 1400);
-    }
+    setTimeout(function () {
+      var s = document.getElementById('appSplash');
+      if (s) s.classList.add('hide');
+      document.body.classList.remove('splash-active');
+    }, 950);
   </script>
   <!-- Mobile Overlay -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -369,9 +354,8 @@
                 <span class="chat-edit-preview" id="chatEditPreview"></span>
                 <button type="button" class="chat-title-close" id="chatEditCancelBtn" title="Cancel edit" aria-label="Cancel edit"><i class="fa-solid fa-xmark"></i></button>
               </div>
-              <div class="chat-title-wrap" id="chatTitleWrap" hidden>
-                <input type="text" id="chatTitleInput" class="chat-title-input" placeholder="Title (optional)..." data-i18n-placeholder="noteTitlePlaceholder" maxlength="120" />
-                <button type="button" class="chat-title-close" id="chatTitleCloseBtn" aria-label="Hide title"><i class="fa-solid fa-xmark"></i></button>
+              <div class="chat-title-wrap" id="chatTitleWrap">
+                <input type="text" id="chatTitleInput" class="chat-title-input" placeholder="Conversation title (generated if blank)" data-i18n-placeholder="chatTitlePlaceholder" maxlength="120" aria-label="Conversation title" />
               </div>
               <div class="chat-title-wrap" id="chatPasswordWrap" hidden>
                 <i class="fa-solid fa-lock" style="color: var(--primary); font-size: 0.82rem;"></i>
@@ -402,7 +386,6 @@
                     <div class="chat-attach-header" data-i18n="addContextTitle">Add Context</div>
                     <button type="button" class="chat-attach-item" id="chatAddPhotoBtn"><span class="wa-ico-badge wa-blue"><i class="fa-regular fa-image"></i></span><span data-i18n="addPhoto">Photo &amp; Video</span></button>
                     <button type="button" class="chat-attach-item" id="chatAddFileBtn"><span class="wa-ico-badge wa-purple"><i class="fa-solid fa-file-lines"></i></span><span data-i18n="attachFile">Document</span></button>
-                    <button type="button" class="chat-attach-item" id="chatToggleTitleBtn"><span class="wa-ico-badge wa-cyan"><i class="fa-solid fa-heading"></i></span><span data-i18n="chatAddTitle">Add title</span></button>
                     <button type="button" class="chat-attach-item" id="chatToggleLockBtn"><span class="wa-ico-badge wa-rose"><i class="fa-solid fa-lock"></i></span><span data-i18n="chatAddLock">Password</span></button>
                     <button type="button" class="chat-attach-item" id="chatReminderBtn"><span class="wa-ico-badge wa-amber"><i class="fa-regular fa-bell"></i></span><span data-i18n="reminderLabel">Reminder</span></button>
                     <button type="button" class="chat-attach-item" id="chatInsertTableBtn"><span class="wa-ico-badge wa-emerald"><i class="fa-solid fa-table"></i></span><span data-i18n="fmtTable">Insert Table</span></button>
@@ -419,12 +402,7 @@
                 </div>
                 <div id="chatInput" class="chat-composer-input rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write a note..." data-i18n-placeholder="chatPlaceholder"></div>
                 <button type="button" class="chat-tool-btn chat-ai-btn matrix-trigger-btn" id="chatAiBtn" title="Matrix" aria-label="Ask Matrix">
-                  <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
-                    <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
-                    <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
-                  </svg>
+                  <img src="images/matrix-logo.png" alt="Matrix" class="matrix-m-svg" width="19" height="19" style="object-fit:contain;display:block;" />
                 </button>
                 <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" title="Voice Note" aria-label="Voice Note">
                   <i class="fa-solid fa-microphone" aria-hidden="true"></i>
@@ -763,12 +741,7 @@
       <div class="editor-ai-popover" id="editorAiPopover" hidden>
         <div class="editor-ai-header">
           <span class="editor-ai-brand">
-            <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
-              <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
-              <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
-            </svg>
+            <img src="images/matrix-logo.png" alt="Matrix" class="matrix-m-svg" width="19" height="19" style="object-fit:contain;display:block;" />
             Matrix
           </span>
           <button type="button" class="icon-btn editor-ai-close" id="editorAiCloseBtn" aria-label="Close Matrix"><i class="fa-solid fa-xmark"></i></button>
@@ -861,12 +834,7 @@
 
           <!-- Matrix AI Assist -->
           <button type="button" class="editor-tool-btn editor-ai-btn matrix-trigger-btn" id="editorAiBtn" title="Matrix" aria-label="Ask Matrix">
-            <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
-              <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
-              <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
-            </svg>
+            <img src="images/matrix-logo.png" alt="Matrix" class="matrix-m-svg" width="19" height="19" style="object-fit:contain;display:block;" />
           </button>
         </div>
 
@@ -1233,12 +1201,7 @@
     <span class="tft-sep" aria-hidden="true"></span>
     <div class="tft-ai-wrap">
       <button type="button" class="tft-btn tft-ai-btn matrix-trigger-btn" id="tftAiBtn" aria-expanded="false" title="Matrix">
-        <svg class="matrix-m-svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
-          <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
-          <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
-        </svg>
+        <img src="images/matrix-logo.png" alt="Matrix" class="matrix-m-svg" width="16" height="16" style="object-fit:contain;display:block;" />
         <span>Matrix</span>
       </button>
       <div class="tft-dropdown tft-ai-menu" id="tftAiMenu" hidden role="menu">
@@ -1336,7 +1299,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=66"></script>
+  <script src="script.js?v=67"></script>
 </body>
 </html>
 <!-- بدوس علىContinue with Google

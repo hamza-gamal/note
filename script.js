@@ -88,6 +88,7 @@ const TRANSLATIONS = {
     settingsLocalTitle: "Local storage",
     settingsLocalDesc: "Your notes stay safely saved in this browser and sync automatically when signed in.",
     noteTitlePlaceholder: "Note Title...",
+    chatTitlePlaceholder: "Conversation title (generated if blank)",
     category: "Category",
     color: "Color",
     noteColor: "Note color",
@@ -404,6 +405,7 @@ const TRANSLATIONS = {
     settingsLocalTitle: "التخزين المحلي",
     settingsLocalDesc: "ملاحظاتك محفوظة بأمان في المتصفح وتتم مزامنتها تلقائيًا عند تسجيل الدخول.",
     noteTitlePlaceholder: "عنوان الملاحظة...",
+    chatTitlePlaceholder: "عنوان المحادثة (يُنشأ تلقائياً إذا تُرك فارغاً)",
     category: "التصنيف",
     color: "اللون",
     noteColor: "لون الملاحظة",
@@ -1498,7 +1500,6 @@ class NoteApp {
     this.chatMediaInput = document.getElementById("chatMediaInput");
     this.chatTitleWrap = document.getElementById("chatTitleWrap");
     this.chatTitleInput = document.getElementById("chatTitleInput");
-    this.chatTitleCloseBtn = document.getElementById("chatTitleCloseBtn");
     this.chatAttachmentsPreview = document.getElementById("chatAttachmentsPreview");
     this.chatEditBanner = document.getElementById("chatEditBanner");
     this.chatEditPreview = document.getElementById("chatEditPreview");
@@ -1875,10 +1876,6 @@ class NoteApp {
         this.chatTitleWrap.hidden = false;
         this.chatTitleInput?.focus();
       }
-    });
-    this.chatTitleCloseBtn?.addEventListener("click", () => {
-      if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
-      if (this.chatTitleInput) this.chatTitleInput.value = "";
     });
     this.chatMediaInput?.addEventListener("change", (e) => this.handleChatMediaInput(e));
     this.chatToggleLockBtn?.addEventListener("click", () => {
@@ -5277,6 +5274,16 @@ class NoteApp {
     bubble._jumpTimer = setTimeout(() => bubble.classList.remove("is-jump-highlight"), 2100);
   }
 
+  generateChatNoteTitle(content, attachments = []) {
+    const firstLine = String(content || "")
+      .split(/\r?\n/)
+      .map(line => line.replace(/^\s*(?:#{1,6}\s*|[-*]\s+)/, "").trim())
+      .find(Boolean);
+    if (firstLine) return firstLine.replace(/\s+/g, " ").slice(0, 80);
+    if (attachments.length) return this.currentLanguage === "ar" ? "مرفق جديد" : "New attachment";
+    return this.currentLanguage === "ar" ? "ملاحظة جديدة" : "New note";
+  }
+
   startChatEdit(noteId) {
     const note = this.notes.find(n => n.id === noteId);
     if (!note || !this.chatInput) return;
@@ -5287,13 +5294,10 @@ class NoteApp {
     this.chatInput.style.overflowY = this.chatInput.scrollHeight > 160 ? "auto" : "hidden";
 
     if (this.chatTitleInput && this.chatTitleWrap) {
-      if (note.title && note.title !== "Untitled") {
-        this.chatTitleInput.value = note.title;
-        this.chatTitleWrap.hidden = false;
-      } else {
-        this.chatTitleInput.value = "";
-        this.chatTitleWrap.hidden = true;
-      }
+      this.chatTitleInput.value = note.title && note.title !== "Untitled"
+        ? note.title
+        : this.generateChatNoteTitle(note.content, note.attachments);
+      this.chatTitleWrap.hidden = false;
     }
     if (this.chatPasswordInput && this.chatPasswordWrap) {
       if (note.password) {
@@ -5331,7 +5335,7 @@ class NoteApp {
       this.chatInput.style.height = "auto";
     }
     if (this.chatTitleInput) this.chatTitleInput.value = "";
-    if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
+    if (this.chatTitleWrap) this.chatTitleWrap.hidden = false;
     if (this.chatPasswordInput) this.chatPasswordInput.value = "";
     if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
     this.chatPendingAttachments = [];
@@ -5346,6 +5350,7 @@ class NoteApp {
     const password = this.chatPasswordInput ? this.chatPasswordInput.value.trim() : "";
     const attachments = [...this.chatPendingAttachments];
     if (!text && !title && attachments.length === 0) return;
+    const noteTitle = title || this.generateChatNoteTitle(text, attachments);
 
     const firstUrl = this.extractFirstUrl(text);
     const linkPreview = this.pendingChatLinkPreview && firstUrl && this.pendingChatLinkPreview.url === firstUrl
@@ -5355,7 +5360,7 @@ class NoteApp {
     if (this.editingChatNoteId) {
       const existing = this.notes.find(n => n.id === this.editingChatNoteId);
       if (existing) {
-        existing.title = title || "";
+        existing.title = noteTitle;
         existing.content = text;
         existing.password = password || null;
         existing.attachments = attachments;
@@ -5381,7 +5386,7 @@ class NoteApp {
       : (this.categories.includes(this.currentFilter) ? this.currentFilter : (this.categories[0] || "Personal"));
     const newNote = {
       id: "note_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6),
-      title: title || "",
+      title: noteTitle,
       content: text,
       category: targetCategory,
       color: "default",
@@ -5402,7 +5407,7 @@ class NoteApp {
     this.setEditorText(this.chatInput, "");
     this.chatInput.style.height = "auto";
     if (this.chatTitleInput) this.chatTitleInput.value = "";
-    if (this.chatTitleWrap) this.chatTitleWrap.hidden = true;
+    if (this.chatTitleWrap) this.chatTitleWrap.hidden = false;
     if (this.chatPasswordInput) this.chatPasswordInput.value = "";
     if (this.chatPasswordWrap) this.chatPasswordWrap.hidden = true;
     this.chatPendingAttachments = [];
@@ -8112,119 +8117,58 @@ class NoteApp {
     });
   }
 
-  sanitizeAiBrand(text) {
-    if (!text) return "";
-    return text
-      .replace(/pollinations(?:\.ai)?/gi, "CODEV")
-      .replace(/\b(?:codev\s*ai|nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Matrix")
-      .replace(/(?:كوديف\s*ايه\s*اي|نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Matrix");
-  }
-
   async askCodevAI(inputText, mode = "assist") {
     const trimmed = String(inputText || "").trim();
-    if (/^(?:who\s+are\s+you|who\s+made\s+you|what\s+model\s+are\s+you|من\s+انت|من\s+أنت|انت\s+مين|أنت\s+مين|مين\s+انت|مين\s+عملك|من\s+صنعك|انت\s+من\s+شركة\s+ايه)/i.test(trimmed)) {
-      return this.currentLanguage === "ar"
-        ? "أنا Matrix، المساعد الذكي المدمج في Codev Note والمطوّر بواسطة CODEV (حمزة جمال). أقدر أساعدك في كتابة ملاحظاتك، تلخيصها، تحسين صياغتها، وتنظيم أفكارك."
-        : "I'm Matrix, the built-in smart assistant in Codev Note developed by CODEV (Hamza Gamal). I'm here to help you write, refine, summarize, and organize your notes.";
-    }
-
-    // Dedicated high-accuracy translation via Google Translate GTX (no Arabizi / gibberish!)
-    if (mode === "translate") {
-      try {
-        const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
-        const tl = hasArabic ? "en" : "ar";
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
-        const trResp = await fetch(url);
-        if (trResp.ok) {
-          const data = await trResp.json();
-          const translated = Array.isArray(data?.[0]) ? data[0].map(seg => seg?.[0] || "").join("").trim() : "";
-          if (translated) return translated;
-        }
-      } catch {}
-    }
-
-    const brandRule = "CRITICAL IDENTITY RULE: You are Matrix, the official built-in AI assistant created by CODEV (Hamza Gamal) inside Codev Note. NEVER say NVIDIA, Nemotron, OpenAI, ChatGPT, GPT, Google, Gemini, Claude, Anthropic, DeepSeek, Qwen, or Pollinations. NEVER use Arabizi/Franco-Arabic. When replying in Arabic, use proper, natural Arabic script only.";
-    const prompts = {
-      improve: `${brandRule} Rewrite and improve clarity, tone, and formatting of the user's text while keeping the exact same language (Arabic or English). Return only the improved text cleanly without extra chatter.`,
-      fix: `${brandRule} Fix spelling, punctuation, and grammar errors in the user's text while keeping the same language (Arabic or English). Return only the corrected text.`,
-      summarize: `${brandRule} Summarize the key points clearly and concisely in the same language (Arabic or English) using clean bullet points if helpful.`,
-      explain: `${brandRule} Explain this clearly and simply in the same language (Arabic or English) with a helpful example if useful.`,
-      translate: `${brandRule} Translate accurately between Arabic script and natural English. Return only the translation.`,
-      custom: `${brandRule} Follow the user's instruction accurately using their note text as context. Match the language of their prompt/note and return clean formatted text.`,
-      assist: `${brandRule} Answer concisely, helpfully, and cleanly using Markdown tables/bullets when appropriate, matching the user's language (Arabic or English).`
-    };
-    const systemPrompt = prompts[mode] || prompts.assist;
-    let waitSeconds = 0;
-
-    // Prefer Hamza's standalone Matrix FastAPI backend when available locally or configured
+    if (!trimmed) return null;
+    let timeoutId;
     try {
-      const mxBase = (localStorage.getItem("matrix_api_base") || "http://127.0.0.1:8790").trim().replace(/\/+$/, "");
-      const ctrl = new AbortController();
-      const tmr = setTimeout(() => ctrl.abort(), 1600);
-      const mxResp = await fetch(`${mxBase}/api/chat`, {
+      const savedBase = (localStorage.getItem("matrix_api_base") || "").trim().replace(/\/+$/, "");
+      const legacyDefault = savedBase === "http://127.0.0.1:8790";
+      const mxBase = savedBase && !legacyDefault ? savedBase : (
+        ["127.0.0.1", "localhost"].includes(location.hostname) && location.port === "8791"
+          ? ""
+          : "http://127.0.0.1:8791"
+      );
+      const controller = new AbortController();
+      timeoutId = setTimeout(() => controller.abort(), 32000);
+      const response = await fetch(`${mxBase}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: ctrl.signal,
-        body: JSON.stringify({ prompt: mode === "assist" ? trimmed : `${mode}: ${trimmed}`, lang: this.currentLanguage })
+        signal: controller.signal,
+        body: JSON.stringify({ prompt: trimmed, lang: this.currentLanguage, mode })
       });
-      clearTimeout(tmr);
-      if (mxResp.ok) {
-        const mxData = await mxResp.json();
-        if (mxData?.reply && mxData.source !== "matrix-local") return this.sanitizeAiBrand(mxData.reply);
-      }
-    } catch {}
-
-    try {
-      const resp = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "gpt-oss",
-          seed: Math.floor(Math.random() * 100000),
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: trimmed }
-          ]
-        })
-      });
-      const raw = (await resp.text()).trim();
-      if (resp.ok && raw && !/rate\s*limit|free limit reached|too\s*many\s*requests|service\s*unavailable/i.test(raw)) {
-        return this.sanitizeAiBrand(raw);
-      }
-      const waitMatch = raw.match(/wait\s+(\d+)\s*second/i);
-      if (waitMatch) waitSeconds = Number(waitMatch[1]) || 30;
-    } catch {}
-
-    // Helpful Wikipedia summary fallback when AI rate-limited on informational queries
-    if (mode === "explain" || mode === "assist") {
+      let data;
       try {
-        const isAr = /[\u0600-\u06FF]/.test(trimmed);
-        const topic = trimmed
-          .replace(/^(?:اشرح(?:\s+لي)?|ما\s+هو|ما\s+هي|عرف|ايه\s+هو|explain|what\s+is|define)\s+/i, "")
-          .replace(/[؟?.,!]+$/g, "")
-          .trim()
-          .split(/\s+/)
-          .slice(0, 5)
-          .join(" ");
-        if (topic.length >= 2) {
-          const langHost = isAr ? "ar" : "en";
-          const wikiRes = await fetch(`https://${langHost}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-          if (wikiRes.ok) {
-            const w = await wikiRes.json();
-            if (w?.extract) return w.extract;
-          }
-        }
-      } catch {}
+        data = await response.json();
+      } catch {
+        throw new Error(this.currentLanguage === "ar"
+          ? "وصل رد غير صالح من خادم Matrix."
+          : "Matrix returned an invalid response.");
+      }
+      if (!response.ok) {
+        throw new Error(typeof data.detail === "string"
+          ? data.detail
+          : (this.currentLanguage === "ar" ? "تعذر على Matrix الرد الآن." : "Matrix could not respond right now."));
+      }
+      if (typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error(this.currentLanguage === "ar"
+          ? "لم يُرجع Matrix إجابة صالحة."
+          : "Matrix did not return a valid answer.");
+      }
+      return data.reply.trim();
+    } catch (error) {
+      const message = error?.name === "AbortError"
+        ? (this.currentLanguage === "ar" ? "استغرق خادم Matrix وقتاً أطول من المتوقع." : "Matrix took too long to respond.")
+        : error instanceof TypeError
+          ? (this.currentLanguage === "ar"
+            ? "تعذر الاتصال بخادم Matrix. تحقق من الرابط المشترك ومن تشغيل الخادم."
+            : "Could not connect to Matrix. Check the shared endpoint and make sure the server is running.")
+          : (error?.message || this.t("aiErrorToast"));
+      this.showToast(message);
+      return null;
+    } finally {
+      clearTimeout(timeoutId);
     }
-
-    if (waitSeconds > 0) {
-      this.showToast(this.currentLanguage === "ar"
-        ? `يرجى الانتظار ${waitSeconds} ثانية قبل طلب ذكاء اصطناعي آخر.`
-        : `Please wait ${waitSeconds}s before the next AI request.`);
-    } else {
-      this.showToast(this.t("aiErrorToast"));
-    }
-    return null;
   }
 
   toggleEditorAiPopover(forceOpen = null) {
