@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="icon" type="image/png" href="favicon.png?v=1" />
+  <link rel="apple-touch-icon" href="logo.png?v=1" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#09090b" />
-  <title>Codev Note — Notes, simply organized</title>
-  <meta name="description" content="Codev Note by CODEV — A fast, clean online notes app with chat-style mode, cloud sync, categories, rich text formatting, voice notes, and multi-device support." />
-  <meta name="keywords" content="Codev Note, CODEV, Notes App, Online Notepad, Cloud Notes, Hamza Gamal, تطبيق ملاحظات" />
+  <meta name="theme-color" content="#000000" />
+  <title>Codev Axis — Your All-in-One Personal Workspace</title>
+  <meta name="description" content="Codev Axis by CODEV — Your All-in-One Personal Workspace combining Notes, Media Saving, Phone Link, File Management, Reminders, and Collections." />
+  <meta name="keywords" content="Codev Axis, CODEV, Notes App, Media Saver, Phone Link, Cloud Workspace, Hamza Gamal" />
   <meta name="author" content="Hamza Gamal — CODEV" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://hamza-gamal.github.io/note/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hamza-gamal.github.io/note/" />
-  <meta property="og:title" content="Codev Note — Notes, simply organized" />
-  <meta property="og:description" content="Capture notes, organize categories, record voice notes, and sync seamlessly across devices with Codev Note by CODEV." />
-  <meta property="og:image" content="https://hamza-gamal.github.io/note/images/codev-brand.png" />
+  <meta property="og:title" content="Codev Axis — Your All-in-One Personal Workspace" />
+  <meta property="og:description" content="Notes, Media Saving, Phone Link, File Management, Reminders & Collections synced seamlessly across devices by CODEV." />
+  <meta property="og:image" content="https://hamza-gamal.github.io/note/logo.png?v=1" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Codev Note — Notes, simply organized" />
-  <meta name="twitter:description" content="A fast, clean online notes app with chat mode and real-time cloud sync by CODEV." />
+  <meta name="twitter:title" content="Codev Axis — Your All-in-One Personal Workspace" />
+  <meta name="twitter:description" content="All-in-one notes, media saver, files, reminders & chat workspace by CODEV." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Codev Note",
+      "name": "Codev Axis",
       "url": "https://hamza-gamal.github.io/note/",
       "applicationCategory": "ProductivityApplication",
       "operatingSystem": "Web",
@@ -37,13 +38,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=62" />
+  <link rel="stylesheet" href="style.css?v=63" />
 </head>
 <body data-theme="dark" class="splash-active">
   <!-- Splash Screen (from CODEV) -->
   <div class="app-splash" id="appSplash" aria-hidden="true">
     <div class="app-splash-center">
-      <img src="logo.svg" alt="Codev Note Logo" class="app-splash-logo" />
+      <img src="logo.png?v=1" alt="Codev Axis Logo" class="app-splash-logo" />
     </div>
     <div class="app-splash-footer">
       <span class="app-splash-from">from</span>
@@ -67,16 +68,16 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <a href="https://hamza-gamal.github.io/note" class="brand" title="Codev Note">
-          <img src="logo.svg" alt="Codev Note logo" class="brand-logo-img" />
-          <span class="brand-title" data-i18n="appName">Codev Note</span>
+        <a href="https://hamza-gamal.github.io/note" class="brand" title="Codev Axis">
+          <img src="logo.png?v=1" alt="Codev Axis logo" class="brand-logo-img" />
+          <span class="brand-title" data-i18n="appName">Codev Axis</span>
         </a>
         <div class="sidebar-header-actions">
           <button type="button" class="icon-btn sidebar-search-btn" id="openSearchBtn" title="Search notes" aria-label="Search notes">
             <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
           <button class="icon-btn sidebar-toggle-btn" id="closeSidebarBtn" title="Collapse sidebar" aria-label="Collapse sidebar">
-            <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
           </button>
         </div>
       </div>
@@ -85,19 +86,27 @@
       <div class="sidebar-action">
         <button class="btn btn-block new-note-action" id="newNoteBtn" title="New Note (.)">
           <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M12 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6"/>
             <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
           </svg>
           <span data-i18n="newNote">New Note</span>
           <kbd class="shortcut-hint-kbd" id="newNoteShortcutHint" hidden aria-hidden="true">.</kbd>
         </button>
-        <button class="nav-item library-nav-item" id="libraryBtn" type="button" aria-pressed="false">
+        <button class="nav-item library-nav-item" id="libraryBtn" type="button" aria-pressed="false" data-axis-feature="files">
           <svg class="library-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="4" width="4" height="16" rx="1"></rect>
             <rect x="10" y="4" width="4" height="16" rx="1"></rect>
             <path d="M16 5.2l3.8-.9 2.4 15.1-3.8.9Z"></path>
           </svg>
           <span data-i18n="library">Library</span>
+        </button>
+        <button class="nav-item" id="navMediaSaverBtn" type="button" data-axis-feature="mediaSaving">
+          <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="mediaSaverNav">Media Saver</span>
+        </button>
+        <button class="nav-item" id="navPhoneLinkBtn" type="button" data-axis-feature="phoneLink">
+          <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+          <span data-i18n="phoneLinkNav">Phone Link</span>
         </button>
       </div>
 
@@ -124,8 +133,13 @@
           <span data-i18n="lockedFolder">Passwords</span>
           <span class="counter" id="countLocked">0</span>
         </button>
+        <button class="nav-item" data-filter="reminders" id="navRemindersBtn" data-axis-feature="reminders">
+          <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span data-i18n="remindersNav">Reminders</span>
+          <span class="counter" id="countReminders">0</span>
+        </button>
 
-        <div class="nav-section-title-wrap">
+        <div class="nav-section-title-wrap" data-axis-feature="collections">
           <div class="category-title-group">
             <div class="nav-section-title"><span data-i18n="categories">Categories</span></div>
             <button type="button" class="category-collapse-btn" id="toggleCategoriesBtn" aria-expanded="true" aria-controls="categoriesNav" aria-label="Collapse categories" title="Collapse categories">
@@ -190,12 +204,12 @@
     <button type="button" class="sidebar-resize-handle" id="sidebarResizeHandle" aria-label="Resize sidebar" title="Drag to resize sidebar"></button>
     <aside class="sidebar-rail" id="sidebarRail" aria-label="Quick navigation">
       <button type="button" class="rail-brand" id="railToggleBtn" title="Open sidebar" aria-label="Open sidebar">
-        <img src="logo.svg" alt="Codev Note" />
-        <i class="fa-solid fa-angle-right rail-open-icon" aria-hidden="true"></i>
+        <img src="logo.png?v=1" alt="Codev Axis" />
+        <svg class="codev-ui-svg rail-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
       <button type="button" class="rail-action" id="railNewNoteBtn" title="New Note (.)" aria-label="New Note (.)">
         <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+          <path d="M12 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6"/>
           <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
         </svg>
       </button>
@@ -234,10 +248,10 @@
         <button class="icon-btn mobile-menu-btn" id="toggleSidebarBtn" type="button" title="Open menu" aria-label="Open menu">
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
-        <span class="mobile-topbar-title" data-i18n="appName">Codev Note</span>
-        <button class="icon-btn mobile-new-note-btn" id="mobileNewNoteBtn" type="button" title="New Note (Ctrl + .)" aria-label="New Note (Ctrl + .)">
+        <span class="mobile-topbar-title" data-i18n="appName">Codev Axis</span>
+        <button class="icon-btn mobile-new-note-btn" id="mobileNewNoteBtn" type="button" title="New Note (.)" aria-label="New Note (.)">
           <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M12 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6"/>
             <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
           </svg>
         </button>
@@ -447,128 +461,190 @@
   </div>
 
   <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal-card settings-modal-card">
-      <header class="settings-modal-header">
-        <div>
-          <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
-          <p data-i18n="settingsSubtitle">Make Codev Note work the way you like.</p>
+    <div class="modal-card settings-modal-card ag-settings-shell">
+      <aside class="ag-settings-nav">
+        <div class="ag-settings-search-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="settingsSearchInput" class="ag-settings-search" placeholder="Search settings" data-i18n-placeholder="searchSettings" />
         </div>
-        <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">
-          <i class="fa-solid fa-xmark"></i>
+        <div class="ag-settings-groups">
+          <div class="ag-settings-label" data-i18n="settingsPreferences">PREFERENCES</div>
+          <button type="button" class="ag-nav-item active" data-settings-tab="general"><i class="fa-solid fa-gear"></i><span data-i18n="settingsGeneral">General</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="appearance"><i class="fa-solid fa-palette"></i><span data-i18n="settingsAppearance">Appearance</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="shortcuts"><i class="fa-regular fa-keyboard"></i><span data-i18n="shortcutsTitle">Shortcuts</span></button>
+          <div class="ag-settings-label" data-i18n="settingsFeaturesGroup">WORKSPACE MODULES</div>
+          <button type="button" class="ag-nav-item" data-settings-tab="features"><i class="fa-solid fa-cubes"></i><span data-i18n="settingsFeaturesTitle">Features</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="media"><i class="fa-solid fa-cloud-arrow-down"></i><span data-i18n="mediaSaverNav">Media Saver</span></button>
+          <div class="ag-settings-label" data-i18n="settingsSystemGroup">SYSTEM</div>
+          <button type="button" class="ag-nav-item" data-settings-tab="trash"><i class="fa-regular fa-trash-can"></i><span data-i18n="trashTitle">Trash</span></button>
+          <button type="button" class="ag-nav-item" data-settings-tab="data"><i class="fa-solid fa-database"></i><span data-i18n="settingsData">Data &amp; Sync</span></button>
+        </div>
+        <button type="button" class="ag-settings-account-pin" id="settingsPinnedAccountBtn">
+          <span class="ag-account-avatar" id="settingsPinAvatar"><i class="fa-solid fa-user"></i></span>
+          <span class="ag-account-meta">
+            <strong id="settingsPinName">Local guest</strong>
+            <small id="settingsPinEmail">Saved on this device</small>
+          </span>
         </button>
-      </header>
-      <div class="settings-content">
-        <section class="settings-group">
-          <h3 data-i18n="settingsAppearance">Appearance</h3>
-          <div class="settings-row">
-            <div>
-              <strong data-i18n="settingsTheme">Theme</strong>
-              <p data-i18n="settingsThemeDesc">Choose a comfortable look for your workspace.</p>
-            </div>
-            <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle dark or light mode">
-              <i class="fa-solid fa-sun" id="themeIcon"></i>
-            </button>
+      </aside>
+      <div class="ag-settings-main">
+        <header class="settings-modal-header">
+          <div>
+            <h2 id="settingsTitle" data-i18n="settingsGeneral">General</h2>
+            <p data-i18n="settingsSubtitle">Configure your Codev Axis workspace, features, and sync.</p>
           </div>
-          <div class="settings-row">
-            <div>
-              <strong data-i18n="chatModeTitle">Chat Mode</strong>
-              <p data-i18n="chatModeDesc">View your notes and folders as a continuous interactive conversation.</p>
+          <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <div class="settings-content" id="settingsScrollBody">
+          <section class="settings-group" data-settings-section="general">
+            <h3 data-i18n="settingsLanguage">Language</h3>
+            <div class="settings-row">
+              <div>
+                <strong data-i18n="settingsLanguage">Language</strong>
+                <p data-i18n="settingsLanguageDesc">Choose English or Arabic. Layout direction updates automatically.</p>
+              </div>
+              <div class="dropdown-wrapper">
+                <button class="topbar-btn" id="langSelectorBtn" type="button" title="Switch language">
+                  <i class="fa-solid fa-language"></i>
+                  <span id="currentLangLabel">English</span>
+                </button>
+              </div>
             </div>
-            <label class="settings-switch" aria-label="Chat Mode">
-              <input type="checkbox" id="chatModeToggle" />
-              <span class="settings-switch-slider"></span>
-            </label>
-          </div>
-        </section>
-        <section class="settings-group">
-          <h3 data-i18n="settingsLanguage">Language</h3>
-          <div class="settings-row">
-            <div>
-              <strong data-i18n="settingsLanguage">Language</strong>
-              <p data-i18n="settingsLanguageDesc">Choose English or Arabic. Layout direction updates automatically.</p>
-            </div>
-            <div class="dropdown-wrapper">
-              <button class="topbar-btn" id="langSelectorBtn" type="button" title="Switch language">
-                <i class="fa-solid fa-language"></i>
-                <span id="currentLangLabel">English</span>
+          </section>
+          <section class="settings-group" data-settings-section="appearance">
+            <h3 data-i18n="settingsAppearance">Appearance</h3>
+            <div class="settings-row">
+              <div>
+                <strong data-i18n="settingsTheme">Theme</strong>
+                <p data-i18n="settingsThemeDesc">Choose pure obsidian dark or crisp light look for your workspace.</p>
+              </div>
+              <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle dark or light mode">
+                <i class="fa-solid fa-sun" id="themeIcon"></i>
               </button>
             </div>
-          </div>
-        </section>
-        <section class="settings-group">
-          <div class="settings-group-header">
-            <h3 data-i18n="shortcutsTitle">Keyboard shortcuts</h3>
-            <button type="button" class="btn-link-reset" id="resetShortcutsBtn" data-i18n="resetDefaults">Reset</button>
-          </div>
-          <div class="settings-shortcuts-list">
-            <div class="settings-shortcut-row">
-              <span data-i18n="newNote">New Note</span>
-              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="newNote" title="Click and press a key">. </button>
+            <div class="settings-row">
+              <div>
+                <strong data-i18n="chatModeTitle">Chat Mode</strong>
+                <p data-i18n="chatModeDesc">View your notes and folders as a continuous interactive conversation.</p>
+              </div>
+              <label class="settings-switch" aria-label="Chat Mode">
+                <input type="checkbox" id="chatModeToggle" />
+                <span class="settings-switch-slider"></span>
+              </label>
             </div>
-            <div class="settings-shortcut-row">
-              <span data-i18n="chatModeTitle">Chat Mode</span>
-              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="chatMode" title="Click and press a key">]</button>
+          </section>
+          <section class="settings-group" data-settings-section="features">
+            <h3 data-i18n="settingsFeaturesTitle">Features &amp; Sidebar Modules</h3>
+            <p class="ag-section-hint" data-i18n="settingsFeaturesDesc">Toggle any workspace module on or off to keep your sidebar clean and focused.</p>
+            <div class="settings-row">
+              <div><strong data-i18n="featureMediaSaving">Media Saving</strong><p data-i18n="featureMediaSavingDesc">Save videos, reels, audio, and direct links straight into Collections &amp; Library.</p></div>
+              <label class="settings-switch"><input type="checkbox" data-feature-toggle="mediaSaving" checked /><span class="settings-switch-slider"></span></label>
             </div>
-            <div class="settings-shortcut-row">
-              <span data-i18n="searchNotes">Search notes</span>
-              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="search" title="Click and press a key">/</button>
+            <div class="settings-row">
+              <div><strong data-i18n="featurePhoneLink">Phone Link</strong><p data-i18n="featurePhoneLinkDesc">Send files, links, and quick notes instantly between mobile and desktop.</p></div>
+              <label class="settings-switch"><input type="checkbox" data-feature-toggle="phoneLink" checked /><span class="settings-switch-slider"></span></label>
             </div>
-            <div class="settings-shortcut-row">
-              <span data-i18n="settings">Settings</span>
-              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="settings" title="Click and press a key">,</button>
+            <div class="settings-row">
+              <div><strong data-i18n="featureFiles">File Management</strong><p data-i18n="featureFilesDesc">Show Library &amp; unified media manager in your sidebar.</p></div>
+              <label class="settings-switch"><input type="checkbox" data-feature-toggle="files" checked /><span class="settings-switch-slider"></span></label>
             </div>
-            <div class="settings-shortcut-row">
-              <span data-i18n="settingsLanguage">Language</span>
-              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="language" title="Click and press a key">Alt + L</button>
+            <div class="settings-row">
+              <div><strong data-i18n="featureReminders">Reminders</strong><p data-i18n="featureRemindersDesc">Schedule browser notifications and alarms for notes and saved media.</p></div>
+              <label class="settings-switch"><input type="checkbox" data-feature-toggle="reminders" checked /><span class="settings-switch-slider"></span></label>
             </div>
-          </div>
-        </section>
-        <section class="settings-group">
-          <h3 data-i18n="trashTitle">Recently deleted</h3>
-          <div class="settings-row">
-            <div>
-              <strong><span data-i18n="trashNotesLabel">Deleted notes</span> <span class="trash-count-badge" id="trashCountBadge">0</span></strong>
-              <p data-i18n="trashDesc">Restore deleted notes or remove them permanently. Media stays deferred until restored.</p>
+            <div class="settings-row">
+              <div><strong data-i18n="featureCollections">Collections</strong><p data-i18n="featureCollectionsDesc">Organize folders, collections, and recent items.</p></div>
+              <label class="settings-switch"><input type="checkbox" data-feature-toggle="collections" checked /><span class="settings-switch-slider"></span></label>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" id="trashToggleBtn" aria-expanded="false" data-i18n="trashViewBtn">View</button>
-          </div>
-          <div class="settings-trash-list" id="settingsTrashList" hidden></div>
-        </section>
-        <section class="settings-group">
-          <h3 data-i18n="settingsData">Your data</h3>
-          <div id="settingsSavedAccountsWrap" class="settings-saved-accounts-wrap" hidden>
-            <div class="settings-saved-accounts-title" data-i18n="savedAccountsTitle">Saved accounts on this device</div>
-            <div id="settingsSavedAccountsList" class="settings-saved-accounts-list"></div>
-          </div>
-          <div class="settings-row">
-            <div>
-              <strong data-i18n="settingsLocalTitle">Local storage</strong>
-              <p data-i18n="settingsLocalDesc">Your notes stay saved in this browser, even when you are offline.</p>
+          </section>
+          <section class="settings-group" data-settings-section="media">
+            <h3 data-i18n="mediaSaverNav">Media Saver Engine</h3>
+            <div class="settings-row">
+              <div style="flex:1;min-width:180px;">
+                <strong data-i18n="mediaBackendUrl">Media Backend Server URL</strong>
+                <p data-i18n="mediaBackendDesc">Optional local engine URL for extracting YouTube/TikTok/Instagram videos.</p>
+                <input type="url" id="axisMediaBackendInput" class="profile-modal-input" style="margin-top:8px;" placeholder="http://127.0.0.1:8787" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="axisMigrateSaveBtn" data-i18n="migrateSaveBtn">Import from CodevSave</button>
             </div>
-            <i class="fa-solid fa-shield-halved settings-status-icon" aria-hidden="true"></i>
-          </div>
-          <div class="settings-row settings-sync-row">
-            <div>
-              <strong data-i18n="cloudSyncStatusLabel">Sync status</strong>
-              <p class="settings-sync-status" id="settingsSyncStatus" role="status" aria-live="polite"></p>
+          </section>
+          <section class="settings-group" data-settings-section="shortcuts">
+            <div class="settings-group-header">
+              <h3 data-i18n="shortcutsTitle">Keyboard shortcuts</h3>
+              <button type="button" class="btn-link-reset" id="resetShortcutsBtn" data-i18n="resetDefaults">Reset</button>
             </div>
-            <i class="fa-solid fa-cloud settings-status-icon" aria-hidden="true"></i>
-          </div>
-          <div class="settings-actions">
-            <button type="button" class="btn btn-secondary" id="exportDataBtn">
-              <i class="fa-solid fa-download"></i><span data-i18n="exportBackup">Backup Notes (JSON)</span>
-            </button>
-            <label class="btn btn-secondary settings-import-btn" for="importDataInput">
-              <i class="fa-solid fa-upload"></i><span data-i18n="importBackup">Restore Notes</span>
-              <input type="file" id="importDataInput" accept=".json" />
-            </label>
-          </div>
-        </section>
-        <a href="https://hamza-gamal.github.io" target="_blank" rel="noopener noreferrer" class="settings-portfolio-link">
-          <i class="fa-solid fa-globe" aria-hidden="true"></i>
-          <span data-i18n="mainWebsite">Hamza Portfolio</span>
-          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-        </a>
+            <div class="settings-shortcuts-list">
+              <div class="settings-shortcut-row">
+                <span data-i18n="newNote">New Note</span>
+                <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="newNote" title="Click and press a key">.</button>
+              </div>
+              <div class="settings-shortcut-row">
+                <span data-i18n="chatModeTitle">Chat Mode</span>
+                <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="chatMode" title="Click and press a key">]</button>
+              </div>
+              <div class="settings-shortcut-row">
+                <span data-i18n="searchNotes">Search notes</span>
+                <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="search" title="Click and press a key">/</button>
+              </div>
+              <div class="settings-shortcut-row">
+                <span data-i18n="settings">Settings</span>
+                <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="settings" title="Click and press a key">,</button>
+              </div>
+              <div class="settings-shortcut-row">
+                <span data-i18n="settingsLanguage">Language</span>
+                <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="language" title="Click and press a key">Alt + L</button>
+              </div>
+            </div>
+          </section>
+          <section class="settings-group" data-settings-section="trash">
+            <h3 data-i18n="trashTitle">Recently deleted</h3>
+            <div class="settings-row">
+              <div>
+                <strong><span data-i18n="trashNotesLabel">Deleted notes</span> <span class="trash-count-badge" id="trashCountBadge">0</span></strong>
+                <p data-i18n="trashDesc">Restore deleted notes or remove them permanently. Media stays deferred until restored.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="trashToggleBtn" aria-expanded="false" data-i18n="trashViewBtn">View</button>
+            </div>
+            <div class="settings-trash-list" id="settingsTrashList" hidden></div>
+          </section>
+          <section class="settings-group" data-settings-section="data">
+            <h3 data-i18n="settingsData">Your data</h3>
+            <div id="settingsSavedAccountsWrap" class="settings-saved-accounts-wrap" hidden>
+              <div class="settings-saved-accounts-title" data-i18n="savedAccountsTitle">Saved accounts on this device</div>
+              <div id="settingsSavedAccountsList" class="settings-saved-accounts-list"></div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong data-i18n="settingsLocalTitle">Local storage</strong>
+                <p data-i18n="settingsLocalDesc">Your workspace stays saved locally and works offline.</p>
+              </div>
+              <i class="fa-solid fa-shield-halved settings-status-icon" aria-hidden="true"></i>
+            </div>
+            <div class="settings-row settings-sync-row">
+              <div>
+                <strong data-i18n="cloudSyncStatusLabel">Sync status</strong>
+                <p class="settings-sync-status" id="settingsSyncStatus" role="status" aria-live="polite"></p>
+              </div>
+              <i class="fa-solid fa-cloud settings-status-icon" aria-hidden="true"></i>
+            </div>
+            <div class="settings-actions">
+              <button type="button" class="btn btn-secondary" id="exportDataBtn">
+                <i class="fa-solid fa-download"></i><span data-i18n="exportBackup">Backup Workspace (JSON)</span>
+              </button>
+              <label class="btn btn-secondary settings-import-btn" for="importDataInput">
+                <i class="fa-solid fa-upload"></i><span data-i18n="importBackup">Restore Backup</span>
+                <input type="file" id="importDataInput" accept=".json" />
+              </label>
+            </div>
+          </section>
+          <a href="https://hamza-gamal.github.io" target="_blank" rel="noopener noreferrer" class="settings-portfolio-link">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+            <span data-i18n="mainWebsite">Hamza Portfolio</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -977,7 +1053,7 @@
   <div id="firstNotePrompt" class="custom-modal-backdrop first-note-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="firstNotePromptTitle">
     <div class="first-note-card">
       <button type="button" class="auth-close-x" id="firstNotePromptClose" aria-label="Close">&times;</button>
-      <div class="auth-brand-icon"><img src="logo.svg" alt="" /></div>
+      <div class="auth-brand-icon"><img src="logo.png?v=1" alt="Codev Axis" /></div>
       <h2 id="firstNotePromptTitle" data-i18n="firstNoteTitle">Keep your notes with you</h2>
       <p data-i18n="firstNoteDescription">Sign in to sync and keep your notes across devices, or continue as a guest on this device.</p>
       <button type="button" class="btn btn-primary first-note-signin" id="firstNoteSignIn" data-i18n="firstNoteSignIn">Sign in to save and sync</button>
@@ -992,9 +1068,9 @@
       
       <div class="auth-header">
         <div class="auth-brand-icon">
-          <img src="logo.svg" alt="Codev Note logo" />
+          <img src="logo.png?v=1" alt="Codev Axis logo" />
         </div>
-        <h2 id="authModalTitle" class="auth-title" data-i18n="authTitle">Sign in to Codev Note</h2>
+        <h2 id="authModalTitle" class="auth-title" data-i18n="authTitle">Sign in to Codev Axis</h2>
         <p class="auth-subtitle" data-i18n="authSubtitle">Choose how you'd like to sign in.</p>
       </div>
 
@@ -1291,6 +1367,73 @@
     </div>
   </div>
 
+  <!-- Media Saver Modal (CodevSave integrated into Codev Axis) -->
+  <div class="modal" id="mediaSaverModal" role="dialog" aria-modal="true" aria-labelledby="mediaSaverTitle">
+    <div class="modal-card settings-modal-card profile-modal-card" style="max-width:560px;height:auto;">
+      <div class="settings-modal-header">
+        <div>
+          <h2 id="mediaSaverTitle" data-i18n="mediaSaverTitle">Media Saver</h2>
+          <p data-i18n="mediaSaverSub">Paste any YouTube, TikTok, Instagram, video, or audio link to save into Collections &amp; Reminders.</p>
+        </div>
+        <button type="button" class="icon-btn" id="mediaSaverCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-modal-body" style="padding:18px 22px 22px;">
+        <div class="profile-field-group">
+          <label for="axisSaveUrlInput" data-i18n="mediaUrlLabel">Media URL</label>
+          <input id="axisSaveUrlInput" type="url" class="profile-modal-input" placeholder="https://youtube.com/... or https://tiktok.com/..." />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+          <div class="profile-field-group">
+            <label for="axisSaveCollectionInput" data-i18n="collectionLabel">Collection / Folder</label>
+            <input id="axisSaveCollectionInput" type="text" class="profile-modal-input" value="Saved Media" />
+          </div>
+          <div class="profile-field-group">
+            <label for="axisSaveReminderInput" data-i18n="reminderLabel">Watch Reminder (Optional)</label>
+            <input id="axisSaveReminderInput" type="datetime-local" class="profile-modal-input" />
+          </div>
+        </div>
+        <div class="profile-modal-actions" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn btn-secondary" id="axisExtractMediaBtn"><i class="fa-solid fa-download"></i> <span data-i18n="extractDownloadBtn">Extract &amp; Download</span></button>
+          <button type="button" class="btn btn-primary" id="axisSaveToAxisBtn"><i class="fa-solid fa-bookmark"></i> <span data-i18n="saveToAxisBtn">Save to Axis</span></button>
+        </div>
+        <div id="axisMediaSaverStatus" style="margin-top:12px;font-size:0.84rem;color:var(--text-muted);" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Link Modal -->
+  <div class="modal" id="phoneLinkModal" role="dialog" aria-modal="true" aria-labelledby="phoneLinkTitle">
+    <div class="modal-card settings-modal-card profile-modal-card" style="max-width:560px;height:auto;">
+      <div class="settings-modal-header">
+        <div>
+          <h2 id="phoneLinkTitle" data-i18n="phoneLinkNav">Phone Link</h2>
+          <p data-i18n="phoneLinkSub">Send text, links, or files from your phone straight into Codev Axis.</p>
+        </div>
+        <button type="button" class="icon-btn" id="phoneLinkCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-modal-body" style="padding:18px 22px 22px;">
+        <div class="settings-row" style="margin-bottom:14px;">
+          <div>
+            <strong data-i18n="phoneLinkOpenPhone">Open on Phone</strong>
+            <p id="phoneLinkUrlText" style="font-size:0.82rem;color:var(--text-muted);">https://hamza-gamal.github.io/note/</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyPhoneLinkUrlBtn"><i class="fa-regular fa-copy"></i> <span data-i18n="copyLink">Copy Link</span></button>
+        </div>
+        <div class="profile-field-group">
+          <label for="phoneQuickDropInput" data-i18n="phoneDropLabel">Quick Drop (creates an instant synced Note &amp; File)</label>
+          <textarea id="phoneQuickDropInput" class="profile-modal-input" rows="3" placeholder="Paste link, snippet, or note from any device..." style="height:auto;padding:10px 12px;"></textarea>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <label class="btn btn-secondary btn-sm" for="phoneQuickFileInput" style="cursor:pointer;">
+            <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="sendFileToAxis">Send File / Photo</span>
+            <input type="file" id="phoneQuickFileInput" multiple hidden />
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="phoneQuickSendBtn"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="syncToWorkspaceBtn">Sync to Workspace</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen Drag & Drop Overlay -->
   <div class="codev-drop-overlay" id="codevDropOverlay" hidden>
     <div class="codev-drop-box">
@@ -1299,9 +1442,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=67"></script>
+  <script src="script.js?v=68"></script>
 </body>
 </html>
-<!-- بدوس علىContinue with Google
-و مش بيخليني حتى اختار الإيميل 
-- خلي خلفيه جوجل لونها اسود -->

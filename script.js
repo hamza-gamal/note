@@ -7,8 +7,44 @@
 // --- Translation Dictionary (English default, Arabic, Chinese, Spanish, French, German, Russian, Japanese) ---
 const TRANSLATIONS = {
   en: {
-    appName: "Codev Note",
-    appTitle: "Codev Note — Notes, simply organized",
+    appName: "Codev Axis",
+    appTitle: "Codev Axis — Your All-in-One Personal Workspace",
+    mediaSaverNav: "Media Saver",
+    phoneLinkNav: "Phone Link",
+    remindersNav: "Reminders",
+    remindersNotesTitle: "Scheduled Reminders",
+    remindersNotesSubtitle: "Your active notes & media with scheduled notifications.",
+    searchSettings: "Search settings",
+    settingsPreferences: "PREFERENCES",
+    settingsGeneral: "General",
+    settingsFeaturesGroup: "WORKSPACE MODULES",
+    settingsFeaturesTitle: "Features & Sidebar Modules",
+    settingsFeaturesDesc: "Toggle any workspace module on or off to keep your sidebar clean and focused.",
+    settingsSystemGroup: "SYSTEM",
+    featureMediaSaving: "Media Saving",
+    featureMediaSavingDesc: "Save videos, reels, audio, and direct links straight into Collections & Library.",
+    featurePhoneLink: "Phone Link",
+    featurePhoneLinkDesc: "Send files, links, and quick notes instantly between mobile and desktop.",
+    featureFiles: "File Management",
+    featureFilesDesc: "Show Library & unified media manager in your sidebar.",
+    featureReminders: "Reminders",
+    featureRemindersDesc: "Schedule browser notifications and alarms for notes and saved media.",
+    featureCollections: "Collections",
+    featureCollectionsDesc: "Organize folders, collections, and recent items.",
+    mediaBackendUrl: "Media Backend Server URL",
+    mediaBackendDesc: "Optional local engine URL for extracting YouTube/TikTok/Instagram videos.",
+    migrateSaveBtn: "Import from CodevSave",
+    mediaSaverTitle: "Media Saver",
+    mediaSaverSub: "Paste any YouTube, TikTok, Instagram, video, or audio link to save into Collections & Reminders.",
+    mediaUrlLabel: "Media URL",
+    collectionLabel: "Collection / Folder",
+    extractDownloadBtn: "Extract & Download",
+    saveToAxisBtn: "Save to Axis",
+    phoneLinkSub: "Send text, links, or files from your phone straight into Codev Axis.",
+    phoneLinkOpenPhone: "Open on Phone",
+    phoneDropLabel: "Quick Drop (creates an instant synced Note & File)",
+    sendFileToAxis: "Send File / Photo",
+    syncToWorkspaceBtn: "Sync to Workspace",
     newNote: "New Note",
     views: "Views",
     allNotes: "All Notes",
@@ -324,8 +360,44 @@ const TRANSLATIONS = {
     syncError: "Sync error. Please try again.",
   },
   ar: {
-    appName: "Codev Note",
-    appTitle: "Codev Note — ملاحظاتك بترتيب",
+    appName: "Codev Axis",
+    appTitle: "Codev Axis — محورك الشخصي المتكامل",
+    mediaSaverNav: "حفظ الميديا",
+    phoneLinkNav: "ربط الهاتف",
+    remindersNav: "التذكيرات",
+    remindersNotesTitle: "التذكيرات المجدولة",
+    remindersNotesSubtitle: "ملاحظاتك ومقاطعك المرتبطة بمنبهات وإشعارات.",
+    searchSettings: "ابحث في الإعدادات",
+    settingsPreferences: "التفضيلات",
+    settingsGeneral: "عام",
+    settingsFeaturesGroup: "وحدات مساحة العمل",
+    settingsFeaturesTitle: "المزايا وأقسام القائمة",
+    settingsFeaturesDesc: "فعّل أو أوقف أي ميزة لإبقاء القائمة الجانبية مرتبة حسب احتياجك.",
+    settingsSystemGroup: "النظام",
+    featureMediaSaving: "حفظ وتحميل الميديا",
+    featureMediaSavingDesc: "حفظ الفيديوهات والريلز والصوتيات والروابط مباشرة داخل المجموعات والمكتبة.",
+    featurePhoneLink: "ربط الهاتف",
+    featurePhoneLinkDesc: "إرسال الملفات والروابط والملاحظات السريعة فورياً بين الموبايل والكمبيوتر.",
+    featureFiles: "إدارة الملفات",
+    featureFilesDesc: "عرض المكتبة وإدارة الملفات الموحدة في القائمة الجانبية.",
+    featureReminders: "التذكيرات",
+    featureRemindersDesc: "جدولة تنبيهات وإشعارات المتصفح للملاحظات والميديا المحفوظة.",
+    featureCollections: "المجموعات والمجلدات",
+    featureCollectionsDesc: "تنظيم المجلدات والمجموعات والعناصر الأخيرة.",
+    mediaBackendUrl: "رابط محرك تحميل الميديا",
+    mediaBackendDesc: "رابط الخادم المحلي لاستخراج فيديوهات يوتيوب وتيك توك وإنستغرام (اختياري).",
+    migrateSaveBtn: "استيراد بيانات CodevSave",
+    mediaSaverTitle: "حفظ الميديا من رابط",
+    mediaSaverSub: "ألصق أي رابط يوتيوب أو تيك توك أو إنستغرام أو صوت لحفظه في المجموعات مع تذكير.",
+    mediaUrlLabel: "رابط الميديا",
+    collectionLabel: "المجموعة / المجلد",
+    extractDownloadBtn: "استخراج وتحميل",
+    saveToAxisBtn: "حفظ في Axis",
+    phoneLinkSub: "أرسل نصوص أو روابط أو ملفات من موبايلك مباشرة إلى Codev Axis.",
+    phoneLinkOpenPhone: "افتح على الهاتف",
+    phoneDropLabel: "إرسال سريع (ينشئ ملاحظة/ملف متزامن فوراً)",
+    sendFileToAxis: "إرسال ملف / صورة",
+    syncToWorkspaceBtn: "مزامنة إلى المساحة",
     newNote: "ملاحظة جديدة",
     views: "طرق العرض",
     allNotes: "كل الملاحظات",
@@ -734,6 +806,7 @@ class NoteApp {
     this.isSyncing = false;
 
     this.initElements();
+    this.initAxisModules();
     [this.authEmailInput, this.authPasswordInput].forEach(input => {
       if (!input) return;
       ["pointerdown", "focus"].forEach(eventName => {
@@ -1177,13 +1250,16 @@ class NoteApp {
       });
       this.noteSnapshot = nextSnapshot;
       this.noteUpdatedAtMap = nextUpdatedAtMap;
-      // Ensure all heavy attachment binaries stay in IndexedDB so localStorage never hits 5MB quota
+      // Ensure all heavy attachment binaries stay in IndexedDB while preserving tiny <4KB thumbs so cards never break
       const lightweightNotes = this.notes.map(note => {
         if (!Array.isArray(note.attachments) || !note.attachments.length) return note;
         const lightAtts = note.attachments.map(att => {
           if (att?.dataUrl && att.dataUrl.length > 4096) {
             this.saveMediaBlob(att.id, att.dataUrl).catch(() => {});
             const copy = { ...att };
+            if (!copy.thumbDataUrl && copy.type === "image" && copy.dataUrl.length <= 24000) {
+              copy.thumbDataUrl = copy.dataUrl;
+            }
             delete copy.dataUrl;
             return copy;
           }
@@ -1813,20 +1889,7 @@ class NoteApp {
             const blob = items[i].getAsFile();
             if (blob) {
               pastedImage = true;
-              const reader = new FileReader();
-              reader.onload = async () => {
-                const dataUrl = await this.compressImageDataUrl(reader.result);
-                this.chatPendingAttachments.push({
-                  id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-                  type: "image",
-                  name: blob.name || `image_${Date.now()}.png`,
-                  mimeType: blob.type || "image/png",
-                  size: blob.size || 0,
-                  dataUrl
-                });
-                this.renderChatAttachmentsPreview();
-              };
-              reader.readAsDataURL(blob);
+              this.handleFileAttachment(blob, "image", "chat");
             }
           }
         }
@@ -3517,6 +3580,7 @@ class NoteApp {
 
       this.renderAccountAvatar(this.accountTriggerAvatar, avatarSrc, fullName);
       this.renderAccountAvatar(this.dropdownAvatar, avatarSrc, fullName);
+      this.syncAxisSettingsAccount(fullName, this.currentUser.email || "", avatarSrc);
       if (this.dropdownName) this.dropdownName.textContent = fullName;
       if (this.dropdownEmail) this.dropdownEmail.textContent = this.currentUser.email;
       if (this.dropdownBadge) {
@@ -3549,6 +3613,7 @@ class NoteApp {
       this.authBtn.title = this.t("localGuest");
       this.renderAccountAvatar(this.accountTriggerAvatar, null, this.t("localGuest"));
       this.renderAccountAvatar(this.dropdownAvatar, null, this.t("localGuest"));
+      this.syncAxisSettingsAccount(this.t("localGuest"), this.t("localStorageOnly"), null);
       if (this.dropdownName) this.dropdownName.textContent = this.t("localGuest");
       if (this.dropdownEmail) this.dropdownEmail.textContent = this.t("localStorageOnly");
       if (this.dropdownBadge) this.dropdownBadge.textContent = this.t("localAccount");
@@ -4009,6 +4074,8 @@ class NoteApp {
     this.countAll.textContent = total;
     this.countStarred.textContent = starred;
     if (this.countPinned) this.countPinned.textContent = pinned;
+    const countRem = document.getElementById("countReminders");
+    if (countRem) countRem.textContent = String(this.notes.filter(n => Boolean(n.reminderAt)).length);
     if (this.countLocked) {
       this.countLocked.textContent = locked;
     }
@@ -4868,9 +4935,9 @@ class NoteApp {
     this.chatSendBtn.classList.toggle("has-content", hasContent);
   }
 
-  compressImageDataUrl(dataUrl, maxDim = 1400, quality = 0.78) {
+  compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.78) {
     return new Promise((resolve) => {
-      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/") || dataUrl.length <= 350000) {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/") || dataUrl.length <= 95000) {
         resolve(dataUrl);
         return;
       }
@@ -4889,6 +4956,33 @@ class NoteApp {
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  makeTinyThumbDataUrl(dataUrl, maxDim = 180) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+        resolve("");
+        return;
+      }
+      if (dataUrl.length <= 16000) {
+        resolve(dataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width || 180, h = img.height || 180;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d")?.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.onerror = () => resolve("");
       img.src = dataUrl;
     });
   }
@@ -5441,6 +5535,8 @@ class NoteApp {
       list = list.filter(n => Boolean(n.pinned));
     } else if (this.currentFilter === "locked") {
       list = list.filter(n => Boolean(n.password));
+    } else if (this.currentFilter === "reminders") {
+      list = list.filter(n => Boolean(n.reminderAt));
     } else if (this.currentFilter !== "all") {
       list = list.filter(n => n.category === this.currentFilter);
     }
@@ -5499,6 +5595,9 @@ class NoteApp {
     } else if (this.currentFilter === "locked") {
       this.currentViewTitle.textContent = this.t("lockedNotesTitle");
       this.currentViewSubtitle.textContent = this.t("lockedNotesSubtitle");
+    } else if (this.currentFilter === "reminders") {
+      this.currentViewTitle.textContent = this.t("remindersNotesTitle");
+      this.currentViewSubtitle.textContent = this.t("remindersNotesSubtitle");
     } else if (this.currentFilter === "all") {
       this.currentViewTitle.textContent = this.t("allNotesTitle");
       this.currentViewSubtitle.textContent = this.t("allNotesSubtitle");
@@ -8120,51 +8219,51 @@ class NoteApp {
   async askCodevAI(inputText, mode = "assist") {
     const trimmed = String(inputText || "").trim();
     if (!trimmed) return null;
+    let sharedCustom = "";
+    try {
+      const mem = JSON.parse(localStorage.getItem("codev_shared_user_memory") || "null");
+      if (mem) {
+        const parts = [];
+        if (mem.name) parts.push(`The user's name is ${mem.name}.`);
+        if (mem.instructions) parts.push(`User preferences: ${mem.instructions}`);
+        sharedCustom = parts.join(" ");
+      }
+    } catch {}
     let timeoutId;
     try {
       const savedBase = (localStorage.getItem("matrix_api_base") || "").trim().replace(/\/+$/, "");
-      const legacyDefault = savedBase === "http://127.0.0.1:8790";
-      const mxBase = savedBase && !legacyDefault ? savedBase : (
-        ["127.0.0.1", "localhost"].includes(location.hostname) && location.port === "8791"
-          ? ""
-          : "http://127.0.0.1:8791"
-      );
+      const mxBase = savedBase || "http://127.0.0.1:8790";
       const controller = new AbortController();
-      timeoutId = setTimeout(() => controller.abort(), 32000);
-      const response = await fetch(`${mxBase}/api/chat`, {
+      timeoutId = setTimeout(() => controller.abort(), 16000);
+      try {
+        const response = await fetch(`${mxBase}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({ prompt: trimmed, lang: this.currentLanguage, mode, customInstructions: sharedCustom })
+        });
+        if (response.ok) {
+          const data = await response.json().catch(() => null);
+          if (data?.reply?.trim()) return data.reply.trim();
+        }
+      } catch {}
+
+      // Cloud CORS fallback so Matrix works live on GitHub Pages even when local server is off
+      const sys = `You are Matrix AI by CODEV (Hamza Gamal). Never say you are OpenAI, ChatGPT, Gemini, Nemotron, or Claude. ${sharedCustom}`;
+      const rCloud = await fetch("https://text.pollinations.ai/openai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ prompt: trimmed, lang: this.currentLanguage, mode })
+        body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: sys }, { role: "user", content: trimmed }] })
       });
-      let data;
-      try {
-        data = await response.json();
-      } catch {
-        throw new Error(this.currentLanguage === "ar"
-          ? "وصل رد غير صالح من خادم Matrix."
-          : "Matrix returned an invalid response.");
+      if (rCloud.ok) {
+        const j = await rCloud.json().catch(() => null);
+        const txt = j?.choices?.[0]?.message?.content?.trim();
+        if (txt) return txt;
       }
-      if (!response.ok) {
-        throw new Error(typeof data.detail === "string"
-          ? data.detail
-          : (this.currentLanguage === "ar" ? "تعذر على Matrix الرد الآن." : "Matrix could not respond right now."));
-      }
-      if (typeof data.reply !== "string" || !data.reply.trim()) {
-        throw new Error(this.currentLanguage === "ar"
-          ? "لم يُرجع Matrix إجابة صالحة."
-          : "Matrix did not return a valid answer.");
-      }
-      return data.reply.trim();
+      throw new Error(this.currentLanguage === "ar" ? "تعذر الوصول إلى Matrix الآن." : "Matrix is unreachable right now.");
     } catch (error) {
-      const message = error?.name === "AbortError"
-        ? (this.currentLanguage === "ar" ? "استغرق خادم Matrix وقتاً أطول من المتوقع." : "Matrix took too long to respond.")
-        : error instanceof TypeError
-          ? (this.currentLanguage === "ar"
-            ? "تعذر الاتصال بخادم Matrix. تحقق من الرابط المشترك ومن تشغيل الخادم."
-            : "Could not connect to Matrix. Check the shared endpoint and make sure the server is running.")
-          : (error?.message || this.t("aiErrorToast"));
-      this.showToast(message);
+      this.showToast(error?.message || this.t("aiErrorToast"));
       return null;
     } finally {
       clearTimeout(timeoutId);
@@ -8325,6 +8424,7 @@ class NoteApp {
     out = out.replace(/\*\*\*([^\s*\n](?:[^\n]*?[^\s*\n])?)\*\*\*/g, "<strong><em>$1</em></strong>");
     out = out.replace(/\*\*([^\s*\n](?:[^\n]*?[^\s*\n])?)\*\*/g, "<strong>$1</strong>");
     out = out.replace(/\*([^\s*\n](?:[^\n]*?[^\s*\n])?)\*/g, "<em>$1</em>");
+    out = out.replace(/\*\*/g, "");
     return out;
   }
 
@@ -8482,21 +8582,29 @@ class NoteApp {
     e.target.value = "";
   }
 
-  handleFileAttachment(file, type = "image") {
+  handleFileAttachment(file, type = "image", target = "editor") {
     const reader = new FileReader();
     reader.onload = async () => {
       const dataUrl = type === "image" ? await this.compressImageDataUrl(reader.result) : reader.result;
+      const thumbDataUrl = type === "image" ? await this.makeTinyThumbDataUrl(dataUrl) : "";
       const id = "att_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5);
       await this.saveMediaBlob(id, dataUrl);
       const att = {
         id,
         type,
-        name: file.name || "Attachment",
-        size: file.size,
-        dataUrl
+        name: file.name || `image_${Date.now()}.png`,
+        mimeType: file.type || (type === "image" ? "image/png" : ""),
+        size: file.size || 0,
+        dataUrl,
+        ...(thumbDataUrl ? { thumbDataUrl } : {})
       };
-      this.currentAttachments.push(att);
-      this.renderEditorAttachments();
+      if (target === "chat") {
+        this.chatPendingAttachments.push(att);
+        this.renderChatAttachmentsPreview();
+      } else {
+        this.currentAttachments.push(att);
+        this.renderEditorAttachments();
+      }
     };
     reader.readAsDataURL(file);
   }
@@ -8513,15 +8621,22 @@ class NoteApp {
     this.editorAttachmentsStrip.innerHTML = "";
     this.bindHorizontalWheel(this.editorAttachmentsStrip);
 
+    const blankSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E";
     this.currentAttachments.forEach((att) => {
       if (att.type === "image") {
         const tile = document.createElement("div");
         tile.className = "att-thumb-tile";
         const img = document.createElement("img");
-        img.alt = att.name || "thumb";
-        if (att.dataUrl) {
-          img.src = att.dataUrl;
+        img.alt = "";
+        const immediate = att.thumbDataUrl || (att.dataUrl ? (att.dataUrl.startsWith("data:") ? this.dataUrlToObjectUrl(att.dataUrl) : att.dataUrl) : "");
+        if (immediate) {
+          img.src = immediate;
+          if (!att.dataUrl && att.thumbDataUrl) {
+            img.dataset.lazyAttId = String(att.id);
+            if (this.editingNoteId) img.dataset.lazyNoteId = String(this.editingNoteId);
+          }
         } else {
+          img.src = blankSvg;
           img.className = "att-img-loading";
           img.dataset.lazyAttId = String(att.id);
           if (this.editingNoteId) img.dataset.lazyNoteId = String(this.editingNoteId);
@@ -8695,9 +8810,10 @@ class NoteApp {
     if (images.length > 0) {
       const first = images[0];
       const countBadge = images.length > 1 ? `<span class="note-media-count-badge"><i class="fa-regular fa-image"></i> +${images.length - 1}</span>` : "";
-      const imgAttrs = first.dataUrl
-        ? `src="${first.dataUrl}"`
-        : `data-lazy-att-id="${this.escapeHtml(first.id)}" data-lazy-note-id="${this.escapeHtml(note.id)}" class="att-img-loading"`;
+      const thumbOrFull = first.thumbDataUrl || (first.dataUrl ? this.dataUrlToObjectUrl(first.dataUrl) : "");
+      const imgAttrs = thumbOrFull
+        ? `src="${thumbOrFull}" ${!first.dataUrl ? `data-lazy-att-id="${this.escapeHtml(first.id)}" data-lazy-note-id="${this.escapeHtml(note.id)}"` : ""}`
+        : `src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" data-lazy-att-id="${this.escapeHtml(first.id)}" data-lazy-note-id="${this.escapeHtml(note.id)}" class="att-img-loading"`;
       html += `
         <div class="note-media-cover" aria-hidden="true">
           <img ${imgAttrs} alt="" loading="lazy" />
@@ -8859,10 +8975,17 @@ class NoteApp {
     rootEl.querySelectorAll("img[data-lazy-att-id]").forEach(async (img) => {
       const att = findAtt(img.dataset.lazyNoteId, img.dataset.lazyAttId);
       const src = await this.resolveAttachmentSource(att);
-      if (src && img.isConnected) {
-        img.src = src;
+      if (!img.isConnected) return;
+      if (src) {
+        const displayUrl = src.startsWith("data:") ? this.dataUrlToObjectUrl(src) : src;
+        img.src = displayUrl;
         img.classList.remove("att-img-loading");
         img.removeAttribute("data-lazy-att-id");
+      } else if (!att?.thumbDataUrl) {
+        const fallback = document.createElement("div");
+        fallback.className = "att-thumb-fallback";
+        fallback.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
+        img.replaceWith(fallback);
       }
     });
 
@@ -10590,6 +10713,257 @@ class NoteApp {
     } catch (error) {
       this.handleCloudSyncError(error);
     }
+  }
+
+  syncAxisSettingsAccount(name, email, picture) {
+    const pinName = document.getElementById("settingsPinName");
+    const pinEmail = document.getElementById("settingsPinEmail");
+    const pinAvatar = document.getElementById("settingsPinAvatar");
+    if (pinName) pinName.textContent = name || this.t("localGuest");
+    if (pinEmail) pinEmail.textContent = email || this.t("localStorageOnly");
+    if (pinAvatar) this.renderAccountAvatar(pinAvatar, picture, name || "U");
+  }
+
+  initAxisModules() {
+    // 1. Modular Sidebar Features toggles
+    const defFeatures = { mediaSaving: true, phoneLink: true, files: true, reminders: true, collections: true };
+    let features = defFeatures;
+    try {
+      features = { ...defFeatures, ...JSON.parse(localStorage.getItem("axis_features_v1") || "{}") };
+    } catch {}
+    const applyFeatures = () => {
+      document.querySelectorAll("[data-axis-feature]").forEach(el => {
+        const k = el.dataset.axisFeature;
+        el.hidden = features[k] === false;
+      });
+    };
+    applyFeatures();
+    document.querySelectorAll("[data-feature-toggle]").forEach(inp => {
+      const k = inp.dataset.featureToggle;
+      inp.checked = features[k] !== false;
+      inp.addEventListener("change", () => {
+        features[k] = inp.checked;
+        try { localStorage.setItem("axis_features_v1", JSON.stringify(features)); } catch {}
+        applyFeatures();
+      });
+    });
+
+    // 2. Antigravity Split Settings Navigation, Search & Pinned Account
+    const tabBtns = [...document.querySelectorAll("[data-settings-tab]")];
+    const sections = [...document.querySelectorAll("[data-settings-section]")];
+    const searchInp = document.getElementById("settingsSearchInput");
+    const titleEl = document.getElementById("settingsTitle");
+    const selectSettingsTab = (tabId) => {
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.settingsTab === tabId));
+      sections.forEach(s => { s.hidden = s.dataset.settingsSection !== tabId; });
+      const activeBtn = tabBtns.find(b => b.dataset.settingsTab === tabId);
+      if (titleEl && activeBtn) titleEl.textContent = activeBtn.textContent.trim();
+    };
+    tabBtns.forEach(btn => btn.addEventListener("click", () => {
+      if (searchInp) searchInp.value = "";
+      selectSettingsTab(btn.dataset.settingsTab);
+    }));
+    selectSettingsTab("general");
+
+    searchInp?.addEventListener("input", () => {
+      const q = (searchInp.value || "").trim().toLowerCase();
+      if (!q) {
+        const cur = tabBtns.find(b => b.classList.contains("active"))?.dataset.settingsTab || "general";
+        selectSettingsTab(cur);
+        return;
+      }
+      if (titleEl) titleEl.textContent = this.t("searchSettings");
+      sections.forEach(s => {
+        s.hidden = !s.textContent.toLowerCase().includes(q);
+      });
+    });
+
+    document.getElementById("settingsPinnedAccountBtn")?.addEventListener("click", () => {
+      this.closeSettingsModal?.();
+      if (this.currentUser) this.openProfileModal?.();
+      else this.openAuthModal?.();
+    });
+
+    // 3. Auto-Migrate existing CodevSave items & collections into Axis once (or via Settings button)
+    const migrateFromCodevSave = (showFeedback = false) => {
+      try {
+        const raw = localStorage.getItem("codevsave_items");
+        if (!raw) {
+          if (showFeedback) this.showToast(this.currentLanguage === "ar" ? "لا توجد عناصر محفوظة في CodevSave للنقل." : "No saved CodevSave items found on this device.");
+          return;
+        }
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items) || !items.length) {
+          if (showFeedback) this.showToast(this.currentLanguage === "ar" ? "لا توجد عناصر محفوظة في CodevSave للنقل." : "No saved CodevSave items found on this device.");
+          return;
+        }
+        if (localStorage.getItem("axis_migrated_save_v1") && !showFeedback) return;
+        const catName = "Saved Media";
+        this.touchCategory?.(catName);
+        let imported = 0;
+        items.forEach(item => {
+          const url = item.sourceUrl || item.url || "";
+          const exist = this.notes.some(n => (n.content || "").includes(url) && url);
+          if (exist) return;
+          const id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          this.notes.unshift({
+            id,
+            title: item.title || "Saved Media",
+            content: `${item.title || ""}\n\n${url}`.trim(),
+            category: item.collection || catName,
+            color: "default",
+            starred: Boolean(item.starred),
+            pinned: false,
+            attachments: item.mediaUrl ? [{
+              id: "att_" + id,
+              type: item.mediaType === "audio" ? "audio" : "video",
+              name: item.title || "Media",
+              dataUrl: item.mediaUrl
+            }] : [],
+            createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+          imported++;
+        });
+        localStorage.setItem("axis_migrated_save_v1", "1");
+        if (imported > 0) {
+          this.saveNotes();
+          this.render();
+        }
+        if (showFeedback || imported > 0) {
+          this.showToast(this.currentLanguage === "ar" ? `تم نقل ${imported} عنصر من CodevSave إلى Axis!` : `Imported ${imported} items from CodevSave!`);
+        }
+      } catch {}
+    };
+    migrateFromCodevSave(false);
+    document.getElementById("axisMigrateSaveBtn")?.addEventListener("click", () => migrateFromCodevSave(true));
+
+    // 4. Media Saver Modal + Backend Config
+    const backendInput = document.getElementById("axisMediaBackendInput");
+    if (backendInput) {
+      backendInput.value = localStorage.getItem("codevsave_backend_url") || "http://127.0.0.1:8787";
+      backendInput.addEventListener("change", () => {
+        try { localStorage.setItem("codevsave_backend_url", backendInput.value.trim()); } catch {}
+      });
+    }
+    const mediaModal = document.getElementById("mediaSaverModal");
+    const openMediaModal = () => {
+      if (!mediaModal) return;
+      mediaModal.classList.add("active");
+      const status = document.getElementById("axisMediaSaverStatus");
+      if (status) { status.hidden = true; status.textContent = ""; }
+    };
+    document.getElementById("navMediaSaverBtn")?.addEventListener("click", openMediaModal);
+    document.getElementById("mediaSaverCloseBtn")?.addEventListener("click", () => mediaModal?.classList.remove("active"));
+    mediaModal?.addEventListener("click", e => { if (e.target === mediaModal) mediaModal.classList.remove("active"); });
+
+    const saveLinkToAxis = (extraMediaUrl = "", extraTitle = "", extraType = "video") => {
+      const urlInp = document.getElementById("axisSaveUrlInput");
+      const colInp = document.getElementById("axisSaveCollectionInput");
+      const remInp = document.getElementById("axisSaveReminderInput");
+      const rawUrl = (urlInp?.value || "").trim();
+      if (!rawUrl) { this.showToast(this.currentLanguage === "ar" ? "أدخل رابط الميديا أولاً" : "Paste a media URL first"); return; }
+      const folder = (colInp?.value || "Saved Media").trim() || "Saved Media";
+      this.touchCategory?.(folder);
+      const id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const reminderAt = remInp?.value ? new Date(remInp.value).toISOString() : null;
+      if (reminderAt && "Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      this.notes.unshift({
+        id,
+        title: extraTitle || rawUrl.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] || "Saved Link",
+        content: rawUrl,
+        category: folder,
+        color: "default",
+        starred: false,
+        pinned: false,
+        reminderAt,
+        attachments: extraMediaUrl ? [{ id: "att_" + id, type: extraType, name: extraTitle || "Media", dataUrl: extraMediaUrl }] : [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      this.saveNotes();
+      this.render();
+      if (urlInp) urlInp.value = "";
+      mediaModal?.classList.remove("active");
+      this.showToast(this.currentLanguage === "ar" ? "تم حفظ الرابط في Axis بنجاح!" : "Saved link to Codev Axis!");
+    };
+    document.getElementById("axisSaveToAxisBtn")?.addEventListener("click", () => saveLinkToAxis());
+    document.getElementById("axisExtractMediaBtn")?.addEventListener("click", async () => {
+      const urlVal = (document.getElementById("axisSaveUrlInput")?.value || "").trim();
+      const status = document.getElementById("axisMediaSaverStatus");
+      if (!urlVal) return;
+      if (status) { status.hidden = false; status.textContent = this.currentLanguage === "ar" ? "جارٍ الاستخراج..." : "Extracting media..."; }
+      const apiBase = (localStorage.getItem("codevsave_backend_url") || "http://127.0.0.1:8787").replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${apiBase}/api/inspect`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: urlVal })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.detail || "Extraction failed");
+        const streamUrl = data?.bestVideoUrl || data?.bestAudioUrl || data?.streamUrl || "";
+        saveLinkToAxis(streamUrl, data?.title || "Extracted Media", streamUrl && data?.bestAudioUrl && !data?.bestVideoUrl ? "audio" : "video");
+      } catch {
+        if (status) {
+          status.textContent = this.currentLanguage === "ar"
+            ? "تعذر الاتصال بمحرك التحميل المحلي — يمكنك حفظ الرابط مباشرة بضغط \"حفظ في Axis\"."
+            : "Local media engine offline — click \"Save to Axis\" to keep the link in your collection.";
+        }
+      }
+    });
+
+    // 5. Phone Link Modal
+    const phoneModal = document.getElementById("phoneLinkModal");
+    document.getElementById("navPhoneLinkBtn")?.addEventListener("click", () => phoneModal?.classList.add("active"));
+    document.getElementById("phoneLinkCloseBtn")?.addEventListener("click", () => phoneModal?.classList.remove("active"));
+    phoneModal?.addEventListener("click", e => { if (e.target === phoneModal) phoneModal.classList.remove("active"); });
+    document.getElementById("copyPhoneLinkUrlBtn")?.addEventListener("click", () => {
+      const link = document.getElementById("phoneLinkUrlText")?.textContent || "https://hamza-gamal.github.io/note/";
+      navigator.clipboard?.writeText(link).then(() => this.showToast(this.t("copiedSuccess")));
+    });
+    document.getElementById("phoneQuickFileInput")?.addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      this.touchCategory?.("Phone Link");
+      this.openEditor(null, false, { fullPage: true });
+      if (this.noteCategorySelect) {
+        this.updateModalCategories();
+        this.noteCategorySelect.value = "Phone Link";
+        this.renderCategoryPicker();
+      }
+      files.forEach(f => {
+        const tp = f.type.startsWith("image/") ? "image" : f.type.startsWith("video/") ? "video" : f.type.startsWith("audio/") ? "audio" : "file";
+        this.handleFileAttachment(f, tp, "editor");
+      });
+      e.target.value = "";
+      phoneModal?.classList.remove("active");
+    });
+    document.getElementById("phoneQuickSendBtn")?.addEventListener("click", () => {
+      const txtEl = document.getElementById("phoneQuickDropInput");
+      const val = (txtEl?.value || "").trim();
+      if (!val) return;
+      this.touchCategory?.("Phone Link");
+      this.notes.unshift({
+        id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title: val.split("\n")[0].slice(0, 48) || "Phone Drop",
+        content: val,
+        category: "Phone Link",
+        color: "default",
+        starred: false,
+        pinned: false,
+        attachments: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      if (txtEl) txtEl.value = "";
+      this.saveNotes();
+      this.render();
+      phoneModal?.classList.remove("active");
+      this.showToast(this.currentLanguage === "ar" ? "تم الإرسال والمزامنة مع جهازك!" : "Synced straight to Codev Axis!");
+    });
   }
 
   // Safe stubs
